@@ -14,6 +14,7 @@ SectorType = Literal[
     "automotive_durables",
     "fintech_finance",
     "general_retail",
+    "national_cpg",
 ]
 
 

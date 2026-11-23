@@ -59,5 +59,16 @@ class TestDashboardLogic(unittest.TestCase):
         self.assertIn("channel_details", sim)
 
 
+    def test_chat_handler(self):
+        payload = {
+            "message": "What is the unconfounded causal impact of Discount and Unit_Price on Sales_Amount?",
+        }
+        res = self.handler._handle_chat(payload)
+        self.assertEqual(res["status"], "SUCCESS")
+        self.assertIn("summary_markdown", res)
+        self.assertIn("waterfall", res)
+        self.assertIn("target_column", res)
+
+
 if __name__ == "__main__":
     unittest.main()

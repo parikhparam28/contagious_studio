@@ -43,9 +43,13 @@ class VulnerabilityAuditEngine:
         findings: List[AuditFinding] = []
 
         # 1. Sector Identification & Profile Alignment
-        sector = sector_override or SectorDetector.detect(list(df.columns))
-        if sector not in SECTOR_PROFILES:
-            sector = "cpg_fmcg" if "cpg" in str(sector).lower() else SectorDetector.detect(list(df.columns))
+        raw_sector = sector_override or SectorDetector.detect(list(df.columns))
+        if raw_sector == "national_cpg" or "cpg" in str(raw_sector).lower():
+            sector = "cpg_fmcg"
+        elif raw_sector in SECTOR_PROFILES:
+            sector = raw_sector
+        else:
+            sector = SectorDetector.detect(list(df.columns))
         sector_cfg = SECTOR_PROFILES.get(sector, SECTOR_PROFILES["general_retail"])
 
         # Check: Missing critical sector instrumentation

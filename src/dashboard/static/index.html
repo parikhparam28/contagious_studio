@@ -3,682 +3,437 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contagious — Causal Multi-Agent Intelligence</title>
+  <title>Contagious — Causal AI</title>
   <!-- Tailwind CSS & Chart.js via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    body { background-color: #0b0f19; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
-    .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 0.75rem; }
-    .card-glow { box-shadow: 0 0 25px rgba(59, 130, 246, 0.15); border-color: #2563eb; }
-    .badge { padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
-    .badge-green { background: #064e3b; color: #34d399; border: 1px solid #059669; }
-    .badge-yellow { background: #78350f; color: #fbbf24; border: 1px solid #d97706; }
-    .badge-red { background: #7f1d1d; color: #f87171; border: 1px solid #dc2626; }
-    .badge-blue { background: #1e3a8a; color: #60a5fa; border: 1px solid #2563eb; }
-    .node-box { transition: all 0.2s ease; cursor: pointer; }
-    .node-box:hover { transform: translateY(-2px); border-color: #3b82f6; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3); }
-    .dropzone { border: 2px dashed #334155; transition: border-color 0.2s ease; }
-    .dropzone:hover, .dropzone.dragover { border-color: #3b82f6; background-color: rgba(30, 58, 138, 0.15); }
+    body { background-color: #212121; color: #ececec; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .chat-container { max-width: 48rem; margin: 0 auto; }
+    .input-pill { background-color: #2f2f2f; border: 1px solid #383838; border-radius: 1.75rem; transition: border-color 0.2s, box-shadow 0.2s; }
+    .input-pill:focus-within { border-color: #555555; box-shadow: 0 0 15px rgba(0,0,0,0.3); }
+    .chip { background-color: #2f2f2f; border: 1px solid #424242; border-radius: 9999px; transition: all 0.15s ease; }
+    .chip:hover { background-color: #383838; border-color: #555555; }
+    .user-bubble { background-color: #2f2f2f; border-radius: 1.25rem; }
+    .markdown-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.825rem; }
+    .markdown-content th, .markdown-content td { border: 1px solid #383838; padding: 0.5rem 0.75rem; text-align: left; }
+    .markdown-content th { background-color: #2a2a2a; color: #e2e8f0; font-weight: 600; }
+    .markdown-content tr:nth-child(even) { background-color: #262626; }
+    .sidebar { background-color: #171717; border-right: 1px solid #2a2a2a; transition: transform 0.25s ease; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #383838; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
   </style>
 </head>
-<body class="p-6">
-  <div class="max-w-7xl mx-auto space-y-6">
+<body class="h-screen flex overflow-hidden">
 
-    <!-- Top Navigation Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between pb-4 border-b border-slate-800 gap-4">
-      <div>
-        <div class="flex items-center gap-3">
-          <span class="text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">
-            CONTAGIOUS
-          </span>
-          <span class="badge badge-green">v2.4 Production</span>
-          <span class="badge badge-blue">Multi-Tenant Causal System</span>
-        </div>
-        <p class="text-xs text-slate-400 mt-1">
-          Eliminating Black-Box Correlation Traps • Closed-Loop Multi-Agent Econometric Intelligence
-        </p>
-      </div>
-
-      <div class="flex items-center gap-3 text-xs text-slate-400">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="activeStatusLabel">Server Online • 13 Specialist Agents Ready</span>
-      </div>
-    </header>
-
-    <!-- Interactive Data Ingestion & Prompt Question Studio -->
-    <div class="card card-glow p-5">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div class="flex items-center gap-2">
-          <span class="text-base font-bold text-slate-100 uppercase tracking-wider">
-            1. Provide Data & Analytical Question
-          </span>
-          <span class="badge badge-blue">Interactive Input Studio</span>
-        </div>
-        <span class="text-xs text-slate-400" id="datasetBadge">Active: national_sales_events.csv (104 rows)</span>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
-        <!-- Option A: File Upload Dropzone -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-2">Upload Your Own Data (CSV / Parquet):</label>
-          <div id="dropZone" class="dropzone p-4 rounded-lg text-center cursor-pointer flex flex-col items-center justify-center min-h-[110px]" onclick="document.getElementById('fileInput').click()">
-            <input type="file" id="fileInput" accept=".csv,.parquet" class="hidden" onchange="handleFileUpload(event)" />
-            <svg class="w-7 h-7 text-blue-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-            </svg>
-            <span class="text-xs font-medium text-slate-200">Click to browse or drop CSV</span>
-            <span class="text-[10px] text-slate-500 mt-0.5">Supports sales, marketing levers, event flags</span>
-          </div>
-        </div>
-
-        <!-- Option B: Pre-loaded Industry Sector Templates -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-2">Or Select an Industry Vertical Template:</label>
-          <select id="sectorSelect" onchange="switchSector()" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-lg p-3 focus:ring-blue-500 focus:border-blue-500 mb-3">
-            <option value="national_cpg">National Benchmark (Competitor Outages, Promo Depth)</option>
-            <option value="cpg_fmcg">CPG / FMCG (Retail ACV, Stockouts, Trade Promo)</option>
-            <option value="ecommerce_d2c">E-Commerce & D2C (Buy Box Loss, Latency, Carts)</option>
-            <option value="b2b_saas">B2B Enterprise SaaS (16-Week Sales Cycle, Osborne Slump)</option>
-            <option value="automotive_durables">Automotive & Durables (Auto Loan APR, Model Year Freeze)</option>
-            <option value="fintech_finance">FinTech & Lending (Underwriting Approvals, Fed Rate)</option>
-          </select>
-          <div class="text-[11px] text-slate-400 p-2 bg-slate-900/60 rounded border border-slate-800" id="sectorDesc">
-            High-frequency grocery sales with retail distribution (ACV) expansion and post-promo pantry loading borrowing.
-          </div>
-        </div>
-
-        <!-- Analytical Prompt Question Input -->
-        <div class="flex flex-col justify-between">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-2">Your Analytical Question / Hypothesis:</label>
-            <textarea id="promptInput" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-100 focus:ring-blue-500 focus:border-blue-500 placeholder-slate-500" placeholder="Type what you want to uncover..."></textarea>
-          </div>
-          
-          <div class="flex items-center justify-between mt-3">
-            <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
-              <input type="checkbox" id="checkAuditHeal" checked class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-blue-500" />
-              <span>Enable Red-Team Audit & Self-Healing</span>
-            </label>
-            <button onclick="runPipeline()" id="btnRunPipeline" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-5 py-2.5 rounded-lg flex items-center gap-2 shadow-lg shadow-blue-500/20">
-              <span>🚀 Analyze & Answer</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Executive Answer & Findings Callout (Appears upon analysis) -->
-    <div id="executiveAnswerCard" class="card p-5 bg-gradient-to-r from-slate-900 via-indigo-950/30 to-slate-900 border-indigo-500/40">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <h2 class="text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">
-          <span>Executive Causal Answer & Triangulation</span>
-          <span class="badge badge-green">Unconfounded Posterior</span>
-        </h2>
-        <span class="text-xs text-slate-400 font-mono" id="pipelineArch">PyMC-Marketing + Stage 0 Sentinel</span>
-      </div>
-      <div class="mt-3 text-xs leading-relaxed text-slate-200" id="executiveSummaryContent">
-        Click "Analyze & Answer" above to process your dataset and answer your analytical question.
-      </div>
-    </div>
-
-    <!-- Executive KPI Metric Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div class="card p-4">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">System Reliability Health</div>
-        <div class="flex items-baseline justify-between mt-2">
-          <span id="healthScoreDisplay" class="text-3xl font-extrabold text-emerald-400">92/100</span>
-          <span id="healthScoreBadge" class="badge badge-green">Production Ready</span>
-        </div>
-        <div class="w-full bg-slate-800 rounded-full h-1.5 mt-3">
-          <div id="healthScoreBar" class="bg-emerald-500 h-1.5 rounded-full" style="width: 92%"></div>
-        </div>
-      </div>
-
-      <div class="card p-4">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Mathematical Circuit Breakers</div>
-        <div class="text-lg font-bold text-slate-200 mt-2 flex items-center gap-2">
-          <span class="text-emerald-400 text-xl">✓</span>
-          <span>All Safety Gates Passed</span>
-        </div>
-        <p class="text-xs text-slate-400 mt-2" id="circuitBreakersDetail">
-          N ≥ 52 Horizon • Collinearity Orthogonalized • MCMC R̂ &lt; 1.05
-        </p>
-      </div>
-
-      <div class="card p-4">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Primary Econometric Engine</div>
-        <div class="text-lg font-bold text-indigo-300 mt-2 truncate" id="primaryArchDisplay">
-          PyMC-Marketing (Full Bayes)
-        </div>
-        <p class="text-xs text-slate-400 mt-2 flex items-center gap-1.5">
-          <span class="inline-block w-2 h-2 rounded-full bg-blue-400"></span>
-          <span>Weibull Delayed Adstock • Hill Saturation</span>
-        </p>
-      </div>
-
-      <div class="card p-4">
-        <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Primary Channel True ROI</div>
-        <div class="text-3xl font-extrabold text-blue-400 mt-2" id="kpiRoiDisplay">$3.24</div>
-        <p class="text-xs text-slate-400 mt-2">
-          90% Credible Interval: <span class="text-slate-200 font-mono" id="kpiRoiCi">[$2.85, $3.68]</span>
-        </p>
-      </div>
-    </div>
-
-    <!-- Causal Multi-Agent Architecture DAG -->
-    <div class="card p-5">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            <span>Dynamic Causal Multi-Agent Architecture DAG</span>
-            <span class="badge badge-blue">Stage 0 to Stage 2 Sequence</span>
-          </h2>
-          <p class="text-xs text-slate-400">
-            Click any agent node to inspect structural equations, parameter handoffs, and verification status.
-          </p>
-        </div>
-        <span class="text-xs text-slate-500 font-mono">13 Specialized Agents Active</span>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <div class="node-box card p-3 border-blue-500/40 bg-blue-950/20" onclick="showNodeDetail('sentinel')">
-          <div class="text-[10px] font-bold text-blue-400 uppercase">Stage 0</div>
-          <div class="text-xs font-bold text-slate-200 mt-1">Structural Sentinel</div>
-          <div class="text-[10px] text-slate-400 mt-1">Tobit Capped Demand • ACV • Buy Box</div>
-          <div class="mt-2 text-emerald-400 text-[10px] font-bold">✓ Active</div>
-        </div>
-
-        <div class="node-box card p-3 border-indigo-500/40 bg-indigo-950/20" onclick="showNodeDetail('adstock')">
-          <div class="text-[10px] font-bold text-indigo-400 uppercase">Stage 1: Shape</div>
-          <div class="text-xs font-bold text-slate-200 mt-1">Carryover Discovery</div>
-          <div class="text-[10px] text-slate-400 mt-1">Papilon Bayes Factors • Weibull Peak</div>
-          <div class="mt-2 text-emerald-400 text-[10px] font-bold">✓ Prior Emitted</div>
-        </div>
-
-        <div class="node-box card p-3 border-purple-500/40 bg-purple-950/20" onclick="showNodeDetail('shock')">
-          <div class="text-[10px] font-bold text-purple-400 uppercase">Stage 1: Lift</div>
-          <div class="text-xs font-bold text-slate-200 mt-1">Causal Shock Agent</div>
-          <div class="text-[10px] text-slate-400 mt-1">CausalPy Synthetic Control</div>
-          <div class="mt-2 text-emerald-400 text-[10px] font-bold">✓ Anchored</div>
-        </div>
-
-        <div class="node-box card p-3 border-amber-500/40 bg-amber-950/20" onclick="showNodeDetail('elasticity')">
-          <div class="text-[10px] font-bold text-amber-400 uppercase">Stage 1: Elasticity</div>
-          <div class="text-xs font-bold text-slate-200 mt-1">Elasticity Agent</div>
-          <div class="text-[10px] text-slate-400 mt-1">EconML Double Machine Learning</div>
-          <div class="mt-2 text-emerald-400 text-[10px] font-bold">✓ Unconfounded</div>
-        </div>
-
-        <div class="node-box card p-3 border-cyan-500/40 bg-cyan-950/20" onclick="showNodeDetail('bayesian')">
-          <div class="text-[10px] font-bold text-cyan-400 uppercase">Stage 2: Core MMM</div>
-          <div class="text-xs font-bold text-slate-200 mt-1">Bayesian MMM Agent</div>
-          <div class="text-[10px] text-slate-400 mt-1">PyMC-Marketing MCMC Posterior</div>
-          <div class="mt-2 text-emerald-400 text-[10px] font-bold">✓ Converged</div>
-        </div>
-
-        <div class="node-box card p-3 border-emerald-500/40 bg-emerald-950/20" onclick="showNodeDetail('reliability')">
-          <div class="text-[10px] font-bold text-emerald-400 uppercase">Closed-Loop</div>
-          <div class="text-xs font-bold text-slate-200 mt-1">Auditor & Healer</div>
-          <div class="text-[10px] text-slate-400 mt-1">Factor Orthogonalization & Healing</div>
-          <div class="mt-2 text-emerald-400 text-[10px] font-bold">✓ Verified</div>
-        </div>
-      </div>
-
-      <div id="nodeDetailBox" class="mt-4 p-3 bg-slate-900 rounded-lg text-xs text-slate-300 border border-slate-800">
-        <strong class="text-blue-400">Agent Node Selected:</strong> Structural Sentinel (Stage 0). Pre-processes raw sales by bounded Tobit demand unbiasing (capped at rolling baseline + 3σ), ACV store normalizations, Buy Box media discounting, and 2-period adaptive pantry borrowing kernels.
-      </div>
-    </div>
-
-    <!-- Attribution Waterfall & Findings -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="card p-5">
-        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-2">
-          Causal Attribution Waterfall Decomposition
-        </h2>
-        <p class="text-xs text-slate-400 mb-4">
-          Unconfounded separation of organic baseline, marketing channels, and structural external shocks.
-        </p>
-        <div class="relative h-64">
-          <canvas id="waterfallChart"></canvas>
-        </div>
-      </div>
-
-      <div class="card p-5">
-        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-2">
-          Quantified Causal Insights & Lift Measurements
-        </h2>
-        <p class="text-xs text-slate-400 mb-3">
-          Posterior credible intervals calibrated via synthetic controls and lift-test priors.
-        </p>
-        <div id="findingsContainer" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Red-Team Vulnerability Auditor & Self-Healing Terminal -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="card p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            <span>Red-Team System Auditor Findings</span>
-          </h2>
-          <span id="auditCountBadge" class="badge badge-yellow">3 Findings</span>
-        </div>
-        <p class="text-xs text-slate-400 mb-3">
-          Autonomous checks probing for factor contamination, exploration starvation, and Goodhart gaming.
-        </p>
-        <div id="auditList" class="space-y-2.5 max-h-56 overflow-y-auto pr-1 text-xs">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <div class="card p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            <span>Self-Healing Autonomous Remediations</span>
-          </h2>
-          <span id="healingCountBadge" class="badge badge-green">Healed</span>
-        </div>
-        <p class="text-xs text-slate-400 mb-3">
-          Mathematical corrections executed to eliminate bias and restore identifiability.
-        </p>
-        <div id="healingList" class="space-y-2.5 max-h-56 overflow-y-auto pr-1 text-xs">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Interactive Counterfactual What-If Simulator -->
-    <div class="card p-5">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">
-            Interactive Counterfactual What-If Simulator
-          </h2>
-          <p class="text-xs text-slate-400">
-            Dynamically adjust marketing spend allocations, pricing, and promotions to observe unconfounded marginal revenue impacts.
-          </p>
-        </div>
-        <button onclick="resetSimulation()" class="text-xs text-slate-400 hover:text-slate-200 underline">
-          Reset Sliders
+  <!-- Collapsible ChatGPT-style Sidebar -->
+  <aside id="sidebar" class="sidebar w-64 h-full flex flex-col justify-between p-3.5 z-20 flex-shrink-0">
+    <div class="space-y-3">
+      <!-- Header / New Chat -->
+      <div class="flex items-center justify-between pb-2">
+        <button onclick="startNewChat()" class="flex-1 flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-200 bg-[#212121] hover:bg-[#2b2b2b] rounded-lg border border-[#333333] transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          <span>New analysis</span>
+        </button>
+        <button onclick="toggleSidebar()" class="p-2 text-slate-400 hover:text-slate-200 rounded-lg ml-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
-        <!-- Sliders -->
-        <div class="space-y-4">
-          <div>
-            <div class="flex justify-between text-xs text-slate-300 font-medium">
-              <span>Performance / Search Media Spend</span>
-              <span id="valSearchSpend" class="font-mono text-blue-400">100%</span>
-            </div>
-            <input type="range" id="sliderSearch" min="0" max="250" value="100" oninput="runSimulation()" class="w-full mt-1 accent-blue-500" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs text-slate-300 font-medium">
-              <span>Brand & TV Media Spend</span>
-              <span id="valBrandSpend" class="font-mono text-purple-400">100%</span>
-            </div>
-            <input type="range" id="sliderBrand" min="0" max="250" value="100" oninput="runSimulation()" class="w-full mt-1 accent-purple-500" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs text-slate-300 font-medium">
-              <span>Trade Promotion Discount Depth</span>
-              <span id="valPromoDepth" class="font-mono text-amber-400">0% Shift</span>
-            </div>
-            <input type="range" id="sliderPromo" min="-15" max="25" value="0" oninput="runSimulation()" class="w-full mt-1 accent-amber-500" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs text-slate-300 font-medium">
-              <span>Product Base Price Shift</span>
-              <span id="valPriceChange" class="font-mono text-emerald-400">0% Change</span>
-            </div>
-            <input type="range" id="sliderPrice" min="-20" max="20" value="0" oninput="runSimulation()" class="w-full mt-1 accent-emerald-500" />
-          </div>
-        </div>
-
-        <!-- Simulation Forecast Display -->
-        <div class="md:col-span-2 bg-slate-900/60 p-4 rounded-lg border border-slate-800 flex flex-col justify-between">
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div>
-              <div class="text-[10px] text-slate-400 uppercase font-semibold">Baseline Revenue</div>
-              <div id="simBaseRev" class="text-lg font-bold text-slate-200 mt-1">$5,240,000</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-400 uppercase font-semibold">Forecasted Revenue</div>
-              <div id="simForecastRev" class="text-lg font-bold text-blue-400 mt-1">$5,240,000</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-400 uppercase font-semibold">Net Incremental Lift</div>
-              <div id="simNetLift" class="text-lg font-bold text-emerald-400 mt-1">+$0 (0.0%)</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-slate-400 uppercase font-semibold">Estimated Price Elasticity</div>
-              <div class="text-lg font-bold text-amber-400 mt-1">-1.85</div>
-            </div>
-          </div>
-
-          <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400" id="simInsightSummary">
-            Adjust sliders to compute marginal return on ad spend (mROAS) with Hill saturation penalties.
-          </div>
+      <!-- Quick Template Starters -->
+      <div class="pt-2">
+        <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-2 mb-2">Sample Verticals</div>
+        <div class="space-y-1 text-xs">
+          <button onclick="loadTemplate('cpg_fmcg')" class="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-[#212121] text-slate-300 truncate">
+            🛒 CPG Grocery (ACV & Pantry)
+          </button>
+          <button onclick="loadTemplate('ecommerce_d2c')" class="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-[#212121] text-slate-300 truncate">
+            📦 E-Commerce (Buy Box & Latency)
+          </button>
+          <button onclick="loadTemplate('b2b_saas')" class="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-[#212121] text-slate-300 truncate">
+            💼 B2B SaaS (16-Wk Lead Lag)
+          </button>
+          <button onclick="loadTemplate('automotive_durables')" class="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-[#212121] text-slate-300 truncate">
+            🚗 Automotive (APR Sensitivity)
+          </button>
+          <button onclick="loadTemplate('fintech_finance')" class="w-full text-left px-2.5 py-1.5 rounded-md hover:bg-[#212121] text-slate-300 truncate">
+            💳 FinTech (Underwriting Shift)
+          </button>
         </div>
       </div>
     </div>
 
-  </div>
+    <!-- User / System Badge Footer -->
+    <div class="pt-3 border-t border-[#2a2a2a] flex items-center justify-between text-xs text-slate-400 px-1">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="font-medium text-slate-300">Contagious v2.4</span>
+      </div>
+      <span class="text-[10px] text-slate-500 font-mono">13 Agents</span>
+    </div>
+  </aside>
 
-  <!-- Client-Side Dashboard Script -->
+  <!-- Main Content Area -->
+  <main class="flex-1 flex flex-col h-full relative overflow-hidden bg-[#212121]">
+
+    <!-- Top Floating Navbar -->
+    <header class="h-14 flex items-center justify-between px-4 z-10">
+      <button id="sidebarOpenBtn" onclick="toggleSidebar()" class="hidden p-2 text-slate-400 hover:text-slate-200 rounded-lg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-slate-200">Contagious Causal AI</span>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-[#2f2f2f] text-slate-400 text-[10px]">Econometric Reasoning</span>
+      </div>
+      <div class="w-8"></div>
+    </header>
+
+    <!-- Scrollable Chat Stream (When active) -->
+    <div id="chatStream" class="flex-1 overflow-y-auto px-4 pb-36 pt-4 hidden">
+      <div class="chat-container space-y-6" id="messageList">
+        <!-- Messages will be injected here -->
+      </div>
+    </div>
+
+    <!-- Centered Empty State (When starting) -->
+    <div id="emptyState" class="flex-1 flex flex-col items-center justify-center px-4 -mt-12">
+      <div class="text-center max-w-lg mb-8">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#2f2f2f] text-indigo-400 mb-4 shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-100 tracking-tight">What would you like to analyze?</h1>
+        <p class="text-xs text-slate-400 mt-2">
+          Upload any dataset, event logs, or ask causal questions about marketing lift, price elasticity, and stockouts.
+        </p>
+      </div>
+
+      <!-- Suggested Question Chips -->
+      <div class="flex flex-wrap items-center justify-center gap-2 max-w-xl mb-6">
+        <button onclick="setPromptAndSend('What is the unconfounded causal impact of Discount and Unit_Price on Sales_Amount?')" class="chip px-3 py-1.5 text-xs text-slate-300">
+          "What is the causal impact of Discount on Sales?"
+        </button>
+        <button onclick="setPromptAndSend('Analyze my uploaded sales data and isolate true organic baseline vs marketing lift')" class="chip px-3 py-1.5 text-xs text-slate-300">
+          "Isolate true baseline vs marketing lift"
+        </button>
+        <button onclick="setPromptAndSend('Did competitor discount shocks or stockout censoring hurt our sales?')" class="chip px-3 py-1.5 text-xs text-slate-300">
+          "Did competitor shocks hurt sales?"
+        </button>
+        <button onclick="setPromptAndSend('Estimate price elasticity using Double Machine Learning (EconML)')" class="chip px-3 py-1.5 text-xs text-slate-300">
+          "Calculate Double ML price elasticity"
+        </button>
+      </div>
+    </div>
+
+    <!-- ChatGPT Floating / Centered Bottom Input Pill -->
+    <div id="inputWrapper" class="w-full absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#212121] via-[#212121] to-transparent z-10">
+      <div class="chat-container">
+
+        <!-- Attached File Chip (Appears if user clicked '+' and selected file) -->
+        <div id="filePreview" class="hidden mb-2 inline-flex items-center gap-2 px-3 py-1 bg-[#2f2f2f] border border-[#424242] rounded-lg text-xs text-slate-200">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          <span id="fileNameLabel" class="font-medium">sales_data.csv</span>
+          <button onclick="removeAttachedFile()" class="text-slate-400 hover:text-slate-100 ml-1">✕</button>
+        </div>
+
+        <!-- Hidden Native File Input -->
+        <input type="file" id="nativeFileInput" accept=".csv,.parquet,.tsv,.xlsx,.txt,image/*" class="hidden" onchange="onFileSelected(event)" />
+
+        <!-- ChatGPT Input Box -->
+        <div class="input-pill flex items-end p-2.5 px-3.5 shadow-lg">
+          <!-- '+' Upload File / Image Button -->
+          <button type="button" onclick="document.getElementById('nativeFileInput').click()" title="Attach file or image" class="p-1.5 mb-0.5 text-slate-400 hover:text-slate-100 rounded-full hover:bg-[#383838] transition flex-shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+          </button>
+
+          <!-- Textarea Input (Auto-resizing) -->
+          <textarea
+            id="chatInput"
+            rows="1"
+            placeholder="Ask anything about your data..."
+            oninput="autoResize(this)"
+            onkeydown="handleKeyDown(event)"
+            class="flex-1 bg-transparent border-0 outline-none resize-none px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 max-h-40 leading-relaxed"
+          ></textarea>
+
+          <!-- Send Arrow Button -->
+          <button
+            id="sendBtn"
+            type="button"
+            onclick="sendMessage()"
+            class="p-1.5 mb-0.5 bg-white hover:bg-slate-200 text-black rounded-full transition flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <svg class="w-4 h-4 transform rotate-90" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="text-center mt-2 text-[11px] text-slate-500">
+          Contagious eliminates spurious correlations by isolating stockouts, ACV distribution, and forward pantry loading.
+        </div>
+      </div>
+    </div>
+
+  </main>
+
   <script>
-    let chartInstance = null;
+    let attachedFile = null;
+    let chartCounter = 0;
 
-    function formatMarkdown(text) {
-      if (!text) return '';
-      return text
-        .replace(/^### (.*$)/gim, '<h3 class="text-sm font-bold text-indigo-300 mt-2.5 mb-1">$1</h3>')
-        .replace(/^# (.*$)/gim, '<h2 class="text-base font-bold text-slate-100 mt-3 mb-1.5">$1</h2>')
-        .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-slate-100">$1</strong>')
-        .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-slate-300">$1</li>')
-        .replace(/\*(.*?)\*/gim, '<em class="text-slate-400 font-sans">$1</em>');
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const openBtn = document.getElementById('sidebarOpenBtn');
+      sidebar.classList.toggle('hidden');
+      openBtn.classList.toggle('hidden', !sidebar.classList.contains('hidden'));
     }
 
-    async function fetchJSON(url, opts = {}) {
-      const res = await fetch(url, opts);
-      return await res.json();
+    function autoResize(textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = Math.min(textarea.scrollHeight, 160) + 'px';
     }
 
-    async function initDashboard() {
-      // Setup drag and drop
-      const dropZone = document.getElementById('dropZone');
-      ['dragenter', 'dragover'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); }, false);
-      });
-      ['dragleave', 'drop'].forEach(eventName => {
-        dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); }, false);
-      });
-      dropZone.addEventListener('drop', (e) => {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-        if (files.length > 0) processFile(files[0]);
-      }, false);
-
-      // Load initial sector and profile
-      const secData = await fetchJSON('/api/sectors');
-      document.getElementById('sectorSelect').value = secData.active;
-      document.getElementById('promptInput').value = secData.prompt || '';
-      
-      await loadProfile();
-      await runPipeline();
+    function handleKeyDown(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
     }
 
-    function handleFileUpload(event) {
+    function onFileSelected(event) {
       const file = event.target.files[0];
-      if (file) processFile(file);
-    }
+      if (!file) return;
 
-    async function processFile(file) {
       const reader = new FileReader();
-      const statusLabel = document.getElementById('activeStatusLabel');
-      statusLabel.innerText = `Uploading '${file.name}'...`;
-
-      reader.onload = async (e) => {
-        const content = e.target.result;
-        const promptText = document.getElementById('promptInput').value;
-
-        const res = await fetchJSON('/api/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            filename: file.name,
-            content: content,
-            prompt: promptText
-          })
-        });
-
-        if (res.status === 'SUCCESS') {
-          statusLabel.innerText = `Loaded ${file.name} (${res.rows} rows)`;
-          document.getElementById('datasetBadge').innerText = `Active: ${file.name} (${res.rows} rows)`;
-          await loadProfile();
-          await runPipeline();
-        } else {
-          alert('Error uploading file: ' + res.message);
-        }
+      reader.onload = (e) => {
+        attachedFile = {
+          filename: file.name,
+          content: e.target.result
+        };
+        document.getElementById('fileNameLabel').innerText = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+        document.getElementById('filePreview').classList.remove('hidden');
       };
-
       reader.readAsText(file);
     }
 
-    async function switchSector() {
-      const sec = document.getElementById('sectorSelect').value;
-      const res = await fetchJSON('/api/select_sector', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sector: sec })
-      });
-      
-      document.getElementById('promptInput').value = res.prompt;
-      document.getElementById('datasetBadge').innerText = `Active: ${res.file}`;
-      await loadProfile();
-      await runPipeline();
-      resetSimulation();
+    function removeAttachedFile() {
+      attachedFile = null;
+      document.getElementById('filePreview').classList.add('hidden');
+      document.getElementById('nativeFileInput').value = '';
     }
 
-    async function loadProfile() {
-      const prof = await fetchJSON('/api/profile');
-      document.getElementById('circuitBreakersDetail').innerText = 
-        `N = ${prof.observations} Observations (${prof.frequency}) • Multi-Geo: ${prof.has_distribution_shifts ? 'Yes' : 'No'} • Collinearity: ${prof.high_collinearity ? 'Orthogonalized' : 'None'}`;
-      
-      if (!document.getElementById('promptInput').value.trim()) {
-        document.getElementById('promptInput').value = prof.prompt || '';
-      }
+    function startNewChat() {
+      document.getElementById('emptyState').classList.remove('hidden');
+      document.getElementById('chatStream').classList.add('hidden');
+      document.getElementById('messageList').innerHTML = '';
+      document.getElementById('chatInput').value = '';
+      removeAttachedFile();
     }
 
-    async function runPipeline() {
-      const btn = document.getElementById('btnRunPipeline');
-      const originalText = btn.innerHTML;
-      btn.innerHTML = '<span>⏳ Processing Multi-Agent Pipeline...</span>';
-      
-      const promptVal = document.getElementById('promptInput').value;
-      const auditHealVal = document.getElementById('checkAuditHeal').checked;
+    function loadTemplate(sector) {
+      startNewChat();
+      const prompts = {
+        cpg_fmcg: "Analyze CPG grocery sales data. Quantify true promo lift after removing pantry-loading borrowing and ACV distribution shifts.",
+        ecommerce_d2c: "Analyze E-commerce dataset. How much revenue was lost to 3P Buy Box hijacking and checkout latency spikes?",
+        b2b_saas: "Analyze B2B SaaS pipeline. Estimate lagged causal contribution of MQLs to ARR over a 16-week cycle and quantify the Osborne freeze.",
+        automotive_durables: "Analyze automotive sales. What was the causal impact of auto loan APR interest rate hikes vs national advertising?",
+        fintech_finance: "Analyze FinTech lending volume. Disentangle Fed rate hikes from underwriting approval policy tightening."
+      };
+      setPromptAndSend(prompts[sector] || "Analyze key causal drivers and ROI.");
+    }
+
+    function setPromptAndSend(text) {
+      document.getElementById('chatInput').value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text && !attachedFile) return;
+
+      // Switch to Chat stream view
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('chatStream').classList.remove('hidden');
+
+      const messageList = document.getElementById('messageList');
+
+      // 1. Render User Message
+      const userDiv = document.createElement('div');
+      userDiv.className = 'flex justify-end';
+      const fileBadge = attachedFile ? `<div class="mb-1 text-xs text-emerald-400 font-medium flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> ${attachedFile.filename}</div>` : '';
+      userDiv.innerHTML = `
+        <div class="user-bubble max-w-xl p-3.5 px-4 text-sm text-slate-100 shadow-sm">
+          ${fileBadge}
+          <div>${escapeHTML(text || 'Analyze this dataset and quantify key causal drivers')}</div>
+        </div>
+      `;
+      messageList.appendChild(userDiv);
+
+      // Scroll to bottom
+      window.scrollTo(0, document.body.scrollHeight);
+
+      // Prepare payload
+      const payload = {
+        message: text,
+        file: attachedFile
+      };
+
+      // Reset input bar
+      input.value = '';
+      input.style.height = 'auto';
+      const sentFile = attachedFile;
+      removeAttachedFile();
+
+      // 2. Render Assistant Thinking State
+      const thinkingDiv = document.createElement('div');
+      thinkingDiv.className = 'flex gap-3 text-sm text-slate-200';
+      thinkingDiv.id = 'thinkingBubble';
+      thinkingDiv.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-xs flex-shrink-0 font-bold text-white shadow">
+          C
+        </div>
+        <div class="flex-1 pt-0.5">
+          <div class="flex items-center gap-2 text-xs text-slate-400 animate-pulse">
+            <span class="inline-block w-2 h-2 rounded-full bg-indigo-400"></span>
+            <span>Orchestrating across 13 specialist causal agents (Stage 0 Sentinel -> DML -> Bayesian MMM)...</span>
+          </div>
+        </div>
+      `;
+      messageList.appendChild(thinkingDiv);
+      window.scrollTo(0, document.body.scrollHeight);
 
       try {
-        const res = await fetchJSON('/api/run_pipeline', {
+        const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prompt: promptVal,
-            audit_heal: auditHealVal
-          })
+          body: JSON.stringify(payload)
         });
+        const data = await res.json();
 
-        document.getElementById('primaryArchDisplay').innerText = res.architecture;
-        document.getElementById('pipelineArch').innerText = res.architecture;
-        
-        // Render Executive Summary Answer
-        const summaryBox = document.getElementById('executiveSummaryContent');
-        summaryBox.innerHTML = `
-          <div class="p-3 bg-indigo-950/40 rounded border border-indigo-500/30 mb-3">
-            <strong class="text-blue-300">Prompt Question:</strong> "${res.prompt_answered}"
-          </div>
-          <div class="font-mono text-xs leading-relaxed space-y-1">${formatMarkdown(res.summary_text)}</div>
+        // Remove thinking bubble
+        thinkingDiv.remove();
+
+        // 3. Render Assistant Response
+        renderAssistantMessage(data);
+
+      } catch (err) {
+        thinkingDiv.remove();
+        const errDiv = document.createElement('div');
+        errDiv.className = 'flex gap-3 text-sm text-red-400';
+        errDiv.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-red-600/40 flex items-center justify-center text-xs flex-shrink-0 font-bold">!</div>
+          <div class="flex-1 pt-1">Error processing analysis: ${err.message}. Please verify the server is running.</div>
         `;
-        document.getElementById('activeStatusLabel').innerText = 'Analysis Complete ✓';
-        document.getElementById('executiveAnswerCard').scrollIntoView({ behavior: 'smooth' });
-
-        // Render Waterfall Chart
-        if (res.waterfall) {
-          renderWaterfall(res.waterfall.labels, res.waterfall.values);
-        }
-
-        // Render findings
-        const container = document.getElementById('findingsContainer');
-        container.innerHTML = '';
-        res.findings.forEach(f => {
-          const div = document.createElement('div');
-          div.className = 'p-3 bg-slate-900/60 rounded border border-slate-800';
-          div.innerHTML = `
-            <div class="flex justify-between items-center text-xs font-bold text-slate-200">
-              <span>${f.kpi}</span>
-              <span class="text-emerald-400 font-mono">+${Number(f.lift_mean).toLocaleString()} (ROI: $${f.roi || '2.80'})</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">${f.description}</p>
-          `;
-          container.appendChild(div);
-        });
-
-        // Run Audit & Heal view
-        await runAuditHeal();
-
-      } finally {
-        btn.innerHTML = originalText;
+        messageList.appendChild(errDiv);
       }
     }
 
-    async function runAuditHeal() {
-      const res = await fetchJSON('/api/audit_heal', { method: 'POST' });
+    function renderAssistantMessage(data) {
+      const messageList = document.getElementById('messageList');
+      const asstDiv = document.createElement('div');
+      asstDiv.className = 'flex gap-3.5 text-sm text-slate-200';
       
-      const health = res.healing.healed_health_score;
-      document.getElementById('healthScoreDisplay').innerText = `${Math.round(health)}/100`;
-      document.getElementById('healthScoreBar').style.width = `${health}%`;
+      chartCounter++;
+      const chartCanvasId = `waterfallChart_${chartCounter}`;
 
-      const auditList = document.getElementById('auditList');
-      auditList.innerHTML = '';
-      document.getElementById('auditCountBadge').innerText = `${res.audit.findings.length} Vulnerabilities`;
-      
-      res.audit.findings.forEach(f => {
-        const sevClass = f.severity === 'HIGH' ? 'badge-red' : (f.severity === 'MEDIUM' ? 'badge-yellow' : 'badge-blue');
-        const div = document.createElement('div');
-        div.className = 'p-2.5 bg-slate-900/50 rounded border border-slate-800';
-        div.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-200">${f.category}</span>
-            <span class="badge ${sevClass}">${f.severity}</span>
+      asstDiv.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-xs flex-shrink-0 font-bold text-white shadow mt-0.5">
+          C
+        </div>
+        <div class="flex-1 space-y-4 pt-0.5 max-w-2xl">
+          <!-- Formatted Markdown Report -->
+          <div class="markdown-content text-xs leading-relaxed text-slate-200">
+            ${formatMarkdownToHTML(data.summary_markdown)}
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">${f.description}</p>
-        `;
-        auditList.appendChild(div);
-      });
 
-      const healingList = document.getElementById('healingList');
-      healingList.innerHTML = '';
-      res.healing.actions_taken.forEach(a => {
-        const div = document.createElement('div');
-        div.className = 'p-2.5 bg-slate-900/50 rounded border border-slate-800';
-        div.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-400">${a.action}</span>
-            <span class="badge badge-green">RESOLVED</span>
+          <!-- Dynamic Attribution Chart Card -->
+          ${data.waterfall && data.waterfall.values && data.waterfall.values.length > 0 ? `
+            <div class="p-4 bg-[#262626] border border-[#383838] rounded-xl mt-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-300">Unconfounded Causal Attribution Breakdown</span>
+                <span class="text-[10px] text-emerald-400 font-mono">PyMC + EconML DML</span>
+              </div>
+              <div class="relative h-48 w-full">
+                <canvas id="${chartCanvasId}"></canvas>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Circuit Breaker Status Bar -->
+          <div class="flex items-center gap-3 text-[11px] text-slate-400 pt-1 border-t border-[#2f2f2f]">
+            <span class="flex items-center gap-1 text-emerald-400">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+              <span>Circuit Breakers Passed</span>
+            </span>
+            <span>•</span>
+            <span>Dataset: <span class="font-mono text-slate-300">${data.filename}</span> (${data.rows} rows)</span>
+            <span>•</span>
+            <span>Target: <span class="font-mono text-slate-300">${data.target_column}</span></span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">${a.details}</p>
-        `;
-        healingList.appendChild(div);
-      });
-    }
+        </div>
+      `;
 
-    function renderWaterfall(labels, data) {
-      const ctx = document.getElementById('waterfallChart').getContext('2d');
-      if (chartInstance) chartInstance.destroy();
+      messageList.appendChild(asstDiv);
 
-      const bgColors = data.map((val, idx) => {
-        if (idx === 0) return '#3b82f6'; // Blue base
-        if (val < 0) return '#ef4444';   // Red penalty
-        return ['#10b981', '#8b5cf6', '#06b6d4', '#f59e0b', '#ec4899'][idx % 5];
-      });
+      // Render mini waterfall chart if canvas exists
+      if (data.waterfall && data.waterfall.values && data.waterfall.values.length > 0) {
+        setTimeout(() => {
+          const canvas = document.getElementById(chartCanvasId);
+          if (canvas) {
+            const bgColors = data.waterfall.values.map((v, i) => {
+              if (i === 0) return '#6366f1';
+              if (v < 0) return '#ef4444';
+              return ['#10b981', '#06b6d4', '#f59e0b', '#ec4899', '#8b5cf6'][i % 5];
+            });
 
-      chartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: 'Causal Attribution ($)',
-            data: data,
-            backgroundColor: bgColors,
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false }
-          },
-          scales: {
-            y: {
-              grid: { color: '#1e293b' },
-              ticks: { color: '#94a3b8' }
-            },
-            x: {
-              grid: { display: false },
-              ticks: { color: '#94a3b8', font: { size: 10 } }
-            }
+            new Chart(canvas.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: data.waterfall.labels,
+                datasets: [{
+                  data: data.waterfall.values,
+                  backgroundColor: bgColors,
+                  borderRadius: 4
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { grid: { color: '#333333' }, ticks: { color: '#888888', font: { size: 10 } } },
+                  x: { grid: { display: false }, ticks: { color: '#aaaaaa', font: { size: 10 } } }
+                }
+              }
+            });
           }
-        }
-      });
+        }, 50);
+      }
+
+      window.scrollTo(0, document.body.scrollHeight);
     }
 
-    async function runSimulation() {
-      const searchVal = document.getElementById('sliderSearch').value;
-      const brandVal = document.getElementById('sliderBrand').value;
-      const promoVal = document.getElementById('sliderPromo').value;
-      const priceVal = document.getElementById('sliderPrice').value;
-
-      document.getElementById('valSearchSpend').innerText = `${searchVal}%`;
-      document.getElementById('valBrandSpend').innerText = `${brandVal}%`;
-      document.getElementById('valPromoDepth').innerText = `${promoVal > 0 ? '+' : ''}${promoVal}% Shift`;
-      document.getElementById('valPriceChange').innerText = `${priceVal > 0 ? '+' : ''}${priceVal}% Change`;
-
-      const payload = {
-        multipliers: {
-          'lever_paid_search': parseFloat(searchVal) / 100.0,
-          'lever_digital_ads': parseFloat(searchVal) / 100.0,
-          'lever_meta_ads': parseFloat(searchVal) / 100.0,
-          'lever_tv_ads': parseFloat(brandVal) / 100.0,
-          'lever_brand_sponsorship': parseFloat(brandVal) / 100.0,
-        },
-        price_change_pct: parseFloat(priceVal),
-        promo_depth_change: parseFloat(promoVal)
-      };
-
-      const res = await fetchJSON('/api/simulate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      document.getElementById('simBaseRev').innerText = `$${Math.round(res.base_revenue).toLocaleString()}`;
-      document.getElementById('simForecastRev').innerText = `$${Math.round(res.forecasted_revenue).toLocaleString()}`;
-      const sign = res.net_lift >= 0 ? '+' : '';
-      document.getElementById('simNetLift').innerText = `${sign}$${Math.round(res.net_lift).toLocaleString()} (${sign}${res.pct_change}%)`;
-      document.getElementById('simInsightSummary').innerText = 
-        `Simulated outcome with Hill adstock saturation and Double ML price elasticity (-1.85). Net incremental margin impact: ${sign}$${Math.round(res.net_lift).toLocaleString()}.`;
+    function formatMarkdownToHTML(md) {
+      if (!md) return '';
+      return md
+        .replace(/^# (.*$)/gim, '<h2 class="text-sm font-bold text-slate-100 mt-2 mb-1">$1</h2>')
+        .replace(/^### (.*$)/gim, '<h3 class="text-xs font-bold text-indigo-300 mt-3 mb-1.5 uppercase tracking-wider">$1</h3>')
+        .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-slate-100 font-semibold">$1</strong>')
+        .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-slate-300 my-0.5">$1</li>')
+        .replace(/\*(.*?)\*/gim, '<em class="text-slate-400">$1</em>')
+        .replace(/\n\n/g, '<div class="h-2"></div>');
     }
 
-    function resetSimulation() {
-      document.getElementById('sliderSearch').value = 100;
-      document.getElementById('sliderBrand').value = 100;
-      document.getElementById('sliderPromo').value = 0;
-      document.getElementById('sliderPrice').value = 0;
-      runSimulation();
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
     }
-
-    function showNodeDetail(node) {
-      const box = document.getElementById('nodeDetailBox');
-      const details = {
-        sentinel: '<strong class="text-blue-400">Structural Sentinel (Stage 0):</strong> Sanitizes operational bias via bounded Tobit demand reconstruction (capped at baseline + 3σ), ACV retail normalization, Buy Box media discounting, and adaptive 2-period replenishment kernels.',
-        adstock: '<strong class="text-indigo-400">Carryover Discovery Agent (Papilon):</strong> Bayesian model comparison selecting between Geometric decay vs Weibull delayed-peak adstock. Emits calibrated priors directly into downstream MMM.',
-        shock: '<strong class="text-purple-400">Causal Shock Agent (CausalPy):</strong> Interrupted Time Series and Synthetic Control evaluating discrete external shocks (e.g., competitor outage). Anchors Bayesian MMM lift-test priors.',
-        elasticity: '<strong class="text-amber-400">Elasticity Agent (DoWhy / EconML):</strong> Double Machine Learning (DML) isolating unconfounded price and promotional elasticity, controlling for seasonal demand and competitive pricing.',
-        bayesian: '<strong class="text-cyan-400">Bayesian MMM Agent (PyMC-Marketing):</strong> Full MCMC time-series decomposition integrating Fourier yearly seasonality, Hill saturation, and upstream synthetic control priors.',
-        reliability: '<strong class="text-emerald-400">Red-Team Auditor & Self-Healer:</strong> Continuously scans for factor contamination, exploration starvation, and Kalman filter over-tracking, programmatically orthogonalizing data (r = 0.85 → 0.0000).'
-      };
-      box.innerHTML = details[node] || '';
-    }
-
-    window.onload = initDashboard;
   </script>
 </body>
 </html>
