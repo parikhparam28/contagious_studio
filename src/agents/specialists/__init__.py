@@ -13,6 +13,8 @@ from src.agents.specialists.structural_sentinel import StructuralSentinelAgent
 from src.agents.specialists.latent_factor import LatentFactorAgent
 from src.agents.specialists.regime_shift import RegimeShiftAgent
 from src.agents.specialists.funnel_disentangler import FunnelDisentanglerAgent
+from src.agents.specialists.system_auditor import SystemAuditorAgent
+from src.agents.specialists.self_healer import SelfHealerAgent
 
 __all__ = [
     "CarryoverDiscoveryAgent",
@@ -26,4 +28,6 @@ __all__ = [
     "LatentFactorAgent",
     "RegimeShiftAgent",
     "FunnelDisentanglerAgent",
+    "SystemAuditorAgent",
+    "SelfHealerAgent",
 ]

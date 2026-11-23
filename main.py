@@ -40,6 +40,19 @@ def main():
         help="Only display data profile and the planned agent execution blueprint without executing steps",
     )
     parser.add_argument(
+        "--sector",
+        "-s",
+        type=str,
+        default=None,
+        choices=["cpg_fmcg", "ecommerce_d2c", "b2b_saas", "automotive_durables", "fintech_finance", "general_retail"],
+        help="Target enterprise sector (auto-detected if omitted)",
+    )
+    parser.add_argument(
+        "--audit-heal",
+        action="store_true",
+        help="Execute proactive Red-Team vulnerability audit and automated self-healing remediation",
+    )
+    parser.add_argument(
         "--list-agents",
         action="store_true",
         help="List all registered specialist agents",
@@ -94,7 +107,13 @@ def main():
 
     # Step 3: Execute Orchestrated Pipeline
     print("\n[Stage 3] Executing Multi-Agent Pipeline...")
-    result = supervisor.run_pipeline(args.data, args.prompt, plan=plan)
+    result = supervisor.run_pipeline(
+        args.data,
+        args.prompt,
+        plan=plan,
+        audit_and_heal=args.audit_heal,
+        sector=args.sector,
+    )
 
     print("\n" + "=" * 70)
     print("EXECUTIVE CAUSAL SYNTHESIS REPORT")

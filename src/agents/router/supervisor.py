@@ -81,9 +81,12 @@ class CausalSupervisorAgent:
         data_path: str,
         prompt: str,
         plan: Optional[ExecutionPlan] = None,
+        audit_and_heal: bool = False,
+        sector: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Executes the planned sequence of specialist agents and collects handoff artifacts.
+        Executes the planned sequence of specialist agents, with optional
+        proactive vulnerability auditing and self-healing.
         """
         profile = self.profile_dataset(data_path)
         if plan is None:
@@ -95,6 +98,31 @@ class CausalSupervisorAgent:
         executed_artifacts: Dict[int, AgentArtifact] = {}
         divergences: List[str] = []
         current_data_path = data_path
+        audit_artifact: Optional[AgentArtifact] = None
+        healing_artifact: Optional[AgentArtifact] = None
+
+        # 2. Proactive Closed-Loop Audit & Self-Healing (if enabled or requested)
+        if audit_and_heal or any(k in prompt.lower() for k in ["audit", "heal", "remediate", "reliable", "sector"]):
+            auditor_cls = AgentRegistry.get("system_auditor_agent")
+            healer_cls = AgentRegistry.get("self_healer_agent")
+            if auditor_cls and healer_cls:
+                auditor = auditor_cls()
+                audit_artifact = auditor.execute(
+                    data_path=current_data_path,
+                    role="Proactive Vulnerability Audit across Industry Sector",
+                    parameters={"sector": sector},
+                )
+                healer = healer_cls()
+                healing_artifact = healer.execute(
+                    data_path=current_data_path,
+                    role="Automated Causal Pipeline Remediation",
+                    upstream_artifact=audit_artifact,
+                    parameters={"sector": sector},
+                )
+                # Switch pipeline input to the self-healed, sanitized production dataset
+                healed_path = healing_artifact.metadata.get("sanitized_data_path")
+                if healed_path and Path(healed_path).exists():
+                    current_data_path = healed_path
 
         for step in plan.steps:
             agent_cls = AgentRegistry.get(step.agent_name)
@@ -108,7 +136,7 @@ class CausalSupervisorAgent:
             if step.consumes_from_step and step.consumes_from_step in executed_artifacts:
                 upstream_art = executed_artifacts[step.consumes_from_step]
 
-            # Execute the specialist agent on current (possibly sanitized) data
+            # Execute the specialist agent on current (possibly sanitized/healed) data
             artifact = agent.execute(
                 data_path=current_data_path,
                 role=step.role,
@@ -123,10 +151,10 @@ class CausalSupervisorAgent:
                 if sanitized_path and Path(sanitized_path).exists():
                     current_data_path = sanitized_path
 
-        # 2. Circuit Breaker Post-Flight Validation (MCMC Convergence, ESS, Divergences)
+        # 3. Circuit Breaker Post-Flight Validation (MCMC Convergence, ESS, Divergences)
         post_report = CircuitBreakers.validate_posterior_diagnostics(executed_artifacts)
 
-        # 3. Check for model divergence if a benchmark was included
+        # 4. Check for model divergence if a benchmark was included
         if plan.benchmark_included:
             divergences = self._check_divergence(executed_artifacts)
 
@@ -137,7 +165,11 @@ class CausalSupervisorAgent:
             "divergences": divergences,
             "pre_validation": pre_report,
             "post_validation": post_report,
-            "summary": self._generate_summary(plan, executed_artifacts, divergences, pre_report, post_report),
+            "audit_artifact": audit_artifact,
+            "healing_artifact": healing_artifact,
+            "summary": self._generate_summary(
+                plan, executed_artifacts, divergences, pre_report, post_report, audit_artifact, healing_artifact
+            ),
         }
 
     def _check_divergence(self, artifacts: Dict[int, AgentArtifact]) -> List[str]:
@@ -174,6 +206,8 @@ class CausalSupervisorAgent:
         divergences: List[str],
         pre_report: Optional[ValidationReport] = None,
         post_report: Optional[ValidationReport] = None,
+        audit_artifact: Optional[AgentArtifact] = None,
+        healing_artifact: Optional[AgentArtifact] = None,
     ) -> str:
         """Formats an executive summary of the multi-agent causal insights."""
         lines = [
@@ -186,6 +220,19 @@ class CausalSupervisorAgent:
             art = artifacts.get(step.step_order)
             status = "✓ Converged" if art and art.converged else "Pending"
             lines.append(f"- Step {step.step_order} [{step.agent_name} ({step.library})]: {step.role} -> {status}")
+
+        # Proactive Audit & Self-Healing Status
+        if audit_artifact and healing_artifact:
+            diag_a = audit_artifact.diagnostics
+            diag_h = healing_artifact.diagnostics
+            lines.append("\n### Proactive System Audit & Self-Healing:")
+            lines.append(f"- **Industry Sector**: {diag_a.get('sector_name')} (Score: {diag_a.get('system_health_score')}/100)")
+            lines.append(f"- **Vulnerabilities Audited**: {diag_a.get('findings_count')} issue(s) detected across 6 vectors")
+            for ins in audit_artifact.insights:
+                lines.append(f"  *Audit: {ins.driver_name} - {ins.interpretation}*")
+            lines.append(f"- **Self-Healing Actions**: {diag_h.get('actions_count')} programmatic repair(s) executed")
+            for ins in healing_artifact.insights:
+                lines.append(f"  *Remedy: {ins.driver_name} - {ins.interpretation}*")
 
         lines.append("\n### Quantified Causal Findings:")
         for step_order, art in artifacts.items():
