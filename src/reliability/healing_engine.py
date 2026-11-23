@@ -35,7 +35,10 @@ class SelfHealingEngine:
         plan_healed = plan.model_copy(deep=True)
         actions_taken: List[Dict[str, str]] = []
 
-        sector_cfg = SECTOR_PROFILES[audit_report.detected_sector]
+        sec_key = audit_report.detected_sector
+        if sec_key not in SECTOR_PROFILES:
+            sec_key = "cpg_fmcg" if "cpg" in str(sec_key).lower() else "general_retail"
+        sector_cfg = SECTOR_PROFILES.get(sec_key, SECTOR_PROFILES["general_retail"])
 
         # -------------------------------------------------------------
         # 1. Remedy Factor Contamination (Orthogonalization)

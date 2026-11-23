@@ -298,7 +298,8 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
 
         # Generate dynamic waterfall data based on actual dataset and insights
         df = DashboardState.df
-        target_col = "revenue_sales" if "revenue_sales" in df.columns else ("sales" if "sales" in df.columns else df.select_dtypes(include=[np.number]).columns[0])
+        p_target = DashboardState.profile.target_column if DashboardState.profile else None
+        target_col = p_target if (p_target and p_target in df.columns) else ("revenue_sales" if "revenue_sales" in df.columns else ("sales" if "sales" in df.columns else df.select_dtypes(include=[np.number]).columns[0]))
         total_rev = float(df[target_col].sum())
         
         # Breakdown components
@@ -385,8 +386,9 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
         promo_depth_change = float(payload.get("promo_depth_change", 0.0))
 
         df = DashboardState.df
-        levers = [c for c in df.columns if c.startswith("lever_")]
-        target_col = "revenue_sales" if "revenue_sales" in df.columns else ("sales" if "sales" in df.columns else df.select_dtypes(include=[np.number]).columns[0])
+        levers = DashboardState.profile.lever_columns if DashboardState.profile else [c for c in df.columns if c.startswith("lever_")]
+        p_target = DashboardState.profile.target_column if DashboardState.profile else None
+        target_col = p_target if (p_target and p_target in df.columns) else ("revenue_sales" if "revenue_sales" in df.columns else ("sales" if "sales" in df.columns else df.select_dtypes(include=[np.number]).columns[0]))
         base_rev = float(df[target_col].sum()) if target_col in df.columns else 1000000.0
 
         incremental_lift = 0.0

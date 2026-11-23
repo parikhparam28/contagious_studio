@@ -376,6 +376,16 @@
   <script>
     let chartInstance = null;
 
+    function formatMarkdown(text) {
+      if (!text) return '';
+      return text
+        .replace(/^### (.*$)/gim, '<h3 class="text-sm font-bold text-indigo-300 mt-2.5 mb-1">$1</h3>')
+        .replace(/^# (.*$)/gim, '<h2 class="text-base font-bold text-slate-100 mt-3 mb-1.5">$1</h2>')
+        .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-slate-100">$1</strong>')
+        .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-slate-300">$1</li>')
+        .replace(/\*(.*?)\*/gim, '<em class="text-slate-400 font-sans">$1</em>');
+    }
+
     async function fetchJSON(url, opts = {}) {
       const res = await fetch(url, opts);
       return await res.json();
@@ -494,8 +504,10 @@
           <div class="p-3 bg-indigo-950/40 rounded border border-indigo-500/30 mb-3">
             <strong class="text-blue-300">Prompt Question:</strong> "${res.prompt_answered}"
           </div>
-          <div class="whitespace-pre-line font-mono text-[11px] leading-relaxed">${res.summary_text}</div>
+          <div class="font-mono text-xs leading-relaxed space-y-1">${formatMarkdown(res.summary_text)}</div>
         `;
+        document.getElementById('activeStatusLabel').innerText = 'Analysis Complete ✓';
+        document.getElementById('executiveAnswerCard').scrollIntoView({ behavior: 'smooth' });
 
         // Render Waterfall Chart
         if (res.waterfall) {

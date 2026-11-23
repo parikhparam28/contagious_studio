@@ -131,6 +131,9 @@ SECTOR_PROFILES: Dict[SectorType, SectorConfig] = {
     ),
 }
 
+# Alias national_cpg to cpg_fmcg
+SECTOR_PROFILES["national_cpg"] = SECTOR_PROFILES["cpg_fmcg"]
+
 
 class SectorDetector:
     """Auto-detects the company's sector from tabular column signatures."""

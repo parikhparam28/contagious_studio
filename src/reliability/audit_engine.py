@@ -44,7 +44,9 @@ class VulnerabilityAuditEngine:
 
         # 1. Sector Identification & Profile Alignment
         sector = sector_override or SectorDetector.detect(list(df.columns))
-        sector_cfg = SECTOR_PROFILES[sector]
+        if sector not in SECTOR_PROFILES:
+            sector = "cpg_fmcg" if "cpg" in str(sector).lower() else SectorDetector.detect(list(df.columns))
+        sector_cfg = SECTOR_PROFILES.get(sector, SECTOR_PROFILES["general_retail"])
 
         # Check: Missing critical sector instrumentation
         if sector_cfg.requires_acv and not profile.has_distribution_shifts and "acv_pct" not in df.columns:

@@ -81,14 +81,24 @@ class DataProfiler:
 
         # 2. Resolve target column
         if target_col is None:
-            potential_targets = [
+            priority_targets = [
                 c for c in df.columns 
-                if c.lower() in ["sales", "revenue", "demand", "units", "conversions", "y", "kpi"]
+                if pd.api.types.is_numeric_dtype(df[c])
+                and not (c.lower().endswith("_id") or c.lower() == "id") 
+                and any(
+                    k in c.lower() for k in [
+                        "sales_amount", "revenue_sales", "total_sales", "net_sales",
+                        "sales", "revenue", "amount", "arr", "mrr", "demand", "units", "conversions", "y", "kpi"
+                    ]
+                )
             ]
-            target_col = potential_targets[0] if potential_targets else "sales"
-            if target_col not in df.columns:
-                # Fallback to the first numeric column that is not date
-                numeric_cols = df.select_dtypes(include=[np.number]).columns
+            if priority_targets:
+                target_col = priority_targets[0]
+            else:
+                numeric_cols = [
+                    c for c in df.select_dtypes(include=[np.number]).columns 
+                    if not (c.lower().endswith("_id") or c.lower() == "id")
+                ]
                 target_col = numeric_cols[0] if len(numeric_cols) > 0 else df.columns[-1]
 
         # 3. Resolve geo column
