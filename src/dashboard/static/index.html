@@ -10,6 +10,7 @@
   <style>
     body { background-color: #0b0f19; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
     .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 0.75rem; }
+    .card-glow { box-shadow: 0 0 25px rgba(59, 130, 246, 0.15); border-color: #2563eb; }
     .badge { padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
     .badge-green { background: #064e3b; color: #34d399; border: 1px solid #059669; }
     .badge-yellow { background: #78350f; color: #fbbf24; border: 1px solid #d97706; }
@@ -17,6 +18,8 @@
     .badge-blue { background: #1e3a8a; color: #60a5fa; border: 1px solid #2563eb; }
     .node-box { transition: all 0.2s ease; cursor: pointer; }
     .node-box:hover { transform: translateY(-2px); border-color: #3b82f6; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3); }
+    .dropzone { border: 2px dashed #334155; transition: border-color 0.2s ease; }
+    .dropzone:hover, .dropzone.dragover { border-color: #3b82f6; background-color: rgba(30, 58, 138, 0.15); }
   </style>
 </head>
 <body class="p-6">
@@ -37,27 +40,87 @@
         </p>
       </div>
 
-      <!-- Sector Selector & Execution Triggers -->
-      <div class="flex flex-wrap items-center gap-3">
-        <label class="text-xs font-semibold text-slate-300">Target Industry Sector:</label>
-        <select id="sectorSelect" onchange="switchSector()" class="bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500">
-          <option value="cpg_fmcg">CPG / FMCG (Packaged Goods & Grocery)</option>
-          <option value="ecommerce_d2c">E-Commerce & D2C (Buy Box, Carts, Latency)</option>
-          <option value="b2b_saas">B2B SaaS (Long Pipeline, Osborne Freeze)</option>
-          <option value="automotive_durables">Automotive & Durables (APR Sensitivity)</option>
-          <option value="fintech_finance">FinTech & Lending (Underwriting Approvals)</option>
-          <option value="national_cpg">National Benchmark (Competitor Outages)</option>
-        </select>
-
-        <button onclick="runPipeline()" id="btnRunPipeline" class="bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs px-4 py-2 rounded-lg flex items-center gap-2 shadow-lg shadow-blue-500/20">
-          <span>▶ Run Causal Pipeline</span>
-        </button>
-
-        <button onclick="runAuditHeal()" id="btnAuditHeal" class="bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs px-4 py-2 rounded-lg flex items-center gap-2 shadow-lg shadow-purple-500/20">
-          <span>🛡️ Audit & Heal</span>
-        </button>
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="activeStatusLabel">Server Online • 13 Specialist Agents Ready</span>
       </div>
     </header>
+
+    <!-- Interactive Data Ingestion & Prompt Question Studio -->
+    <div class="card card-glow p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-base font-bold text-slate-100 uppercase tracking-wider">
+            1. Provide Data & Analytical Question
+          </span>
+          <span class="badge badge-blue">Interactive Input Studio</span>
+        </div>
+        <span class="text-xs text-slate-400" id="datasetBadge">Active: national_sales_events.csv (104 rows)</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+        <!-- Option A: File Upload Dropzone -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-2">Upload Your Own Data (CSV / Parquet):</label>
+          <div id="dropZone" class="dropzone p-4 rounded-lg text-center cursor-pointer flex flex-col items-center justify-center min-h-[110px]" onclick="document.getElementById('fileInput').click()">
+            <input type="file" id="fileInput" accept=".csv,.parquet" class="hidden" onchange="handleFileUpload(event)" />
+            <svg class="w-7 h-7 text-blue-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+            <span class="text-xs font-medium text-slate-200">Click to browse or drop CSV</span>
+            <span class="text-[10px] text-slate-500 mt-0.5">Supports sales, marketing levers, event flags</span>
+          </div>
+        </div>
+
+        <!-- Option B: Pre-loaded Industry Sector Templates -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-2">Or Select an Industry Vertical Template:</label>
+          <select id="sectorSelect" onchange="switchSector()" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-lg p-3 focus:ring-blue-500 focus:border-blue-500 mb-3">
+            <option value="national_cpg">National Benchmark (Competitor Outages, Promo Depth)</option>
+            <option value="cpg_fmcg">CPG / FMCG (Retail ACV, Stockouts, Trade Promo)</option>
+            <option value="ecommerce_d2c">E-Commerce & D2C (Buy Box Loss, Latency, Carts)</option>
+            <option value="b2b_saas">B2B Enterprise SaaS (16-Week Sales Cycle, Osborne Slump)</option>
+            <option value="automotive_durables">Automotive & Durables (Auto Loan APR, Model Year Freeze)</option>
+            <option value="fintech_finance">FinTech & Lending (Underwriting Approvals, Fed Rate)</option>
+          </select>
+          <div class="text-[11px] text-slate-400 p-2 bg-slate-900/60 rounded border border-slate-800" id="sectorDesc">
+            High-frequency grocery sales with retail distribution (ACV) expansion and post-promo pantry loading borrowing.
+          </div>
+        </div>
+
+        <!-- Analytical Prompt Question Input -->
+        <div class="flex flex-col justify-between">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2">Your Analytical Question / Hypothesis:</label>
+            <textarea id="promptInput" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-100 focus:ring-blue-500 focus:border-blue-500 placeholder-slate-500" placeholder="Type what you want to uncover..."></textarea>
+          </div>
+          
+          <div class="flex items-center justify-between mt-3">
+            <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+              <input type="checkbox" id="checkAuditHeal" checked class="rounded bg-slate-900 border-slate-700 text-blue-600 focus:ring-blue-500" />
+              <span>Enable Red-Team Audit & Self-Healing</span>
+            </label>
+            <button onclick="runPipeline()" id="btnRunPipeline" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-5 py-2.5 rounded-lg flex items-center gap-2 shadow-lg shadow-blue-500/20">
+              <span>🚀 Analyze & Answer</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Executive Answer & Findings Callout (Appears upon analysis) -->
+    <div id="executiveAnswerCard" class="card p-5 bg-gradient-to-r from-slate-900 via-indigo-950/30 to-slate-900 border-indigo-500/40">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="text-sm font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">
+          <span>Executive Causal Answer & Triangulation</span>
+          <span class="badge badge-green">Unconfounded Posterior</span>
+        </h2>
+        <span class="text-xs text-slate-400 font-mono" id="pipelineArch">PyMC-Marketing + Stage 0 Sentinel</span>
+      </div>
+      <div class="mt-3 text-xs leading-relaxed text-slate-200" id="executiveSummaryContent">
+        Click "Analyze & Answer" above to process your dataset and answer your analytical question.
+      </div>
+    </div>
 
     <!-- Executive KPI Metric Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -189,23 +252,13 @@
           Posterior credible intervals calibrated via synthetic controls and lift-test priors.
         </p>
         <div id="findingsContainer" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-          <!-- Dynamic Findings Populated Here -->
-          <div class="p-3 bg-slate-900/60 rounded border border-slate-800">
-            <div class="flex justify-between items-center text-xs font-bold text-slate-200">
-              <span>Paid Search Media Lift</span>
-              <span class="text-emerald-400 font-mono">+145,000 Sales (ROI $3.24)</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">
-              Papilon Weibull delayed-peak carryover confirmed peak impact at week t+2.
-            </p>
-          </div>
+          <!-- Populated dynamically -->
         </div>
       </div>
     </div>
 
     <!-- Red-Team Vulnerability Auditor & Self-Healing Terminal -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Vulnerability Auditor -->
       <div class="card p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
@@ -221,7 +274,6 @@
         </div>
       </div>
 
-      <!-- Self-Healing Actions -->
       <div class="card p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
@@ -330,30 +382,77 @@
     }
 
     async function initDashboard() {
-      // 1. Get sectors
+      // Setup drag and drop
+      const dropZone = document.getElementById('dropZone');
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); }, false);
+      });
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); }, false);
+      });
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) processFile(files[0]);
+      }, false);
+
+      // Load initial sector and profile
       const secData = await fetchJSON('/api/sectors');
-      const select = document.getElementById('sectorSelect');
-      select.value = secData.active;
-
-      // 2. Load Profile
+      document.getElementById('sectorSelect').value = secData.active;
+      document.getElementById('promptInput').value = secData.prompt || '';
+      
       await loadProfile();
-
-      // 3. Load initial audit & heal state
-      await runAuditHeal();
-
-      // 4. Run initial pipeline display
       await runPipeline();
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) processFile(file);
+    }
+
+    async function processFile(file) {
+      const reader = new FileReader();
+      const statusLabel = document.getElementById('activeStatusLabel');
+      statusLabel.innerText = `Uploading '${file.name}'...`;
+
+      reader.onload = async (e) => {
+        const content = e.target.result;
+        const promptText = document.getElementById('promptInput').value;
+
+        const res = await fetchJSON('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: file.name,
+            content: content,
+            prompt: promptText
+          })
+        });
+
+        if (res.status === 'SUCCESS') {
+          statusLabel.innerText = `Loaded ${file.name} (${res.rows} rows)`;
+          document.getElementById('datasetBadge').innerText = `Active: ${file.name} (${res.rows} rows)`;
+          await loadProfile();
+          await runPipeline();
+        } else {
+          alert('Error uploading file: ' + res.message);
+        }
+      };
+
+      reader.readAsText(file);
     }
 
     async function switchSector() {
       const sec = document.getElementById('sectorSelect').value;
-      await fetchJSON('/api/select_sector', {
+      const res = await fetchJSON('/api/select_sector', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sector: sec })
       });
+      
+      document.getElementById('promptInput').value = res.prompt;
+      document.getElementById('datasetBadge').innerText = `Active: ${res.file}`;
       await loadProfile();
-      await runAuditHeal();
       await runPipeline();
       resetSimulation();
     }
@@ -362,17 +461,46 @@
       const prof = await fetchJSON('/api/profile');
       document.getElementById('circuitBreakersDetail').innerText = 
         `N = ${prof.observations} Observations (${prof.frequency}) • Multi-Geo: ${prof.has_distribution_shifts ? 'Yes' : 'No'} • Collinearity: ${prof.high_collinearity ? 'Orthogonalized' : 'None'}`;
+      
+      if (!document.getElementById('promptInput').value.trim()) {
+        document.getElementById('promptInput').value = prof.prompt || '';
+      }
     }
 
     async function runPipeline() {
       const btn = document.getElementById('btnRunPipeline');
-      btn.innerText = 'Running Pipeline...';
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<span>⏳ Processing Multi-Agent Pipeline...</span>';
+      
+      const promptVal = document.getElementById('promptInput').value;
+      const auditHealVal = document.getElementById('checkAuditHeal').checked;
+
       try {
-        const res = await fetchJSON('/api/run_pipeline', { method: 'POST' });
+        const res = await fetchJSON('/api/run_pipeline', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: promptVal,
+            audit_heal: auditHealVal
+          })
+        });
+
         document.getElementById('primaryArchDisplay').innerText = res.architecture;
+        document.getElementById('pipelineArch').innerText = res.architecture;
         
+        // Render Executive Summary Answer
+        const summaryBox = document.getElementById('executiveSummaryContent');
+        summaryBox.innerHTML = `
+          <div class="p-3 bg-indigo-950/40 rounded border border-indigo-500/30 mb-3">
+            <strong class="text-blue-300">Prompt Question:</strong> "${res.prompt_answered}"
+          </div>
+          <div class="whitespace-pre-line font-mono text-[11px] leading-relaxed">${res.summary_text}</div>
+        `;
+
         // Render Waterfall Chart
-        renderWaterfall();
+        if (res.waterfall) {
+          renderWaterfall(res.waterfall.labels, res.waterfall.values);
+        }
 
         // Render findings
         const container = document.getElementById('findingsContainer');
@@ -383,27 +511,28 @@
           div.innerHTML = `
             <div class="flex justify-between items-center text-xs font-bold text-slate-200">
               <span>${f.kpi}</span>
-              <span class="text-emerald-400 font-mono">+${f.lift_mean.toLocaleString()} (ROI: $${f.roi || '2.80'})</span>
+              <span class="text-emerald-400 font-mono">+${Number(f.lift_mean).toLocaleString()} (ROI: $${f.roi || '2.80'})</span>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">${f.description}</p>
           `;
           container.appendChild(div);
         });
 
+        // Run Audit & Heal view
+        await runAuditHeal();
+
       } finally {
-        btn.innerText = '▶ Run Causal Pipeline';
+        btn.innerHTML = originalText;
       }
     }
 
     async function runAuditHeal() {
       const res = await fetchJSON('/api/audit_heal', { method: 'POST' });
       
-      // Update Health Score
       const health = res.healing.healed_health_score;
       document.getElementById('healthScoreDisplay').innerText = `${Math.round(health)}/100`;
       document.getElementById('healthScoreBar').style.width = `${health}%`;
 
-      // Update Audit Findings
       const auditList = document.getElementById('auditList');
       auditList.innerHTML = '';
       document.getElementById('auditCountBadge').innerText = `${res.audit.findings.length} Vulnerabilities`;
@@ -422,7 +551,6 @@
         auditList.appendChild(div);
       });
 
-      // Update Healing Actions
       const healingList = document.getElementById('healingList');
       healingList.innerHTML = '';
       res.healing.actions_taken.forEach(a => {
@@ -439,25 +567,24 @@
       });
     }
 
-    function renderWaterfall() {
+    function renderWaterfall(labels, data) {
       const ctx = document.getElementById('waterfallChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
+
+      const bgColors = data.map((val, idx) => {
+        if (idx === 0) return '#3b82f6'; // Blue base
+        if (val < 0) return '#ef4444';   // Red penalty
+        return ['#10b981', '#8b5cf6', '#06b6d4', '#f59e0b', '#ec4899'][idx % 5];
+      });
 
       chartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['Organic Baseline', 'Paid Search Lift', 'Brand & TV Lift', 'Promo Net Lift', 'Pantry Borrowing', 'Competitor Outage'],
+          labels: labels,
           datasets: [{
-            label: 'Sales Contribution ($)',
-            data: [520000, 145000, 85000, 45000, -22000, 18450],
-            backgroundColor: [
-              '#3b82f6',
-              '#10b981',
-              '#8b5cf6',
-              '#f59e0b',
-              '#ef4444',
-              '#06b6d4'
-            ],
+            label: 'Causal Attribution ($)',
+            data: data,
+            backgroundColor: bgColors,
             borderRadius: 6
           }]
         },
@@ -474,7 +601,7 @@
             },
             x: {
               grid: { display: false },
-              ticks: { color: '#94a3b8' }
+              ticks: { color: '#94a3b8', font: { size: 10 } }
             }
           }
         }
