@@ -20,7 +20,7 @@ else
 fi
 
 # 2. Run Test Suite
-echo "[2/3] Executing Profiler, Router, Sentinel, Circuit-Breaker, Advanced Causal, and Reliability Tests..."
+echo "[2/4] Executing Comprehensive Mathematical & Reliability Test Suite..."
 export PYTHONPATH=.
 python3 tests/test_profiler.py
 python3 tests/test_router.py
@@ -29,9 +29,16 @@ python3 tests/test_structural_sentinel.py
 python3 tests/test_circuit_breakers.py
 python3 tests/test_advanced_causal.py
 python3 tests/test_reliability_agents.py
+python3 tests/test_sector_benchmarks.py
+python3 tests/test_dashboard_server.py
 
-# 3. Run Main Pipeline
-echo "[3/3] Running Interactive Causal Intelligence CLI..."
+# 3. Environment & Multi-Sector Verification
+echo "[3/4] Checking Environments & Executing Sector Benchmarks..."
+python3 main.py --check-envs
+python3 main.py --benchmarks
+
+# 4. Run Main Pipeline
+echo "[4/4] Running Interactive Causal Intelligence CLI..."
 python3 main.py \
     --data data/processed/national_sales_events.csv \
     --prompt "What was the exact causal lift from the competitor outage in June 2025, and how did our ad spend perform?"

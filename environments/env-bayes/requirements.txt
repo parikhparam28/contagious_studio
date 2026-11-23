@@ -1,0 +1,9 @@
+# Production Requirements for Bayesian MMM Environment (env-bayes)
+pymc>=5.10.0
+pymc-marketing>=0.8.0
+arviz>=0.16.0
+causalpy>=0.4.0
+scipy>=1.11.0
+numpy>=1.24.0
+pandas>=2.0.0
+pydantic>=2.0.0

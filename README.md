@@ -1,6 +1,6 @@
 # Contagious: Causal Multi-Agent Sales & External Event Intelligence
 
-A production-grade, multi-agent causal inference and Marketing Mix Modeling (MMM) system. It combines structural time-series decomposition, Double Machine Learning (DML), Bayesian attribution, and discrete shock counterfactual estimation.
+A production-grade, multi-agent causal inference and Marketing Mix Modeling (MMM) system. It combines structural time-series decomposition, Double Machine Learning (DML), Bayesian attribution, and discrete shock counterfactual estimation to eliminate black-box correlation traps.
 
 ---
 
@@ -14,14 +14,15 @@ A production-grade, multi-agent causal inference and Marketing Mix Modeling (MMM
 │ 1. Deterministic Data Profiler (src/core/profiler.py)   │
 │    - Observations, Frequency, Duration                 │
 │    - Geographic Granularity (Single vs. Multi-Geo)     │
-│    - Collinearity Detection (|r| > 0.75)               │
-│    - Event Sparsity & Missingness Rates                │
+│    - Collinearity Matrix (|r| > 0.75)                  │
+│    - Operational Shifts (ACV, Buy Box, Telemetry)      │
 └────────────────────────┬───────────────────────────────┘
                          │ (DataProfile Contract)
                          ▼
 ┌────────────────────────────────────────────────────────┐
-│ 2. Causal Supervisor / Router Agent                    │
+│ 2. Causal Supervisor & Sentinel Router                 │
 │    (src/agents/router/supervisor.py)                   │
+│    - Stage 0: Structural Sentinel Pre-Processing       │
 │    - Evaluates Causal Routing Matrix (rules.py)        │
 │    - Constructs ExecutionPlan (Ordered Steps & Handoffs│
 └────────────────────────┬───────────────────────────────┘
@@ -41,10 +42,19 @@ A production-grade, multi-agent causal inference and Marketing Mix Modeling (MMM
         └────────────────┼─────────────────┘
                          ▼
 ┌────────────────────────────────────────────────────────┐
-│ 3. Triangulation & Synthesis Engine                    │
-│    - Cross-checks Bayesian posteriors vs. ML baselines │
-│    - Flags Divergences (>20%) & prior dominance        │
-│    - Compiles Executive Causal Synthesis Report        │
+│ 3. Closed-Loop Reliability & Self-Healing Engine       │
+│    - Red-Team System Auditor: Factor contamination,    │
+│      starvation loops, Kalman over-tracking, Goodhart  │
+│    - Autonomous Self-Healer: OLS projection unbiasing  │
+│      (r = 0.85 -> 0.0000), sector parameter injection  │
+└────────────────────────┬───────────────────────────────┘
+                         │
+                         ▼
+┌────────────────────────────────────────────────────────┐
+│ 4. Interactive Web UI & Executive Synthesis            │
+│    - Live DAG Viewer & Attribution Waterfall Chart     │
+│    - What-If Counterfactual Simulator with Saturation  │
+│    - Real-time Health Scores & Remediation Terminal    │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -52,8 +62,9 @@ A production-grade, multi-agent causal inference and Marketing Mix Modeling (MMM
 
 ## 2. Agent Roster & Specialist Responsibilities
 
-| Agent Identifier | Underlying Library | Isolated Env | Primary Analytical Role |
+| Agent Identifier | Underlying Library | Target Env | Primary Analytical Role |
 | :--- | :--- | :--- | :--- |
+| `structural_sentinel_agent` | **PyMC / Scipy** | `env-bayes` | Stage 0: Bounded Tobit demand unbiasing (capped at $+3\sigma$), retail ACV normalization, Buy Box media discounting, and pantry borrowing kernels. |
 | `carryover_discovery_agent` | **Papilon** | `env-bayes` | Hypothesis testing on adstock decay shapes (Geometric vs. Weibull delayed peak) via Bayes factors. |
 | `causal_shock_agent` | **CausalPy** | `env-bayes` | Interrupted Time Series / Synthetic Control counterfactuals for discrete shocks (competitor stockouts, sudden policies). |
 | `elasticity_agent` | **DoWhy / EconML** | `env-bayes` | Double Machine Learning (DML) to estimate unbiased price and promo elasticity under high collinearity. |
@@ -61,106 +72,80 @@ A production-grade, multi-agent causal inference and Marketing Mix Modeling (MMM
 | `geo_meridian_agent` | **Google Meridian** | `env-geo` | Hierarchical Bayesian MMM for multi-region datasets (`geo_count >= 5`) with territorial pooling and organic search controls. |
 | `neural_dag_agent` | **DeepCausalMMM** | `env-ml` | GRU neural network with causal DAG structure discovery to identify non-linear cross-channel synergies. |
 | `ml_benchmark_agent` | **Meta Robyn** | `env-ml` | Fast Nevergrad evolutionary search on Ridge regression to sanity-check Bayesian posterior means. |
+| `latent_factor_agent` | **FAVAR (SVD)** | `env-ml` | Extracts dynamic latent factors from cross-series residuals to isolate stealth unrecorded competitor discounts. |
+| `regime_shift_agent` | **Kalman Filter** | `env-bayes` | Bayesian CUSUM change-point detection & adaptive state-space Kalman filter for Black Swan regime breaks. |
+| `funnel_disentangler_agent` | **Funnel DML** | `env-ml` | Multi-stage conditional chain rule isolating simultaneous Day-1 launches (packaging -> CTR, website -> cart, price -> checkout). |
+| `system_auditor_agent` | **Audit Engine** | `env-bayes` | Probes for factor contamination, channel starvation, Kalman over-tracking, and Goodhart's law gaming. |
+| `self_healer_agent` | **Healing Engine**| `env-bayes` | Programmatically purges factor contamination via OLS projection ($r \to 0.0000$), injects sector physics, and reserves exploration. |
 
 ---
 
-## 3. Directory Layout
+## 3. Multi-Sector Knowledge Profiles
 
-```
-Contagious/
-├── main.py                      # Interactive CLI entrypoint
-├── pyproject.toml               # Project packaging configuration
-├── README.md                    # System architecture & documentation
-├── configs/                     # Prior configurations and model settings
-├── data/
-│   ├── raw/                     # Immutable raw source extracts
-│   ├── processed/               # Canonical processed datasets
-│   └── sample_generator.py      # Synthetic sales & event generator with ground truth
-├── artifacts/                   # JSON handoff artifacts and model checkpoints
-├── src/
-│   ├── core/
-│   │   ├── schemas.py           # Pydantic models for DataProfile, PlanStep, ExecutionPlan, AgentArtifact
-│   │   └── profiler.py          # Deterministic data profiler
-│   ├── agents/
-│   │   ├── base.py              # BaseCausalAgent abstract class & AgentRegistry
-│   │   ├── router/
-│   │   │   ├── rules.py         # Deterministic routing matrix
-│   │   │   ├── prompts.py       # LLM planning system prompts
-│   │   │   └── supervisor.py    # CausalSupervisorAgent implementation
-│   │   └── specialists/         # Specialist agent implementations (7 libraries)
-│   └── adapters/
-│       ├── runner.py            # Cross-environment subprocess bridge
-│       └── mocks/               # Self-contained runnable mock adapters for instant verification
-└── tests/
-    ├── test_profiler.py         # Unit tests for data profiling
-    ├── test_router.py           # Unit tests for routing and agent combinations
-    └── test_pipeline.py         # Integration test for end-to-end multi-agent execution
-```
+Contagious auto-detects and adapts to five enterprise industry verticals:
+
+1. **CPG / FMCG** (`data/sectors/cpg_fmcg.csv`):
+   - High-frequency grocery, retail distribution expansion (ACV %), warehouse stockouts, and pantry loading replenishment loops.
+2. **E-Commerce & D2C** (`data/sectors/ecommerce_d2c.csv`):
+   - Marketplace Buy Box losses to 3P resellers, checkout latency spikes (Black Friday crashes), and cart abandonment funnels.
+3. **B2B SaaS** (`data/sectors/b2b_saas.csv`):
+   - Long lagged sales cycles (12-16 week contract recognition), multi-touch lead pipelines (MQL -> SQL -> ARR), and pre-launch Osborne slumps.
+4. **Automotive & Durables** (`data/sectors/automotive_durables.csv`):
+   - Multi-quarter consideration, extreme sensitivity to auto loan APR interest rates, and annual model-year changeover freezes.
+5. **FinTech & Lending** (`data/sectors/fintech_finance.csv`):
+   - Macro interest rates (Fed policy hikes), underwriting credit policy score shifts, and KYC approval funnels.
 
 ---
 
 ## 4. Quickstart Guide
 
-### Step 1: Generate Synthetic Data
+### Step 1: Run the Interactive Web UI Dashboard
+Launch the zero-dependency, real-time web dashboard (interactive DAG, waterfall attribution, health gauge, and counterfactual simulator):
 ```bash
-python3 data/sample_generator.py
+python3 main.py --dashboard
+# Or specify a custom port:
+python3 main.py --dashboard --port 8080
 ```
-This generates:
-- `data/processed/national_sales_events.csv` (104 weekly observations, single geo)
-- `data/processed/multigeo_sales_events.csv` (624 weekly observations across 6 regions)
+Open **`http://localhost:8080`** in any web browser.
 
-### Step 2: Run Unit & Integration Tests
+### Step 2: Run Multi-Sector Stress-Test Benchmarks
+Stress-test all 5 industry verticals through the auditor and self-healing engine:
 ```bash
-python3 tests/test_profiler.py
-python3 tests/test_router.py
-python3 tests/test_pipeline.py
+python3 main.py --benchmarks
 ```
 
-### Step 3: Run Interactive CLI Queries
+### Step 3: Check Isolated Virtual Environments
+Verify the status of physical isolated virtual environments and live libraries:
 ```bash
-# Query a discrete external shock on national sales
+python3 main.py --check-envs
+# To provision virtual environments:
+bash environments/setup_environments.sh
+```
+
+### Step 4: Execute Interactive CLI Queries
+```bash
+# Query national sales with competitor shock
 python3 main.py --data data/processed/national_sales_events.csv \
   --prompt "What was the exact causal lift from the competitor outage in June 2025, and how did our ad spend perform?"
 
-# Plan-only preview for multi-geo sales
-python3 main.py --data data/processed/multigeo_sales_events.csv \
-  --prompt "Decompose regional sales trends across all states and compare with Meta Robyn" \
-  --plan-only
+# Run with proactive Red-Team audit and self-healing
+python3 main.py --data data/sectors/cpg_fmcg.csv --audit-heal
 
-# List all registered specialist agents
-python3 main.py --list-agents
+# Preview execution plan for any sector
+python3 main.py --data data/sectors/b2b_saas.csv --plan-only
+```
+
+### Step 5: Run Full Test Suite & Orchestration
+```bash
+bash orchestration/run_all.sh
 ```
 
 ---
 
-## 5. How to Add a New Specialist Agent
+## 5. Mathematical Circuit Breakers
 
-Adding a new agent takes 3 simple steps:
-
-1. **Create the agent class** in `src/agents/specialists/your_new_agent.py`:
-   ```python
-   from src.agents.base import BaseCausalAgent, AgentRegistry
-   from src.core.schemas import AgentArtifact, DataProfile
-
-   @AgentRegistry.register
-   class MyNewCausalAgent(BaseCausalAgent):
-       name = "my_new_agent"
-       library = "your_library_name"
-       environment = "env-bayes"  # or env-geo, env-ml
-       description = "Solves specific causal problem X."
-
-       def can_handle(self, profile: DataProfile, prompt: str) -> bool:
-           return "keyword_x" in prompt.lower()
-
-       def execute(self, data_path, role, upstream_artifact=None, parameters=None) -> AgentArtifact:
-           # Execute algorithm or subprocess runner
-           ...
-   ```
-
-2. **Register it in `src/agents/specialists/__init__.py`**:
-   ```python
-   from src.agents.specialists.your_new_agent import MyNewCausalAgent
-   __all__ = [..., "MyNewCausalAgent"]
-   ```
-
-3. **Add routing trigger rule** in `src/agents/router/rules.py` if you want the supervisor to automatically schedule it based on data profile flags or user prompts.
+Contagious strictly enforces hard econometric safety gates before fitting:
+- **Sample Horizon Gate**: Rejects datasets with $N < 52$ rows to guarantee identifiable annual Fourier seasonality cycles.
+- **Collinearity Lockout Gate**: Blocks naive linear regression when $|r(X_i, X_j)| \ge 0.75$, mandating upstream orthogonalization or Double Machine Learning.
+- **Bounded Demand Reconstruction**: Reconstructs censored stockout demand capped at $\text{RollingBaseline} + 3\sigma$, eliminating small-base division spikes.
+- **MCMC Numerical Gate**: Rejects MCMC posterior chains with Gelman-Rubin $\hat{R} > 1.05$ or Effective Sample Size (ESS) $< 300$.

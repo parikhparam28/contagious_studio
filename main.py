@@ -57,6 +57,27 @@ def main():
         action="store_true",
         help="List all registered specialist agents",
     )
+    parser.add_argument(
+        "--dashboard",
+        action="store_true",
+        help="Launch the interactive Web UI dashboard (default port 8080)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8080,
+        help="Port for the interactive Web UI dashboard (default: 8080)",
+    )
+    parser.add_argument(
+        "--check-envs",
+        action="store_true",
+        help="Check health and live libraries across all isolated environments",
+    )
+    parser.add_argument(
+        "--benchmarks",
+        action="store_true",
+        help="Execute multi-sector stress-tests across CPG, E-Commerce, SaaS, Auto, and FinTech",
+    )
 
     args = parser.parse_args()
 
@@ -66,6 +87,32 @@ def main():
         for name, meta in AgentRegistry.list_agents().items():
             print(f"- {name} [{meta['library']}] (Env: {meta['environment']}):")
             print(f"  {meta['description']}\n")
+        return
+
+    if args.check_envs:
+        from environments.check_environments import print_environment_report
+        print_environment_report()
+        return
+
+    if args.benchmarks:
+        from src.reliability.sector_benchmarks import SectorBenchmarkRunner
+        print("\n" + "=" * 70)
+        print("CONTAGIOUS MULTI-SECTOR STRESS-TEST BENCHMARKS")
+        print("=" * 70)
+        results = SectorBenchmarkRunner.run_all_benchmarks()
+        for sec, r in results.items():
+            status_symbol = "✓ PASS" if r.passed_all_checks else "✗ FAIL"
+            print(f"[{status_symbol}] {r.detected_sector.upper():<20} | Health: {r.pre_healing_health_score:.1f}/100 | Vulnerabilities: {r.vulnerability_count} | Healed: {len(r.post_healing_actions)}")
+            for v in r.vulnerability_categories:
+                print(f"    - Finding : {v}")
+            for a in r.post_healing_actions:
+                print(f"    - Healed  : {a['action']}")
+        print("=" * 70)
+        return
+
+    if args.dashboard:
+        from src.dashboard.server import start_server
+        start_server(port=args.port)
         return
 
     print("\n" + "=" * 70)
