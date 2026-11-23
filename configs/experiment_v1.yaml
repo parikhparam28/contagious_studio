@@ -1,0 +1,62 @@
+# configs/experiment_v1.yaml - Master Causal Experiment Configuration
+
+experiment_name: "sales_external_events_attribution_v1"
+version: "1.0.0"
+
+data:
+  master_dataset: "data/processed/national_sales_events.csv"
+  multigeo_dataset: "data/processed/multigeo_sales_events.csv"
+  date_column: "date"
+  target_column: "sales"
+  geo_column: "geo"
+
+features:
+  internal_levers:
+    - name: "lever_paid_search"
+      channel_type: "media"
+      adstock:
+        type: "weibull_delayed_peak"
+        l_max: 8
+      saturation:
+        type: "logistic"
+    - name: "lever_promo_depth"
+      channel_type: "promotion"
+      saturation:
+        type: "hill"
+    - name: "lever_price"
+      channel_type: "pricing"
+
+  external_events:
+    - name: "event_festival_flag"
+      event_type: "pulse"
+      lead_lag_window: [-1, 2]
+    - name: "event_temp_anomaly"
+      event_type: "continuous"
+      stationarity_test: "adf"
+    - name: "event_competitor_outage"
+      event_type: "discrete_shock"
+      shock_window: ["2025-06-02", "2025-06-23"]
+    - name: "event_cpi_delta"
+      event_type: "macro"
+
+modeling:
+  bayesian:
+    yearly_seasonality_harmonics: 2
+    target_accept: 0.90
+    draws: 1500
+    tune: 1000
+    chains: 4
+  causalpy:
+    method: "SyntheticControl"
+    credible_interval: 0.90
+  econml:
+    model: "LinearDML"
+    cv_folds: 5
+  robyn:
+    trials: 2000
+    iterations: 2000
+
+diagnostics:
+  max_r_hat: 1.05
+  min_ess: 400
+  max_divergence_pct: 20.0

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contagious"
+version = "0.1.0"
+description = "Causal Multi-Agent Sales & External Event Intelligence System"
+readme = "README.md"
+authors = [{ name = "Param Parikh" }]
+requires-python = ">=3.9"
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "pydantic>=2.0.0",
+    "pyarrow>=14.0.0",
+]
+
+[project.scripts]
+contagious = "main:main"

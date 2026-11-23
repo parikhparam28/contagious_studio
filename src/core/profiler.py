@@ -1,0 +1,175 @@
+"""
+src/core/profiler.py - Deterministic Data Profiler
+Inspects tabular sales & external event datasets and produces a structured DataProfile.
+"""
+
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple, Union
+import numpy as np
+import pandas as pd
+
+from src.core.schemas import DataProfile
+
+
+class DataProfiler:
+    """Deterministic, high-performance profiler for sales and event time series."""
+
+    @staticmethod
+    def load_dataset(file_path: Union[str, Path]) -> pd.DataFrame:
+        """Loads a dataset from CSV or Parquet."""
+        path = Path(file_path)
+        if not path.exists():
+            raise FileNotFoundError(f"Dataset not found at {path}")
+        
+        if path.suffix.lower() in [".parquet", ".pq"]:
+            df = pd.read_parquet(path)
+        elif path.suffix.lower() in [".csv", ".tsv"]:
+            # Auto-detect date column
+            df = pd.read_csv(path)
+        else:
+            raise ValueError(f"Unsupported file format {path.suffix}. Use .parquet or .csv")
+        return df
+
+    @classmethod
+    def profile(
+        cls,
+        data_or_path: Union[str, Path, pd.DataFrame],
+        date_col: Optional[str] = None,
+        target_col: Optional[str] = None,
+        geo_col: Optional[str] = None,
+        collinearity_threshold: float = 0.75,
+    ) -> DataProfile:
+        """
+        Profiles the dataset and returns a validated DataProfile instance.
+        """
+        if isinstance(data_or_path, (str, Path)):
+            df = cls.load_dataset(data_or_path)
+        else:
+            df = data_or_path.copy()
+
+        # 1. Resolve date column
+        if date_col is None:
+            potential_dates = [c for c in df.columns if "date" in c.lower() or "time" in c.lower() or "period" in c.lower()]
+            date_col = potential_dates[0] if potential_dates else "date"
+        
+        if date_col not in df.columns:
+            raise KeyError(f"Date column '{date_col}' not found in dataframe columns: {list(df.columns)}")
+
+        df[date_col] = pd.to_datetime(df[date_col])
+        df = df.sort_values(by=date_col).reset_index(drop=True)
+
+        # Inferred dates & frequency
+        date_min_ts = df[date_col].min()
+        date_max_ts = df[date_col].max()
+        duration_days = (date_max_ts - date_min_ts).days
+
+        # Frequency calculation
+        unique_dates = df[date_col].drop_duplicates().sort_values()
+        if len(unique_dates) > 1:
+            diffs = unique_dates.diff().dt.days.dropna()
+            median_diff = diffs.median()
+            if median_diff <= 1.5:
+                freq = "daily"
+            elif 5 <= median_diff <= 9:
+                freq = "weekly"
+            elif 25 <= median_diff <= 35:
+                freq = "monthly"
+            else:
+                freq = "unknown"
+        else:
+            freq = "unknown"
+
+        # 2. Resolve target column
+        if target_col is None:
+            potential_targets = [
+                c for c in df.columns 
+                if c.lower() in ["sales", "revenue", "demand", "units", "conversions", "y", "kpi"]
+            ]
+            target_col = potential_targets[0] if potential_targets else "sales"
+            if target_col not in df.columns:
+                # Fallback to the first numeric column that is not date
+                numeric_cols = df.select_dtypes(include=[np.number]).columns
+                target_col = numeric_cols[0] if len(numeric_cols) > 0 else df.columns[-1]
+
+        # 3. Resolve geo column
+        if geo_col is None:
+            potential_geos = [c for c in df.columns if c.lower() in ["geo", "region", "city", "state", "market", "country"]]
+            geo_col = potential_geos[0] if potential_geos else None
+
+        if geo_col and geo_col in df.columns:
+            geo_count = int(df[geo_col].nunique())
+        else:
+            geo_count = 1
+            geo_col = None
+        is_multi_geo = geo_count >= 5
+
+        # 4. Classify columns into levers, events, and controls
+        lever_cols: List[str] = []
+        event_cols: List[str] = []
+        control_cols: List[str] = []
+
+        excluded = {date_col, target_col}
+        if geo_col:
+            excluded.add(geo_col)
+
+        candidate_cols = [c for c in df.columns if c not in excluded]
+
+        for col in candidate_cols:
+            col_lower = col.lower()
+            if col_lower.startswith("lever_") or any(k in col_lower for k in ["spend", "promo", "discount", "price", "ad_", "paid_"]):
+                lever_cols.append(col)
+            elif col_lower.startswith("event_") or any(k in col_lower for k in ["holiday", "temp", "weather", "shock", "strike", "competitor", "festival", "cpi", "macro"]):
+                event_cols.append(col)
+            else:
+                control_cols.append(col)
+
+        # 5. Collinearity analysis (numerical levers and events)
+        numeric_drivers = [c for c in lever_cols + event_cols if pd.api.types.is_numeric_dtype(df[c])]
+        collinear_pairs: List[Tuple[str, str, float]] = []
+        high_collinearity = False
+
+        if len(numeric_drivers) > 1:
+            corr_mat = df[numeric_drivers].corr().abs()
+            for i in range(len(numeric_drivers)):
+                for j in range(i + 1, len(numeric_drivers)):
+                    c1, c2 = numeric_drivers[i], numeric_drivers[j]
+                    val = float(corr_mat.loc[c1, c2])
+                    if not np.isnan(val) and val >= collinearity_threshold:
+                        collinear_pairs.append((c1, c2, round(val, 3)))
+            if len(collinear_pairs) > 0:
+                high_collinearity = True
+
+        # 6. Event sparsity calculation
+        event_sparsity: Dict[str, float] = {}
+        for ev in event_cols:
+            if pd.api.types.is_numeric_dtype(df[ev]):
+                zeros_or_nulls = ((df[ev] == 0) | df[ev].isna()).sum()
+                event_sparsity[ev] = round(float(zeros_or_nulls / len(df)), 3)
+            else:
+                event_sparsity[ev] = 0.0
+
+        # 7. Missing rates
+        missing_rates: Dict[str, float] = {
+            col: round(float(df[col].isna().sum() / len(df)), 3)
+            for col in df.columns
+            if df[col].isna().sum() > 0
+        }
+
+        return DataProfile(
+            n_observations=int(len(df)),
+            date_min=str(date_min_ts.date() if hasattr(date_min_ts, "date") else date_min_ts),
+            date_max=str(date_max_ts.date() if hasattr(date_max_ts, "date") else date_max_ts),
+            duration_days=int(duration_days),
+            frequency=freq,
+            geo_count=geo_count,
+            is_multi_geo=is_multi_geo,
+            geo_column=geo_col,
+            target_column=target_col,
+            lever_columns=lever_cols,
+            event_columns=event_cols,
+            control_columns=control_cols,
+            high_collinearity=high_collinearity,
+            collinear_pairs=collinear_pairs,
+            event_sparsity=event_sparsity,
+            missing_rates=missing_rates,
+        )
