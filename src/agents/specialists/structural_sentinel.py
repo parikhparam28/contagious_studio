@@ -43,9 +43,12 @@ class StructuralSentinelAgent(BaseCausalAgent):
 
         target_col = parameters.get("target_col", "sales") if parameters else "sales"
         date_col = parameters.get("date_col", "date") if parameters else "date"
+        rw = parameters.get("replenishment_weeks", 2) if parameters else 2
 
         # Run structural sentinel pipeline
-        df_sanitized, audit_log = CausalSentinel.process(df, target_col=target_col, date_col=date_col)
+        df_sanitized, audit_log = CausalSentinel.process(
+            df, target_col=target_col, date_col=date_col, replenishment_weeks=rw
+        )
 
         out_dir = Path("artifacts")
         out_dir.mkdir(exist_ok=True)

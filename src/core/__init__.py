@@ -11,6 +11,7 @@ from src.core.schemas import (
     LibraryName,
 )
 from src.core.profiler import DataProfiler
+from src.core.circuit_breakers import CircuitBreakers, ValidationReport
 
 __all__ = [
     "DataProfile",
@@ -20,4 +21,6 @@ __all__ = [
     "AgentArtifact",
     "LibraryName",
     "DataProfiler",
+    "CircuitBreakers",
+    "ValidationReport",
 ]

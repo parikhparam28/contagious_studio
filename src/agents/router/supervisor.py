@@ -11,6 +11,7 @@ import pandas as pd
 from src.agents.base import AgentRegistry
 from src.agents.router.rules import CausalRoutingRules
 from src.core.profiler import DataProfiler
+from src.core.circuit_breakers import CircuitBreakers, ValidationReport
 from src.core.schemas import AgentArtifact, DataProfile, ExecutionPlan, PlanStep
 
 
@@ -88,6 +89,9 @@ class CausalSupervisorAgent:
         if plan is None:
             plan = self.plan(profile, prompt)
 
+        # 1. Circuit Breaker Pre-Flight Validation (Identifiability & Horizon)
+        pre_report = CircuitBreakers.validate_data_and_plan(profile, plan)
+
         executed_artifacts: Dict[int, AgentArtifact] = {}
         divergences: List[str] = []
         current_data_path = data_path
@@ -119,7 +123,10 @@ class CausalSupervisorAgent:
                 if sanitized_path and Path(sanitized_path).exists():
                     current_data_path = sanitized_path
 
-        # Check for model divergence if a benchmark was included
+        # 2. Circuit Breaker Post-Flight Validation (MCMC Convergence, ESS, Divergences)
+        post_report = CircuitBreakers.validate_posterior_diagnostics(executed_artifacts)
+
+        # 3. Check for model divergence if a benchmark was included
         if plan.benchmark_included:
             divergences = self._check_divergence(executed_artifacts)
 
@@ -128,7 +135,9 @@ class CausalSupervisorAgent:
             "plan": plan,
             "artifacts": executed_artifacts,
             "divergences": divergences,
-            "summary": self._generate_summary(plan, executed_artifacts, divergences),
+            "pre_validation": pre_report,
+            "post_validation": post_report,
+            "summary": self._generate_summary(plan, executed_artifacts, divergences, pre_report, post_report),
         }
 
     def _check_divergence(self, artifacts: Dict[int, AgentArtifact]) -> List[str]:
@@ -163,6 +172,8 @@ class CausalSupervisorAgent:
         plan: ExecutionPlan,
         artifacts: Dict[int, AgentArtifact],
         divergences: List[str],
+        pre_report: Optional[ValidationReport] = None,
+        post_report: Optional[ValidationReport] = None,
     ) -> str:
         """Formats an executive summary of the multi-agent causal insights."""
         lines = [
@@ -186,6 +197,24 @@ class CausalSupervisorAgent:
                 )
                 if ins.interpretation:
                     lines.append(f"  *Insight: {ins.interpretation}*")
+
+        # Econometric Safety & Circuit-Breaker Status
+        lines.append("\n### Econometric Quality & Circuit-Breaker Status:")
+        if pre_report:
+            status_pre = "✓ PASSED" if pre_report.passed else "⚠️ FAILED"
+            lines.append(f"- **Identifiability & Horizon Gate**: {status_pre}")
+            for err in pre_report.critical_errors:
+                lines.append(f"  *CRITICAL: {err}*")
+            for warn in pre_report.warnings:
+                lines.append(f"  *Note: {warn}*")
+
+        if post_report:
+            status_post = "✓ PASSED (R-hat < 1.05, ESS >= 300)" if post_report.passed else "❌ FAILED (Convergence/ESS Issue)"
+            lines.append(f"- **MCMC Convergence & Numerical Gate**: {status_post}")
+            for err in post_report.critical_errors:
+                lines.append(f"  *CRITICAL: {err}*")
+            for warn in post_report.warnings:
+                lines.append(f"  *Note: {warn}*")
 
         if divergences:
             lines.append("\n### Model Triangulation & Cross-Checks:")

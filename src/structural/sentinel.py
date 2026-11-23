@@ -37,6 +37,7 @@ class CausalSentinel:
         df: pd.DataFrame,
         target_col: str = "sales",
         date_col: str = "date",
+        replenishment_weeks: int = 2,
     ) -> Tuple[pd.DataFrame, StructuralAdjustmentLog]:
         """
         Runs the full structural normalization pipeline.
@@ -50,7 +51,7 @@ class CausalSentinel:
         audit = StructuralAdjustmentLog()
 
         # -------------------------------------------------------------
-        # 1. Supply-Side Unbiasing: Stockout Censoring
+        # 1. Supply-Side Unbiasing: Stockout Censoring (Bounded Tobit)
         # -------------------------------------------------------------
         # If in-stock rate is present, reconstruct latent unconstrained demand
         stock_cols = [c for c in df_out.columns if c in ["in_stock_rate", "instock_pct", "on_shelf_availability"]]
@@ -60,9 +61,16 @@ class CausalSentinel:
             mask_oos = df_out[stock_col] < 0.98
             n_oos_periods = int(mask_oos.sum())
             if n_oos_periods > 0:
-                # Minimum denominator protection
-                denom = np.clip(df_out[stock_col], 0.15, 1.0)
-                unconstrained_sales = df_out[target_col] / denom
+                denom = np.clip(df_out[stock_col], 0.10, 1.0)
+                raw_unconstrained = df_out[target_col] / denom
+                
+                # Circuit Breaker: Bound unconstrained demand by rolling baseline + 3 sigma
+                # Prevents artificial explosive spikes when in-stock rate drops during low-demand periods
+                rolling_baseline = df_out[target_col].rolling(window=8, min_periods=2, center=True).median().fillna(df_out[target_col].median())
+                rolling_std = df_out[target_col].rolling(window=8, min_periods=2, center=True).std().fillna(df_out[target_col].std())
+                max_allowable_demand = rolling_baseline + 3.0 * np.maximum(rolling_std, 1.0)
+                unconstrained_sales = np.minimum(raw_unconstrained, max_allowable_demand)
+
                 delta_sales = float((unconstrained_sales - df_out[target_col]).sum())
                 
                 # We store both: true unconstrained demand for attribution, and censoring indicator
@@ -73,9 +81,9 @@ class CausalSentinel:
                 df_out[target_col] = df_out["sales_unconstrained_demand"]
                 
                 audit.log(
-                    transformation="Stockout Censoring Correction",
+                    transformation="Stockout Censoring Correction (Bounded)",
                     reason=f"Found {n_oos_periods} periods with in-stock rate < 98%. Raw sales artificially undercounted true demand.",
-                    impact_summary=f"Reconstructed latent demand; restored {delta_sales:,.1f} units lost to out-of-stock bottlenecks."
+                    impact_summary=f"Reconstructed latent demand (bounded by +3σ baseline); restored {delta_sales:,.1f} units lost to stockouts."
                 )
 
         # -------------------------------------------------------------
@@ -166,15 +174,21 @@ class CausalSentinel:
             # When a big discount happens at t, demand at t+1 and t+2 dips naturally
             p_series = df_out[p_col].fillna(0)
             if p_series.max() > 0.05:
-                # Echo term captures post-promo demand borrowing
-                echo_1 = p_series.shift(1).fillna(0)
-                echo_2 = p_series.shift(2).fillna(0)
-                df_out["kernel_promo_pull_forward_echo"] = np.round(0.6 * echo_1 + 0.4 * echo_2, 4)
+                # Dynamic replenishment echo kernel: scales by category purchase frequency
+                rw = max(1, min(int(replenishment_weeks), 8))
+                raw_weights = np.array([np.exp(-0.5 * k) for k in range(1, rw + 1)])
+                norm_weights = raw_weights / raw_weights.sum()
+                
+                echo_series = np.zeros(len(df_out))
+                for k in range(1, rw + 1):
+                    echo_series += norm_weights[k - 1] * p_series.shift(k).fillna(0).values
+
+                df_out["kernel_promo_pull_forward_echo"] = np.round(echo_series, 4)
                 
                 audit.log(
                     transformation="Inter-temporal Pantry Loading Kernel",
-                    reason=f"Significant discounting detected in '{p_col}'. Deep promotions pull future demand forward.",
-                    impact_summary="Injected post-promo borrowing kernel; prevents post-sale slumps from being falsely attributed to negative competitor shocks."
+                    reason=f"Significant discounting detected in '{p_col}'. Injected {rw}-period adaptive borrowing kernel.",
+                    impact_summary=f"Absorbs post-promo dips across a {rw}-week replenishment window; prevents false attribution to external shocks."
                 )
 
         # -------------------------------------------------------------
