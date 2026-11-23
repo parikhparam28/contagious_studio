@@ -49,7 +49,37 @@ class CausalRoutingRules:
             ]
         )
 
-        # --- 2. Stage 1: Upstream Discovery & Isolation ---
+        wants_sentinel = (
+            len(profile.structural_adjustments_needed) > 0
+            or any(k in prompt_lower for k in [
+                "sentinel", "unbias", "sanit", "stockout", "oos", "acv", "distribution",
+                "buy box", "buybox", "latency", "payment", "pantry", "pull forward", "osborne"
+            ])
+        )
+
+        # --- 2. Stage 0: Structural Sentinel (Operational Unbiasing) ---
+        sentinel_step_num = None
+        if wants_sentinel:
+            sentinel_step_num = current_step_order
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="structural_sentinel_agent",
+                    library="pymc_marketing",
+                    role="Reconstruct latent demand, normalize physical ACV footprint, discount media by Buy Box share, and isolate telemetry friction",
+                    consumes_from_step=None,
+                    handoff_type="none",
+                    environment="env-bayes",
+                    parameters={"target_col": profile.target_column},
+                )
+            )
+            adj_str = ", ".join(profile.structural_adjustments_needed[:2]) if profile.structural_adjustments_needed else "Operational unbiasing"
+            rationale_items.append(
+                f"Step {current_step_order}: Structural Sentinel unbiases operational confounders ({adj_str}) before econometric fitting."
+            )
+            current_step_order += 1
+
+        # --- 3. Stage 1: Upstream Discovery & Isolation ---
         
         # A. Papilon: Carryover & Decay shape discovery
         papilon_step_num = None

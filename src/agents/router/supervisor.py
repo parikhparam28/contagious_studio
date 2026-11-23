@@ -90,6 +90,7 @@ class CausalSupervisorAgent:
 
         executed_artifacts: Dict[int, AgentArtifact] = {}
         divergences: List[str] = []
+        current_data_path = data_path
 
         for step in plan.steps:
             agent_cls = AgentRegistry.get(step.agent_name)
@@ -103,14 +104,20 @@ class CausalSupervisorAgent:
             if step.consumes_from_step and step.consumes_from_step in executed_artifacts:
                 upstream_art = executed_artifacts[step.consumes_from_step]
 
-            # Execute the specialist agent
+            # Execute the specialist agent on current (possibly sanitized) data
             artifact = agent.execute(
-                data_path=data_path,
+                data_path=current_data_path,
                 role=step.role,
                 upstream_artifact=upstream_art,
                 parameters=step.parameters,
             )
             executed_artifacts[step.step_order] = artifact
+
+            # If sentinel sanitization produced an unconfounded dataset, hand it to downstream models
+            if step.agent_name == "structural_sentinel_agent":
+                sanitized_path = artifact.metadata.get("sanitized_data_path")
+                if sanitized_path and Path(sanitized_path).exists():
+                    current_data_path = sanitized_path
 
         # Check for model divergence if a benchmark was included
         if plan.benchmark_included:

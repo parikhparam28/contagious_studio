@@ -19,8 +19,8 @@ def test_shock_routing():
     assert "pymc_marketing" in libraries, "Must route to PyMC-Marketing for single-geo baseline"
     
     # Check that CausalPy runs before PyMC-Marketing and hands off lift prior
-    causalpy_step = next(s for s in plan.steps if s.library == "causalpy")
-    pymc_step = next(s for s in plan.steps if s.library == "pymc_marketing")
+    causalpy_step = next(s for s in plan.steps if s.agent_name == "causal_shock_agent")
+    pymc_step = next(s for s in plan.steps if s.agent_name == "bayesian_mmm_agent")
     
     assert causalpy_step.step_order < pymc_step.step_order, "CausalPy must run before PyMC-Marketing"
     assert pymc_step.consumes_from_step == causalpy_step.step_order

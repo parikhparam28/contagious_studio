@@ -155,6 +155,57 @@ class DataProfiler:
             if df[col].isna().sum() > 0
         }
 
+        # 8. Operational & Structural Sentinel Diagnostics
+        structural_adjustments_needed: List[str] = []
+
+        # A. Stockout Censoring
+        stock_cols = [c for c in df.columns if c in ["in_stock_rate", "instock_pct", "on_shelf_availability"]]
+        has_stockouts = False
+        if stock_cols and (df[stock_cols[0]] < 0.98).any():
+            has_stockouts = True
+            structural_adjustments_needed.append("Stockout Censoring Correction (Tobit/Unconstrained Demand)")
+
+        # B. Distribution Footprint
+        acv_cols = [c for c in df.columns if c in ["acv_pct", "store_count", "weighted_distribution", "distribution_coverage"]]
+        has_dist_shifts = False
+        if acv_cols:
+            acv_s = df[acv_cols[0]]
+            if (acv_s.max() - acv_s.min()) > 0.05 * acv_s.iloc[0]:
+                has_dist_shifts = True
+                structural_adjustments_needed.append("Retail ACV Normalization (Sales per Distribution Point)")
+
+        # C. Buy Box Loss
+        bb_cols = [c for c in df.columns if "buybox" in c.lower() or "buy_box" in c.lower()]
+        has_buybox = False
+        if bb_cols and (df[bb_cols[0]] < 0.95).any():
+            has_buybox = True
+            structural_adjustments_needed.append("Marketplace Buy Box Media Spend Discounting")
+
+        # D. Technical Telemetry
+        tel_cols = [c for c in df.columns if any(k in c.lower() for k in ["latency", "checkout_p95", "auth_rate", "payment_success"])]
+        has_telemetry = len(tel_cols) > 0
+        if has_telemetry:
+            structural_adjustments_needed.append("Technical Telemetry & Payment Friction Isolation")
+
+        # E. Intertemporal Pantry Loading
+        promo_candidates = [c for c in lever_cols if "promo" in c.lower() or "discount" in c.lower()]
+        has_intertemporal = False
+        if promo_candidates and (df[promo_candidates[0]] > 0.08).any():
+            has_intertemporal = True
+            structural_adjustments_needed.append("Inter-temporal Pantry Loading Echo Absorption")
+
+        # F. Osborne Pre-Launch Freeze
+        launch_candidates = [c for c in df.columns if any(k in c.lower() for k in ["launch", "new_version", "announcement"])]
+        has_launches = len(launch_candidates) > 0
+        if has_launches:
+            structural_adjustments_needed.append("Osborne Effect Pre-Launch Anticipation Kernel")
+
+        # G. Competitor Pricing
+        comp_price_cols = [c for c in df.columns if "comp_price" in c.lower() or "competitor_price" in c.lower()]
+        has_comp_price = len(comp_price_cols) > 0
+        if has_comp_price:
+            structural_adjustments_needed.append("Relative Competitive Price Indexation")
+
         return DataProfile(
             n_observations=int(len(df)),
             date_min=str(date_min_ts.date() if hasattr(date_min_ts, "date") else date_min_ts),
@@ -172,4 +223,12 @@ class DataProfiler:
             collinear_pairs=collinear_pairs,
             event_sparsity=event_sparsity,
             missing_rates=missing_rates,
+            has_stockouts=has_stockouts,
+            has_distribution_shifts=has_dist_shifts,
+            has_buybox_issues=has_buybox,
+            has_telemetry_glitches=has_telemetry,
+            has_intertemporal_promos=has_intertemporal,
+            has_product_launches=has_launches,
+            has_competitor_pricing=has_comp_price,
+            structural_adjustments_needed=structural_adjustments_needed,
         )

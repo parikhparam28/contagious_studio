@@ -55,6 +55,18 @@ class DataProfile(BaseModel):
         default_factory=dict, description="Missingness fraction per column"
     )
 
+    # Operational & Structural Sentinel Flags (Prevents Spurious Correlations)
+    has_stockouts: bool = Field(False, description="Inventory out-of-stock / censoring detected")
+    has_distribution_shifts: bool = Field(False, description="ACV / store count footprint changed over time")
+    has_buybox_issues: bool = Field(False, description="Marketplace Buy Box loss detected")
+    has_telemetry_glitches: bool = Field(False, description="Checkout latency spikes or payment gateway failures")
+    has_intertemporal_promos: bool = Field(False, description="Deep promotions with forward borrowing / pantry loading")
+    has_product_launches: bool = Field(False, description="New product launch / Osborne slump detected")
+    has_competitor_pricing: bool = Field(False, description="Competitor pricing data available")
+    structural_adjustments_needed: List[str] = Field(
+        default_factory=list, description="List of required structural sentinel pre-adjustments"
+    )
+
 
 # -------------------------------------------------------------------------
 # 2. Execution Plan & Routing Schemas

@@ -95,6 +95,85 @@ def generate_sales_data(
     return pd.DataFrame(records)
 
 
+def generate_enterprise_data(
+    start_date: str = "2024-01-01",
+    n_weeks: int = 104,
+    random_seed: int = 42,
+) -> pd.DataFrame:
+    """
+    Generates an enterprise-grade dataset featuring operational frictions:
+    - Real inventory stockout (OOS censoring)
+    - Physical distribution expansion (ACV / store count)
+    - Marketplace Buy Box ownership loss
+    - Technical telemetry friction (checkout latency anomaly + payment auth drop)
+    - Competitor pricing and Osborne pre-launch demand freezes
+    """
+    np.random.seed(random_seed)
+    df = generate_sales_data(start_date=start_date, n_weeks=n_weeks, multi_geo=False, random_seed=random_seed)
+    
+    # 1. In-Stock Rate (OOS Censoring): Warehouse supply chain outage at weeks 40-42
+    in_stock_rate = np.ones(n_weeks)
+    in_stock_rate[40:43] = np.array([0.45, 0.35, 0.50])  # Only 35-50% in stock
+    
+    # Observed sales is constrained by available stock!
+    raw_unconstrained_demand = df["sales"].copy()
+    observed_sales = raw_unconstrained_demand * in_stock_rate
+
+    # 2. Retail Footprint (ACV % & Store Count): Expand distribution from 50% to 80% at week 52
+    acv_pct = np.zeros(n_weeks)
+    store_count = np.zeros(n_weeks)
+    for i in range(n_weeks):
+        if i < 52:
+            acv_pct[i] = 52.0 + np.random.normal(0, 0.5)
+            store_count[i] = 1000 + int(np.random.normal(0, 10))
+        else:
+            acv_pct[i] = 82.0 + np.random.normal(0, 0.5)
+            store_count[i] = 1600 + int(np.random.normal(0, 15))
+    
+    # Distribution expansion naturally scales unit volume
+    distribution_multiplier = acv_pct / 52.0
+    observed_sales = observed_sales * distribution_multiplier
+
+    # 3. Buy Box Share (Amazon / Marketplace): 3P reseller hijacks listing at weeks 60-62
+    buybox_share = np.full(n_weeks, 0.98)
+    buybox_share[60:63] = np.array([0.45, 0.40, 0.55])
+    # Buy Box loss also reduces 1P sales because clicks go to 3P seller
+    observed_sales[60:63] = observed_sales[60:63] * buybox_share[60:63]
+
+    # 4. Technical Telemetry: Checkout latency spike (week 28) and Payment auth failure (week 80)
+    checkout_latency_ms = np.random.normal(650, 40, size=n_weeks)
+    checkout_latency_ms[28] = 3400.0  # 3.4 second latency glitch!
+    observed_sales[28] *= 0.78       # 22% conversion drop
+
+    payment_auth_rate = np.random.normal(0.96, 0.01, size=n_weeks)
+    payment_auth_rate[80] = 0.72     # 28% payment failure glitch!
+    observed_sales[80] *= 0.75       # 25% checkout failure
+
+    # 5. Competitor Pricing:
+    competitor_price = 21.99 + np.random.normal(0, 0.4, size=n_weeks)
+    # Competitor cuts price aggressively at week 70
+    competitor_price[70:73] = 16.99
+
+    # 6. New Product Launch & Osborne Effect: Version 2 launches at week 90
+    new_product_launch = np.zeros(n_weeks, dtype=int)
+    new_product_launch[90] = 1
+    # Osborne slump: customers freeze purchases in weeks 87-89 waiting for V2
+    observed_sales[87:90] *= np.array([0.85, 0.78, 0.70])
+
+    # Assign to dataframe
+    df["sales"] = np.round(observed_sales, 1)
+    df["in_stock_rate"] = np.round(in_stock_rate, 3)
+    df["acv_pct"] = np.round(acv_pct, 1)
+    df["store_count"] = store_count.astype(int)
+    df["buybox_share"] = np.round(buybox_share, 3)
+    df["checkout_latency_ms"] = np.round(checkout_latency_ms, 1)
+    df["payment_auth_rate"] = np.round(payment_auth_rate, 3)
+    df["competitor_price"] = np.round(competitor_price, 2)
+    df["new_product_launch"] = new_product_launch
+
+    return df
+
+
 def main():
     out_dir = Path(__file__).resolve().parent / "processed"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -108,6 +187,14 @@ def main():
     # 2. Multi-geo dataset (6 regions)
     df_multi = generate_sales_data(multi_geo=True)
     p_multi = out_dir / "multigeo_sales_events.csv"
+    df_multi.to_csv(p_multi, index=False)
+    print(f"Generated multi-geo dataset: {p_multi} ({len(df_multi)} rows)")
+
+    # 3. Enterprise dataset with real operational dynamics
+    df_enterprise = generate_enterprise_data()
+    p_enterprise = out_dir / "enterprise_sales_events.csv"
+    df_enterprise.to_csv(p_enterprise, index=False)
+    print(f"Generated enterprise dataset: {p_enterprise} ({len(df_enterprise)} rows)")
     df_multi.to_csv(p_multi, index=False)
     print(f"Generated multi-geo dataset: {p_multi} ({len(df_multi)} rows)")
 
