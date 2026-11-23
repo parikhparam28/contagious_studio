@@ -49,6 +49,24 @@ class CausalRoutingRules:
             ]
         )
 
+        wants_funnel_disentangle = any(
+            k in prompt_lower for k in [
+                "simultaneous", "funnel", "disentangle", "redesign", "rebrand", "same day", "concurrent launch"
+            ]
+        )
+
+        wants_regime_shift = any(
+            k in prompt_lower for k in [
+                "black swan", "regime", "structural break", "change point", "pandemic", "crisis", "kalman", "time-varying"
+            ]
+        )
+
+        wants_latent_factor = any(
+            k in prompt_lower for k in [
+                "unrecorded", "omitted", "latent", "stealth", "competitor blitz", "invisible", "favar", "factor"
+            ]
+        )
+
         wants_sentinel = (
             len(profile.structural_adjustments_needed) > 0
             or any(k in prompt_lower for k in [
@@ -162,6 +180,63 @@ class CausalRoutingRules:
             )
             rationale_items.append(
                 f"Step {current_step_order}: DeepCausalMMM learns non-linear interaction DAGs to reveal multi-channel synergy terms."
+            )
+            current_step_order += 1
+
+        # E. Funnel Disentangler: Simultaneous Unmeasured Interventions
+        if wants_funnel_disentangle:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="funnel_disentangler_agent",
+                    library="pymc_marketing",
+                    role="Disentangle simultaneous Day-1 launches (packaging + redesign + price) across conversion funnel stages",
+                    consumes_from_step=None,
+                    handoff_type="none",
+                    environment="env-bayes",
+                    parameters={},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: Funnel Disentangler maps simultaneous Day-1 interventions to distinct conversion stages (CTR vs Cart Rate vs Checkout Rate)."
+            )
+            current_step_order += 1
+
+        # F. Latent Factor Engine: Unrecorded Omitted Variables
+        if wants_latent_factor:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="latent_factor_agent",
+                    library="pymc_marketing",
+                    role="Extract common latent factor F_t from cross-series residuals to isolate stealth competitor promotions",
+                    consumes_from_step=None,
+                    handoff_type="none",
+                    environment="env-bayes",
+                    parameters={"n_factors": 1},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: Dynamic Factor Engine extracts unrecorded competitor/macro shocks (FAVAR) from residuals to protect advertising betas."
+            )
+            current_step_order += 1
+
+        # G. Adaptive Regime Shift: Black Swan Shocks
+        if wants_regime_shift:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="regime_shift_agent",
+                    library="pymc_marketing",
+                    role="Detect Bayesian change-points and adapt time-varying dynamic parameters beta_t via Kalman filter",
+                    consumes_from_step=None,
+                    handoff_type="none",
+                    environment="env-bayes",
+                    parameters={},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: Adaptive Regime Engine partitions time series at structural breaks and estimates dynamic state-space parameters beta_t."
             )
             current_step_order += 1
 

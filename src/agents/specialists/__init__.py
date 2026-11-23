@@ -10,6 +10,9 @@ from src.agents.specialists.geo_meridian import GeoMeridianAgent
 from src.agents.specialists.neural_dag import NeuralDAGAgent
 from src.agents.specialists.ml_benchmark import MLBenchmarkAgent
 from src.agents.specialists.structural_sentinel import StructuralSentinelAgent
+from src.agents.specialists.latent_factor import LatentFactorAgent
+from src.agents.specialists.regime_shift import RegimeShiftAgent
+from src.agents.specialists.funnel_disentangler import FunnelDisentanglerAgent
 
 __all__ = [
     "CarryoverDiscoveryAgent",
@@ -20,4 +23,7 @@ __all__ = [
     "NeuralDAGAgent",
     "MLBenchmarkAgent",
     "StructuralSentinelAgent",
+    "LatentFactorAgent",
+    "RegimeShiftAgent",
+    "FunnelDisentanglerAgent",
 ]

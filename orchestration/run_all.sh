@@ -20,13 +20,14 @@ else
 fi
 
 # 2. Run Test Suite
-echo "[2/3] Executing Profiler, Router, Sentinel, and Circuit-Breaker Tests..."
+echo "[2/3] Executing Profiler, Router, Sentinel, Circuit-Breaker, and Advanced Causal Tests..."
 export PYTHONPATH=.
 python3 tests/test_profiler.py
 python3 tests/test_router.py
 python3 tests/test_pipeline.py
 python3 tests/test_structural_sentinel.py
 python3 tests/test_circuit_breakers.py
+python3 tests/test_advanced_causal.py
 
 # 3. Run Main Pipeline
 echo "[3/3] Running Interactive Causal Intelligence CLI..."
