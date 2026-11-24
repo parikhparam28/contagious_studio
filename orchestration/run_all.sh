@@ -34,6 +34,9 @@ python3 tests/test_dashboard_server.py
 python3 tests/test_instrumental_variables.py
 python3 tests/test_causal_forest.py
 python3 tests/test_refuters.py
+python3 tests/test_staggered_did.py
+python3 tests/test_budget_optimizer.py
+python3 tests/test_cannibalization.py
 
 # 3. Environment & Multi-Sector Verification
 echo "[3/4] Checking Environments & Executing Sector Benchmarks..."

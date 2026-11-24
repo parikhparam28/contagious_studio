@@ -50,10 +50,12 @@ class DataProfiler:
         # 1. Resolve date column
         if date_col is None:
             potential_dates = [c for c in df.columns if "date" in c.lower() or "time" in c.lower() or "period" in c.lower()]
-            date_col = potential_dates[0] if potential_dates else "date"
+            date_col = potential_dates[0] if potential_dates else None
         
-        if date_col not in df.columns:
-            raise KeyError(f"Date column '{date_col}' not found in dataframe columns: {list(df.columns)}")
+        if date_col is None or date_col not in df.columns:
+            # Gracefully synthesize a default sequential timeline if no timestamp column exists
+            df["_inferred_date"] = pd.date_range("2024-01-01", periods=len(df), freq="D")
+            date_col = "_inferred_date"
 
         df[date_col] = pd.to_datetime(df[date_col])
         df = df.sort_values(by=date_col).reset_index(drop=True)
@@ -235,6 +237,24 @@ class DataProfiler:
         ]
         has_segments = len(seg_candidates) > 0
 
+        # J. Multi-Product / Portfolio Structure (for Cannibalization)
+        prod_candidates = [
+            c for c in df.columns
+            if 2 <= df[c].nunique() <= 30 and any(k in c.lower() for k in ["category", "product", "sku", "item", "tier"])
+            and c != target_col
+        ]
+        has_multi_prod = len(prod_candidates) > 0
+        cand_prod = prod_candidates[0] if has_multi_prod else None
+
+        # K. Panel Structure (for Staggered DiD)
+        unit_candidates = [
+            c for c in df.columns
+            if 2 <= df[c].nunique() <= 50 and any(k in c.lower() for k in ["region", "store", "state", "territory", "cohort", "geo"])
+            and c != target_col
+        ]
+        has_panel = len(unit_candidates) > 0 and len(unique_dates) >= 3
+        cand_unit = unit_candidates[0] if has_panel else None
+
         return DataProfile(
             n_observations=int(len(df)),
             date_min=str(date_min_ts.date() if hasattr(date_min_ts, "date") else date_min_ts),
@@ -263,5 +283,9 @@ class DataProfiler:
             candidate_cost_instruments=cost_candidates,
             has_segmenting_features=has_segments,
             candidate_segmenting_features=seg_candidates,
+            has_multi_product=has_multi_prod,
+            candidate_product_col=cand_prod,
+            has_panel_structure=has_panel,
+            candidate_unit_col=cand_unit,
             structural_adjustments_needed=structural_adjustments_needed,
         )

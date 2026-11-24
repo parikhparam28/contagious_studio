@@ -67,6 +67,10 @@ class DataProfile(BaseModel):
     candidate_cost_instruments: List[str] = Field(default_factory=list, description="Detected candidate cost instruments")
     has_segmenting_features: bool = Field(False, description="Categorical customer/product/region segments available for CATE")
     candidate_segmenting_features: List[str] = Field(default_factory=list, description="Detected segmenting features")
+    has_multi_product: bool = Field(False, description="Multiple product categories or SKUs available for cross-elasticity")
+    candidate_product_col: Optional[str] = Field(None, description="Detected product/SKU/category column")
+    has_panel_structure: bool = Field(False, description="Repeated observations per unit over time for Staggered DiD")
+    candidate_unit_col: Optional[str] = Field(None, description="Detected unit/cohort column for panel analysis")
     structural_adjustments_needed: List[str] = Field(
         default_factory=list, description="List of required structural sentinel pre-adjustments"
     )

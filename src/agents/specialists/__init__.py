@@ -17,6 +17,9 @@ from src.agents.specialists.system_auditor import SystemAuditorAgent
 from src.agents.specialists.self_healer import SelfHealerAgent
 from src.agents.specialists.instrumental_variable import InstrumentalVariableAgent
 from src.agents.specialists.causal_forest import CausalForestAgent
+from src.agents.specialists.staggered_did import StaggeredDiDAgent
+from src.agents.specialists.budget_optimizer import BudgetOptimizerAgent
+from src.agents.specialists.cannibalization import CannibalizationAgent
 
 __all__ = [
     "CarryoverDiscoveryAgent",
@@ -34,4 +37,7 @@ __all__ = [
     "SelfHealerAgent",
     "InstrumentalVariableAgent",
     "CausalForestAgent",
+    "StaggeredDiDAgent",
+    "BudgetOptimizerAgent",
+    "CannibalizationAgent",
 ]

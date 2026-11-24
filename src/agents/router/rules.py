@@ -86,6 +86,24 @@ class CausalRoutingRules:
             ]) or "all" in prompt_lower
         )
 
+        wants_staggered_did = any(
+            k in prompt_lower for k in [
+                "staggered", "did", "rollout", "cohort", "phased", "event study", "difference-in-differences"
+            ]
+        ) or (profile.has_panel_structure and "staggered" in prompt_lower)
+
+        wants_cannibalization = profile.has_multi_product and (
+            any(k in prompt_lower for k in [
+                "cannibal", "substitut", "cross-elasticity", "portfolio", "steal", "category", "sku", "product"
+            ]) or "all" in prompt_lower
+        )
+
+        wants_budget_optimizer = any(
+            k in prompt_lower for k in [
+                "optimize", "budget", "allocation", "reallocate", "maximize profit", "spend guidance", "how much to spend", "all"
+            ]
+        )
+
         wants_sentinel = (
             len(profile.structural_adjustments_needed) > 0
             or any(k in prompt_lower for k in [
@@ -160,6 +178,25 @@ class CausalRoutingRules:
             )
             current_step_order += 1
 
+        # B2. Staggered Difference-in-Differences (Callaway & Sant'Anna)
+        if wants_staggered_did:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="staggered_did_agent",
+                    library="causalpy",
+                    role="Estimate group-time ATT(g, t) and dynamic event-study impacts for staggered cohort rollouts",
+                    consumes_from_step=None,
+                    handoff_type="none",
+                    environment="env-bayes",
+                    parameters={"unit_col": profile.candidate_unit_col},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: Staggered DiD evaluates multi-cohort rollout effects avoiding negative weights."
+            )
+            current_step_order += 1
+
         # C. DoWhy / EconML: Double ML Price Elasticity
         econml_step_num = None
         if wants_elasticity_dml:
@@ -216,6 +253,25 @@ class CausalRoutingRules:
             )
             rationale_items.append(
                 f"Step {current_step_order}: Causal Forest estimates segment-level elasticity tau(X) to identify deadweight margin loss."
+            )
+            current_step_order += 1
+
+        # C4. Portfolio Cross-Elasticity & Cannibalization
+        if wants_cannibalization:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="cannibalization_agent",
+                    library="dowhy_econml",
+                    role="Estimate multi-product cross-price elasticities and Portfolio Cannibalization Index (PCI)",
+                    consumes_from_step=None,
+                    handoff_type="none",
+                    environment="env-ml",
+                    parameters={"product_col": profile.candidate_product_col},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: Cannibalization Agent estimates cross-elasticity matrix to prevent intra-brand margin bleed."
             )
             current_step_order += 1
 
@@ -353,6 +409,25 @@ class CausalRoutingRules:
             )
             rationale_items.append(
                 f"Step {current_step_order}: Meta Robyn benchmark runs in parallel to detect any divergence with Bayesian posterior means."
+            )
+            current_step_order += 1
+
+        # --- 5. Stage 4: Forward Decision Optimization ---
+        if wants_budget_optimizer:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="budget_optimizer_agent",
+                    library="pymc_marketing",
+                    role="Solve KKT equal-marginal return budget reallocation to maximize expected profit under constraints",
+                    consumes_from_step=core_step_num,
+                    handoff_type="none",
+                    environment="env-bayes",
+                    parameters={},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: Budget Optimizer translates response curves into actionable, profit-maximizing spend guidance."
             )
             current_step_order += 1
 
