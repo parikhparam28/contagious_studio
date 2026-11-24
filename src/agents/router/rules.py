@@ -18,18 +18,25 @@ class CausalRoutingRules:
         rationale_items: List[str] = []
 
         # --- 1. Detect Intent Triggers ---
-        wants_shock_isolation = any(
-            k in prompt_lower for k in [
-                "shock", "outage", "stockout", "competitor", "strike", 
-                "one-off", "discrete", "interrupted", "synthetic control", "incident"
-            ]
-        ) or any(sparsity >= 0.85 for sparsity in profile.event_sparsity.values())
+        wants_shock_isolation = (
+            len(profile.event_columns) > 0 and (
+                any(
+                    k in prompt_lower for k in [
+                        "shock", "outage", "stockout", "competitor", "strike", 
+                        "one-off", "discrete", "interrupted", "synthetic control", "incident"
+                    ]
+                ) or any(sparsity >= 0.85 for sparsity in profile.event_sparsity.values())
+            )
+        )
 
         wants_carryover_discovery = any(
             k in prompt_lower for k in [
                 "carryover", "decay", "adstock", "lag shape", "delayed", "unknown lag", "peak"
             ]
-        ) or (len(profile.lever_columns) > 0 and "immediate" not in prompt_lower)
+        ) or (
+            any("spend" in l.lower() or "paid" in l.lower() or "ad_" in l.lower() or "media" in l.lower() for l in profile.lever_columns)
+            and "immediate" not in prompt_lower
+        )
 
         wants_elasticity_dml = any(
             k in prompt_lower for k in [

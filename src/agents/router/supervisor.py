@@ -289,7 +289,7 @@ class CausalSupervisorAgent:
         # Automated Placebo & Robustness Bounds
         if refutation_suite:
             lines.append("\n### Causal Refutation & Sensitivity Bounds:")
-            lines.append(f"- **Robustness Battery**: {refutation_suite.executive_robustness_summary}")
+            lines.append(f"- **Evaluation**: {refutation_suite.executive_robustness_summary}")
             lines.append(f"  *Placebo Refutation: {refutation_suite.placebo_test.verdict}*")
             lines.append(f"  *Sensitivity Analysis: {refutation_suite.sensitivity_bounds.interpretation}*")
 

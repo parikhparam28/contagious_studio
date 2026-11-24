@@ -118,11 +118,11 @@
         <button onclick="setPromptAndSend('Analyze my uploaded sales data and isolate true organic baseline vs marketing lift')" class="chip px-3 py-1.5 text-xs text-slate-300">
           "Isolate true baseline vs marketing lift"
         </button>
-        <button onclick="setPromptAndSend('Did competitor discount shocks or stockout censoring hurt our sales?')" class="chip px-3 py-1.5 text-xs text-slate-300">
-          "Did competitor shocks hurt sales?"
-        </button>
         <button onclick="setPromptAndSend('Estimate price elasticity using Double Machine Learning (EconML)')" class="chip px-3 py-1.5 text-xs text-slate-300">
           "Calculate Double ML price elasticity"
+        </button>
+        <button onclick="setPromptAndSend('Run 2SLS with Unit_Cost as instrument and test CATE heterogeneity across customer segments')" class="chip px-3 py-1.5 text-xs text-slate-300">
+          "Instrumental Variables 2SLS & Causal Forest CATE"
         </button>
       </div>
     </div>
@@ -307,6 +307,11 @@
       messageList.appendChild(thinkingDiv);
       window.scrollTo(0, document.body.scrollHeight);
 
+      // Disable button and input while analyzing
+      const sendBtn = document.getElementById('sendBtn');
+      sendBtn.disabled = true;
+      input.disabled = true;
+
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
@@ -330,6 +335,10 @@
           <div class="flex-1 pt-1">Error processing analysis: ${err.message}. Please verify the server is running.</div>
         `;
         messageList.appendChild(errDiv);
+      } finally {
+        sendBtn.disabled = false;
+        input.disabled = false;
+        input.focus();
       }
     }
 
@@ -420,13 +429,18 @@
 
     function formatMarkdownToHTML(md) {
       if (!md) return '';
-      return md
-        .replace(/^# (.*$)/gim, '<h2 class="text-sm font-bold text-slate-100 mt-2 mb-1">$1</h2>')
-        .replace(/^### (.*$)/gim, '<h3 class="text-xs font-bold text-indigo-300 mt-3 mb-1.5 uppercase tracking-wider">$1</h3>')
+      let s = md
+        .replace(/^# (.*$)/gim, '<h2 class="text-sm font-bold text-slate-100 mt-3 mb-1">$1</h2>')
+        .replace(/^### (.*$)/gim, '<h3 class="text-xs font-bold text-indigo-300 mt-4 mb-2 uppercase tracking-wider">$1</h3>')
         .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-slate-100 font-semibold">$1</strong>')
-        .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-slate-300 my-0.5">$1</li>')
+        .replace(/^  \*CRITICAL: (.*)\*/gim, '<div class="ml-6 text-red-400 text-xs my-0.5">⚠️ <strong>CRITICAL:</strong> $1</div>')
+        .replace(/^  \*Note: (.*)\*/gim, '<div class="ml-6 text-amber-400 text-xs my-0.5">ℹ️ <strong>Note:</strong> $1</div>')
+        .replace(/^  \*(.*)\*/gim, '<div class="ml-6 text-slate-400 text-xs my-0.5 italic">$1</div>')
+        .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-slate-300 my-1">$1</li>')
         .replace(/\*(.*?)\*/gim, '<em class="text-slate-400">$1</em>')
-        .replace(/\n\n/g, '<div class="h-2"></div>');
+        .replace(/\n\n/g, '<div class="h-2.5"></div>')
+        .replace(/(?<!>)\n/g, '<br/>');
+      return s;
     }
 
     function escapeHTML(str) {

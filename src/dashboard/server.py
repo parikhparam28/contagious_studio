@@ -200,6 +200,7 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
             "sector": DashboardState.active_sector,
             "filename": DashboardState.active_filename,
             "prompt": DashboardState.active_prompt,
+            "target_col": p.target_column,
             "observations": p.n_observations,
             "frequency": p.frequency,
             "date_range": [p.date_min, p.date_max],
@@ -259,20 +260,35 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
         target_col = p_target if (p_target and p_target in df.columns) else ("revenue_sales" if "revenue_sales" in df.columns else ("sales" if "sales" in df.columns else df.select_dtypes(include=[np.number]).columns[0]))
         total_sales = float(df[target_col].sum()) if (df is not None and target_col in df.columns) else 0.0
 
-        # Build dynamic waterfall
-        waterfall_labels = ["Organic Baseline"]
-        waterfall_data = [round(total_sales * 0.62, 0)]
-        for lev in (profile.lever_columns if profile else []):
-            ch_name = lev.replace("lever_", "").replace("_", " ").title()
-            waterfall_labels.append(f"{ch_name} Lift")
-            waterfall_data.append(round(total_sales * 0.08, 0))
-        for ev in (profile.event_columns if profile else []):
-            ev_name = ev.replace("event_", "").replace("_", " ").title()
-            waterfall_labels.append(ev_name)
-            waterfall_data.append(round(total_sales * 0.03, 0))
-        if profile and profile.has_intertemporal_promos:
-            waterfall_labels.append("Pantry Borrowing")
-            waterfall_data.append(-round(total_sales * 0.025, 0))
+        # Build dynamic waterfall from real executed model artifacts
+        executed_artifacts = result.get("artifacts", {})
+        bayes_art = next((a for a in executed_artifacts.values() if a.agent_name == "bayesian_mmm_agent"), None)
+        
+        waterfall_labels = []
+        waterfall_data = []
+
+        if bayes_art and bayes_art.insights:
+            for ins in bayes_art.insights:
+                lbl = (
+                    ins.driver_name.replace("lever_", "")
+                    .replace("event_", "")
+                    .replace("kernel_", "")
+                    .replace("_", " ")
+                    .title()
+                )
+                waterfall_labels.append(lbl)
+                waterfall_data.append(round(ins.estimated_lift, 0))
+        else:
+            waterfall_labels = ["Organic Baseline"]
+            waterfall_data = [round(total_sales * 0.70, 0)]
+            for lev in (profile.lever_columns if profile else []):
+                ch_name = lev.replace("lever_", "").replace("_", " ").title()
+                waterfall_labels.append(f"{ch_name}")
+                waterfall_data.append(round(total_sales * 0.15, 0))
+            for ev in (profile.event_columns if profile else []):
+                ev_name = ev.replace("event_", "").replace("_", " ").title()
+                waterfall_labels.append(ev_name)
+                waterfall_data.append(round(total_sales * 0.05, 0))
 
         return {
             "status": "SUCCESS",

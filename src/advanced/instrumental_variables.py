@@ -164,7 +164,7 @@ class InstrumentalVariableEstimator:
         sigma2 = np.sum(structural_residuals ** 2) / max(1, n - k)
 
         # Covariance matrix: sigma^2 * (X_hat' X_hat)^(-1)
-        xtx_inv = np.linalg.pinv(X_stage2.T @ X_stage2)
+        xtx_inv = np.linalg.pinv(np.dot(X_stage2.T, X_stage2))
         vcov = sigma2 * xtx_inv
         se_iv = float(np.sqrt(np.maximum(1e-9, vcov[1, 1])))
 
