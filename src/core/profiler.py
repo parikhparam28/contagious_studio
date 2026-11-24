@@ -130,6 +130,8 @@ class DataProfiler:
                 lever_cols.append(col)
             elif col_lower.startswith("event_") or any(k in col_lower for k in ["holiday", "temp", "weather", "shock", "strike", "competitor", "festival", "cpi", "macro"]):
                 event_cols.append(col)
+            elif col_lower.endswith("_id") or col_lower == "id":
+                continue  # Skip identifier columns from econometric controls
             else:
                 control_cols.append(col)
 
@@ -216,6 +218,23 @@ class DataProfiler:
         if has_comp_price:
             structural_adjustments_needed.append("Relative Competitive Price Indexation")
 
+        # H. Exogenous Cost Instruments (for 2SLS)
+        cost_candidates = [
+            c for c in df.columns 
+            if any(k in c.lower() for k in ["cost", "unit_cost", "wholesale", "supplier", "input_cost"]) 
+            and pd.api.types.is_numeric_dtype(df[c]) and c != target_col
+        ]
+        has_cost_inst = len(cost_candidates) > 0
+
+        # I. Segmenting Features (for Causal Forest CATE)
+        seg_candidates = [
+            c for c in df.columns
+            if 2 <= df[c].nunique() <= 15 and any(
+                k in c.lower() for k in ["type", "segment", "category", "region", "channel", "tier"]
+            ) and c != target_col
+        ]
+        has_segments = len(seg_candidates) > 0
+
         return DataProfile(
             n_observations=int(len(df)),
             date_min=str(date_min_ts.date() if hasattr(date_min_ts, "date") else date_min_ts),
@@ -240,5 +259,9 @@ class DataProfiler:
             has_intertemporal_promos=has_intertemporal,
             has_product_launches=has_launches,
             has_competitor_pricing=has_comp_price,
+            has_cost_instruments=has_cost_inst,
+            candidate_cost_instruments=cost_candidates,
+            has_segmenting_features=has_segments,
+            candidate_segmenting_features=seg_candidates,
             structural_adjustments_needed=structural_adjustments_needed,
         )

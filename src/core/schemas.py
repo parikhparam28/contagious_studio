@@ -63,6 +63,10 @@ class DataProfile(BaseModel):
     has_intertemporal_promos: bool = Field(False, description="Deep promotions with forward borrowing / pantry loading")
     has_product_launches: bool = Field(False, description="New product launch / Osborne slump detected")
     has_competitor_pricing: bool = Field(False, description="Competitor pricing data available")
+    has_cost_instruments: bool = Field(False, description="Exogenous cost-shifter instrument available (e.g. Unit_Cost)")
+    candidate_cost_instruments: List[str] = Field(default_factory=list, description="Detected candidate cost instruments")
+    has_segmenting_features: bool = Field(False, description="Categorical customer/product/region segments available for CATE")
+    candidate_segmenting_features: List[str] = Field(default_factory=list, description="Detected segmenting features")
     structural_adjustments_needed: List[str] = Field(
         default_factory=list, description="List of required structural sentinel pre-adjustments"
     )

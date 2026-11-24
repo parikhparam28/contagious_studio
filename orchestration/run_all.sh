@@ -31,6 +31,9 @@ python3 tests/test_advanced_causal.py
 python3 tests/test_reliability_agents.py
 python3 tests/test_sector_benchmarks.py
 python3 tests/test_dashboard_server.py
+python3 tests/test_instrumental_variables.py
+python3 tests/test_causal_forest.py
+python3 tests/test_refuters.py
 
 # 3. Environment & Multi-Sector Verification
 echo "[3/4] Checking Environments & Executing Sector Benchmarks..."

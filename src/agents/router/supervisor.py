@@ -158,6 +158,22 @@ class CausalSupervisorAgent:
         if plan.benchmark_included:
             divergences = self._check_divergence(executed_artifacts)
 
+        # 5. Placebo & Robustness Refutation Battery
+        refutation_suite = None
+        try:
+            from src.core.refuters import CausalRobustnessAuditor
+            df_ref = pd.read_csv(current_data_path) if str(current_data_path).endswith(".csv") else pd.read_parquet(current_data_path)
+            cand_treatments = [c for c in profile.lever_columns if c in df_ref.columns and pd.api.types.is_numeric_dtype(df_ref[c])]
+            if cand_treatments and profile.target_column in df_ref.columns:
+                refutation_suite = CausalRobustnessAuditor.audit_robustness(
+                    df=df_ref,
+                    target_col=profile.target_column,
+                    treatment_col=cand_treatments[0],
+                    control_cols=[c for c in profile.control_columns if c in df_ref.columns],
+                )
+        except Exception:
+            refutation_suite = None
+
         return {
             "profile": profile,
             "plan": plan,
@@ -165,10 +181,11 @@ class CausalSupervisorAgent:
             "divergences": divergences,
             "pre_validation": pre_report,
             "post_validation": post_report,
+            "refutation_suite": refutation_suite,
             "audit_artifact": audit_artifact,
             "healing_artifact": healing_artifact,
             "summary": self._generate_summary(
-                plan, executed_artifacts, divergences, pre_report, post_report, audit_artifact, healing_artifact
+                plan, executed_artifacts, divergences, pre_report, post_report, audit_artifact, healing_artifact, refutation_suite
             ),
         }
 
@@ -208,6 +225,7 @@ class CausalSupervisorAgent:
         post_report: Optional[ValidationReport] = None,
         audit_artifact: Optional[AgentArtifact] = None,
         healing_artifact: Optional[AgentArtifact] = None,
+        refutation_suite: Optional[Any] = None,
     ) -> str:
         """Formats an executive summary of the multi-agent causal insights."""
         lines = [
@@ -267,5 +285,12 @@ class CausalSupervisorAgent:
             lines.append("\n### Model Triangulation & Cross-Checks:")
             for div in divergences:
                 lines.append(f"- {div}")
+
+        # Automated Placebo & Robustness Bounds
+        if refutation_suite:
+            lines.append("\n### Causal Refutation & Sensitivity Bounds:")
+            lines.append(f"- **Robustness Battery**: {refutation_suite.executive_robustness_summary}")
+            lines.append(f"  *Placebo Refutation: {refutation_suite.placebo_test.verdict}*")
+            lines.append(f"  *Sensitivity Analysis: {refutation_suite.sensitivity_bounds.interpretation}*")
 
         return "\n".join(lines)

@@ -159,6 +159,22 @@ class CircuitBreakers:
                         # Informative tag
                         pass
 
+            # Gate 8: Automated Placebo & Sensitivity Bounds Verification
+            refutation = diag.get("refutation")
+            if refutation and isinstance(refutation, dict):
+                if not refutation.get("placebo_passed", True):
+                    warnings.append(
+                        f"Placebo Refutation Warning at Step {step_order} [{art.agent_name}]: "
+                        f"Model detected pseudo-effect during pre-period placebo test ({refutation.get('verdict')}). "
+                        "Check for unmeasured trend confounding."
+                    )
+                rv = refutation.get("robustness_value_rv")
+                if rv is not None and rv < 0.05:
+                    warnings.append(
+                        f"Sensitivity Bound Alert: Robustness Value RV = {rv*100:.1f}% is very low (< 5%). "
+                        "Finding is sensitive to potential unmeasured omitted variables."
+                    )
+
         passed = len(critical_errors) == 0
         return ValidationReport(
             passed=passed,

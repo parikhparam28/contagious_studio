@@ -15,6 +15,8 @@ from src.agents.specialists.regime_shift import RegimeShiftAgent
 from src.agents.specialists.funnel_disentangler import FunnelDisentanglerAgent
 from src.agents.specialists.system_auditor import SystemAuditorAgent
 from src.agents.specialists.self_healer import SelfHealerAgent
+from src.agents.specialists.instrumental_variable import InstrumentalVariableAgent
+from src.agents.specialists.causal_forest import CausalForestAgent
 
 __all__ = [
     "CarryoverDiscoveryAgent",
@@ -30,4 +32,6 @@ __all__ = [
     "FunnelDisentanglerAgent",
     "SystemAuditorAgent",
     "SelfHealerAgent",
+    "InstrumentalVariableAgent",
+    "CausalForestAgent",
 ]

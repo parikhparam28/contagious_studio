@@ -67,6 +67,18 @@ class CausalRoutingRules:
             ]
         )
 
+        wants_iv_2sls = profile.has_cost_instruments or any(
+            k in prompt_lower for k in [
+                "instrument", "2sls", "iv", "cost", "endogeneity", "simultaneity", "wholesale", "supplier"
+            ]
+        )
+
+        wants_causal_forest = profile.has_segmenting_features and (
+            any(k in prompt_lower for k in [
+                "segment", "who", "customer type", "category", "forest", "heterogeneity", "subgroup", "personalized", "tier"
+            ]) or "all" in prompt_lower
+        )
+
         wants_sentinel = (
             len(profile.structural_adjustments_needed) > 0
             or any(k in prompt_lower for k in [
@@ -159,6 +171,44 @@ class CausalRoutingRules:
             )
             rationale_items.append(
                 f"Step {current_step_order}: EconML runs Double ML to orthogonalize high collinearity and supply unbiased elasticity bounds."
+            )
+            current_step_order += 1
+
+        # C2. Instrumental Variables 2SLS (Endogeneity & Cost Instruments)
+        if wants_iv_2sls:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="instrumental_variable_agent",
+                    library="dowhy_econml",
+                    role="Estimate unconfounded structural price elasticity via 2-Stage Least Squares (2SLS) instrumented by cost shifters",
+                    consumes_from_step=None,
+                    handoff_type="elasticity_prior",
+                    environment="env-bayes",
+                    parameters={"instruments": profile.candidate_cost_instruments},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: 2SLS breaks simultaneity bias between price and demand using exogenous cost shifters."
+            )
+            current_step_order += 1
+
+        # C3. Heterogeneous Causal Forest (Subgroup CATE)
+        if wants_causal_forest:
+            steps.append(
+                PlanStep(
+                    step_order=current_step_order,
+                    agent_name="causal_forest_agent",
+                    library="dowhy_econml",
+                    role="Estimate Heterogeneous Treatment Effects (CATE) across customer segments, product categories, and regions",
+                    consumes_from_step=None,
+                    handoff_type="none",
+                    environment="env-ml",
+                    parameters={"segments": profile.candidate_segmenting_features},
+                )
+            )
+            rationale_items.append(
+                f"Step {current_step_order}: Causal Forest estimates segment-level elasticity tau(X) to identify deadweight margin loss."
             )
             current_step_order += 1
 
