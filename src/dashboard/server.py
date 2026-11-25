@@ -28,6 +28,9 @@ from src.reliability.audit_engine import VulnerabilityAuditEngine
 from src.reliability.healing_engine import SelfHealingEngine
 from src.reliability.sector_simulator import generate_all_sector_datasets
 from environments.check_environments import check_env, ENVIRONMENTS
+from src.platform.api_router import PlatformAPIRouter
+
+PLATFORM_ROUTER = PlatformAPIRouter()
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -91,13 +94,30 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
         path = url.path
+        query = urllib.parse.parse_qs(url.query)
 
-        if path == "/" or path == "/index.html":
+        if path in ("/", "/index.html", "/causal", "/dashboard", "/app"):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             with open(STATIC_DIR / "index.html", "rb") as f:
                 self.wfile.write(f.read())
+            return
+
+        if (
+            path in ("/healthz", "/readyz")
+            or path.startswith("/api/v1/")
+            or path.startswith("/platform-static/")
+            or path.startswith("/media/")
+            or path.startswith("/p/")
+        ):
+            code, ctype, content = PLATFORM_ROUTER.handle_get(path, query, headers=dict(self.headers))
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(content)
             return
 
         if path == "/api/status":
@@ -119,11 +139,23 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
         path = url.path
 
         content_len = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_len).decode("utf-8") if content_len > 0 else "{}"
+        raw_bytes = self.rfile.read(content_len) if content_len > 0 else b"{}"
+        body = raw_bytes.decode("utf-8", errors="replace")
         try:
             payload = json.loads(body) if body.strip() else {}
         except Exception:
             payload = {}
+
+        if path.startswith("/api/v1/") or path == "/mcp":
+            code, ctype, content = PLATFORM_ROUTER.handle_post(
+                path, payload, headers=dict(self.headers), raw_body=raw_bytes
+            )
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(content)
+            return
 
         if path == "/api/chat":
             res = self._handle_chat(payload)
