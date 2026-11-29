@@ -159,6 +159,15 @@ class InstagramAuditAgent:
             "internal_data_alignment_score": internal_alignment["alignment_score"],
         }
 
+        from src.platform.agents.brand_resolver import resolve_brand_profile, build_cmo_performance_intelligence
+        bp = resolve_brand_profile(clean_handle, internal_notes=internal_notes, internal_ctx=internal_ctx)
+        cmo_intel = build_cmo_performance_intelligence(
+            brand_profile=bp,
+            metrics_summary=metrics_summary,
+            post_analyses=post_analyses,
+        )
+        recommendations["cmo_intelligence"] = cmo_intel
+
         report_markdown = self._render_markdown_report(
             profile=profile,
             data_source=data_source,
@@ -211,7 +220,7 @@ class InstagramAuditAgent:
             },
             duration_ms=duration_ms,
         )
-        return {**audit_record, "ingest_note": ingest_note}
+        return {**audit_record, "ingest_note": ingest_note, "cmo_intelligence": cmo_intel}
 
     def answer_question(self, workspace_id: str, question: str, audit_id: Optional[str] = None) -> Dict[str, Any]:
         """Conversational AI Instagram Analyst querying persisted audits + internal workspace data."""

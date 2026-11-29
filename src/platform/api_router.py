@@ -694,6 +694,44 @@ class PlatformAPIRouter:
                 )
                 return self._json({"status": "ok", **ans})
 
+            if path == "/api/v1/instagram/schedule":
+                post_id = f"ig_sched_{int(time.time())}_{uuid.uuid4().hex[:6]}"
+                day = payload.get("day", "Day 1 (Mon)")
+                sched_time = payload.get("scheduled_time", "14:00 UTC")
+                fmt = payload.get("format", "REELS")
+                title = payload.get("title") or payload.get("ip_title") or payload.get("hook", "Scheduled IG Post")[:45]
+                creative_item = {
+                    "id": post_id,
+                    "workspace_id": ws_id,
+                    "title": f"[{day} {sched_time}] {title}",
+                    "format": "ugc_video" if fmt == "REELS" else "static_social",
+                    "aspect_ratio": "9:16" if fmt == "REELS" else "4:5",
+                    "actor_name": "Autonomous IG CMO",
+                    "voice_style": "Authoritative, sartorial, high-intent",
+                    "hook_text": payload.get("hook", ""),
+                    "body_script": payload.get("caption", ""),
+                    "cta_text": payload.get("cta", ""),
+                    "storyboard": [
+                        {"scene": 1, "description": payload.get("hook", "")[:80], "duration": 2.5},
+                        {"scene": 2, "description": "High-intent product craftsmanship & fit demonstration", "duration": 5.0},
+                        {"scene": 3, "description": payload.get("cta", "")[:80], "duration": 3.0},
+                    ],
+                    "media_url": "",
+                    "thumbnail_url": "",
+                    "qa_score": 96,
+                    "qa_notes": [f"Scheduled for {day} at {sched_time}", "Keyword-optimized CTA conversion trigger"],
+                    "provider_mode": "sandbox",
+                    "credits_cost": 40,
+                    "status": "scheduled",
+                }
+                self.db.save_creative(creative_item)
+                return self._json({
+                    "status": "ok",
+                    "scheduled_id": post_id,
+                    "scheduled_item": creative_item,
+                    "message": f"Successfully queued '{title}' for {day} ({sched_time}) via Autopilot Scheduler!",
+                })
+
             if path == "/api/v1/api_keys":
                 ws = self.db.get_workspace(ws_id)
                 key = self.db.create_api_key(ws["organization"]["id"], payload.get("label", "Custom Integration"))
