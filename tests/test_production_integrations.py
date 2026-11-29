@@ -439,6 +439,150 @@ class TestProductionIntegrations(unittest.TestCase):
             self.assertTrue(gm_msg.is_multipart())
             self.assertIn("<p style=", gm_msg.get_body(preferencelist=("html",)).get_content())
 
+    def test_10_instagram_page_intelligence_agent_and_report(self):
+        # 1. Analyze via user-supplied CSV post export + workspace internal data
+        csv_posts = "\n".join([
+            "caption,media_type,likes,comments,saves,shares,reach,timestamp",
+            '"3 silent mistakes slowing growth\n\nSave this checklist! Comment START.",REELS,410,42,120,45,7800,2026-11-24T12:00:00Z',
+            '"Customer case study: 3.4x lift in 14 days\n\nTap link in bio.",CAROUSEL_ALBUM,260,24,78,22,4200,2026-11-21T12:00:00Z',
+            '"Happy Monday!",IMAGE,22,1,0,0,410,2026-11-18T12:00:00Z',
+        ])
+        a_code, _, a_body = self.router.handle_post(
+            "/api/v1/instagram/analyze",
+            {
+                "handle": "https://instagram.com/contagious.studio/",
+                "goal": "leads_and_sales",
+                "competitors_raw": "@rival_brand",
+                "custom_pillars_raw": "Mistakes & Teardowns: mistakes,checklist",
+                "followers_count": 3200,
+                "bio": "Contagious Studio | Growth Systems",
+                "posts_raw": csv_posts.replace("Save this checklist! Comment START.", "Save this checklist! Comment START. #metaads #growth"),
+                "internal_notes": "Focus on boutique retail buyers & DM leads",
+                "include_internal_data": True,
+            },
+        )
+        self.assertEqual(a_code, 200)
+        audit = json.loads(a_body.decode("utf-8"))["audit"]
+        self.assertEqual(audit["handle"], "contagious.studio")
+        self.assertEqual(audit["data_source"], "user_post_export")
+        self.assertEqual(audit["post_count"], 3)
+        self.assertEqual(len(audit["post_analyses"]), 3)
+        self.assertIn("REELS", audit["metrics_summary"]["format_breakdown"])
+        self.assertIn("Mistakes & Teardowns", audit["metrics_summary"]["pillar_breakdown"])
+        self.assertGreater(len(audit["metrics_summary"]["hashtag_leaderboard"]), 0)
+        self.assertEqual(len(audit["metrics_summary"]["heatmap"]), 42)
+        self.assertGreater(len(audit["metrics_summary"]["competitor_benchmark"]["competitors"]), 0)
+        self.assertIn("# Instagram Page Intelligence Report: @contagious.studio", audit["report_markdown"])
+        self.assertGreaterEqual(audit["overall_score"], 10)
+
+        # CSV export & conversational AI Analyst Q&A
+        csv_code, csv_ctype, csv_bytes = self.router.handle_get("/api/v1/instagram/export_csv", query={"audit_id": [audit["id"]]})
+        self.assertEqual(csv_code, 200)
+        self.assertIn("text/csv", csv_ctype)
+        self.assertIn("er_by_followers_pct", csv_bytes.decode("utf-8"))
+
+        ask_code, _, ask_body = self.router.handle_post("/api/v1/instagram/ask", {"question": "What are the best hashtags and competitors?"})
+        self.assertEqual(ask_code, 200)
+        self.assertIn("answer", json.loads(ask_body.decode("utf-8")))
+
+        # 2. Verify persistence via GET /api/v1/instagram/audits
+        g_code, _, g_body = self.router.handle_get("/api/v1/instagram/audits")
+        self.assertEqual(g_code, 200)
+        audits_list = json.loads(g_body.decode("utf-8"))["audits"]
+        self.assertEqual(len(audits_list), 1)
+        self.assertEqual(audits_list[0]["id"], audit["id"])
+
+        # 3. Verify live Graph API path (with mocked Graph responses)
+        class _IGMockClient(_MockHttpxClient):
+            def get(self, url, **kwargs):
+                params = kwargs.get("params") or {}
+                fields = params.get("fields", "")
+                if "/media" in url:
+                    return _MockResponse({
+                        "data": [
+                            {
+                                "id": "m_1",
+                                "caption": "How to double conversions in 7 days\n\nSave this guide.",
+                                "media_type": "VIDEO",
+                                "media_product_type": "REELS",
+                                "timestamp": "2026-11-25T10:00:00Z",
+                                "like_count": 520,
+                                "comments_count": 38,
+                                "permalink": "https://instagram.com/p/m_1",
+                            }
+                        ]
+                    })
+                if "/stories" in url:
+                    return _MockResponse({"data": [{"id": "s_1", "caption": "Daily poll! DM START", "timestamp": "2026-11-26T10:00:00Z"}]})
+                if "/insights" in url:
+                    if params.get("metric") == "follower_demographics":
+                        return _MockResponse({"data": [{"total_value": {"breakdowns": [{"results": [{"dimension_values": ["25-34"], "value": 60}]}]}}]})
+                    if "exits" in str(params.get("metric", "")):
+                        return _MockResponse({"data": [{"name": "reach", "values": [{"value": 900}]}, {"name": "exits", "values": [{"value": 90}]}, {"name": "replies", "values": [{"value": 15}]}]})
+                    return _MockResponse({"data": [{"name": "reach", "values": [{"value": 6400}]}, {"name": "saved", "values": [{"value": 110}]}]})
+                if "business_discovery" in fields:
+                    return _MockResponse({
+                        "business_discovery": {
+                            "username": "rival_live",
+                            "name": "Rival Live",
+                            "followers_count": 7200,
+                            "media_count": 120,
+                            "media": {"data": [{"id": "r_1", "caption": "Compare #growth", "media_type": "CAROUSEL_ALBUM", "like_count": 210, "comments_count": 14}]},
+                        }
+                    })
+                if "biography" in fields:
+                    return _MockResponse({
+                        "id": "178414000001",
+                        "username": "contagious.studio",
+                        "name": "Contagious Studio",
+                        "biography": "AI Growth Studio | DM START",
+                        "followers_count": 5400,
+                        "follows_count": 120,
+                        "media_count": 48,
+                        "website": "https://contagious.studio",
+                    })
+                return super().get(url, **kwargs)
+
+        self.router.handle_post(
+            "/api/v1/connections",
+            {
+                "provider": "instagram",
+                "account_label": "@contagious.studio",
+                "credentials": {"access_token": "ig_live_tok", "ig_user_id": "178414000001"},
+            },
+        )
+        with patch("httpx.Client", _IGMockClient):
+            l_code, _, l_body = self.router.handle_post(
+                "/api/v1/instagram/analyze",
+                {"handle": "@contagious.studio", "competitors_raw": "@rival_live", "goal": "follower_growth"},
+            )
+        self.assertEqual(l_code, 200)
+        live_audit = json.loads(l_body.decode("utf-8"))["audit"]
+        self.assertEqual(live_audit["data_source"], "live_graph_api")
+        self.assertEqual(live_audit["post_analyses"][0]["saved"], 110)
+        self.assertEqual(live_audit["metrics_summary"]["stories_summary"]["count"], 1)
+        self.assertEqual(live_audit["metrics_summary"]["competitor_benchmark"]["competitors"][0]["data_source"], "live_business_discovery")
+
+        # 4. Verify AI CMO Copilot & MCP routing for Instagram analysis + Q&A
+        c_code, _, c_body = self.router.handle_post("/api/v1/cmo/chat", {"message": "Analyze @contagious.studio instagram page and give a report"})
+        self.assertEqual(c_code, 200)
+        c_data = json.loads(c_body.decode("utf-8"))
+        self.assertTrue(any(ev.get("agent") == "instagram_audit_agent" for ev in c_data["tool_events"]))
+
+        m_code, _, m_body = self.router.handle_post(
+            "/mcp",
+            {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "analyze_instagram_page", "arguments": {"handle": "contagious.studio"}}},
+        )
+        self.assertEqual(m_code, 200)
+        self.assertFalse(json.loads(m_body.decode("utf-8"))["result"]["isError"])
+
+        m2_code, _, m2_body = self.router.handle_post(
+            "/mcp",
+            {"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {"name": "ask_instagram_analyst", "arguments": {"question": "What is my best posting time?"}}},
+        )
+        self.assertEqual(m2_code, 200)
+        self.assertFalse(json.loads(m2_body.decode("utf-8"))["result"]["isError"])
+
 
 if __name__ == "__main__":
     unittest.main()

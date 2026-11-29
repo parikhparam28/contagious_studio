@@ -12,6 +12,8 @@ let appState = {
   creatives: [],
   pages: [],
   outreach: [],
+  igAudits: [],
+  activeIgAudit: null,
   approvals: [],
   runs: [],
 };
@@ -73,7 +75,7 @@ function switchView(viewId) {
 
 async function refreshAll() {
   try {
-    const [wsData, cmpData, crtData, pgData, outData, aprData, runData, bilData] = await Promise.all([
+    const [wsData, cmpData, crtData, pgData, outData, aprData, runData, bilData, igData] = await Promise.all([
       apiGet("/api/v1/workspace"),
       apiGet("/api/v1/campaigns"),
       apiGet("/api/v1/creatives"),
@@ -82,6 +84,7 @@ async function refreshAll() {
       apiGet("/api/v1/approvals"),
       apiGet("/api/v1/agent_runs"),
       apiGet("/api/v1/billing"),
+      apiGet("/api/v1/instagram/audits"),
     ]);
 
     appState.workspace = wsData.workspace;
@@ -100,6 +103,10 @@ async function refreshAll() {
     appState.approvals = aprData.approvals || [];
     appState.runs = runData.runs || [];
     appState.apiKeys = bilData.api_keys || [];
+    appState.igAudits = igData.audits || [];
+    if (appState.igAudits.length && (!appState.activeIgAudit || !appState.igAudits.some((a) => a.id === appState.activeIgAudit.id))) {
+      appState.activeIgAudit = appState.igAudits[0];
+    }
 
     renderSidebar();
     renderCommandCenter();
@@ -109,6 +116,7 @@ async function refreshAll() {
     renderCampaigns();
     renderPages();
     renderOutreach();
+    renderInstagramAudits();
     renderSettings();
   } catch (err) {
     showToast("Refresh error: " + err.message);
@@ -511,6 +519,7 @@ function renderSettings() {
       heygen: "HeyGen AI Avatars",
       ffmpeg: "FFmpeg Video Muxing",
       meta_ads: "Meta Ads (FB & IG)",
+      instagram: "Instagram Graph API",
       google_ads: "Google & YouTube Ads",
       apollo: "Apollo Lead Enrichment",
       resend: "Resend Email API",
@@ -1038,5 +1047,473 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  document.getElementById("ig-posts-file")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const box = document.getElementById("ig-posts-raw");
+      if (box) box.value = String(reader.result || "");
+      showToast(`Loaded posts export from ${file.name}`);
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btn-ig-load-sample")?.addEventListener("click", () => {
+    const box = document.getElementById("ig-posts-raw");
+    if (!box) return;
+    box.value = [
+      "caption,media_type,likes,comments,saves,shares,reach,duration_sec,timestamp",
+      '"3 silent mistakes slowing down Meta Ads ROAS\n\nSave this before spending $1. Comment AUDIT for checklist. #metaads #growthmarketing #contagious",REELS,445,52,148,61,8900,42,2026-11-24T14:00:00Z',
+      '"Case study: how a partner doubled qualified demos in 14 days\n\nTap link in bio for the breakdown. #casestudy #b2bmarketing #saas",CAROUSEL_ALBUM,330,31,112,38,5400,0,2026-11-21T15:30:00Z',
+      '"Happy Friday from the studio!",IMAGE,34,2,1,0,580,0,2026-11-18T11:00:00Z',
+      '"Behind the scenes: building an AI creative pipeline\n\nWhat slows your team down most? #founder #ugc #marketing",REELS,295,38,74,26,5100,36,2026-11-15T16:00:00Z',
+      '"Before vs After: 5-slide creative teardown\n\nSave this framework for Q4. #creativestrategy #paidmedia",CAROUSEL_ALBUM,380,44,136,42,6200,0,2026-11-12T13:00:00Z',
+    ].join("\n");
+    showToast("Loaded sample Instagram multi-format CSV export.");
+  });
+
+  document.getElementById("ig-audit-history-select")?.addEventListener("change", (e) => {
+    const found = appState.igAudits.find((a) => a.id === e.target.value);
+    if (found) {
+      appState.activeIgAudit = found;
+      renderInstagramReport(found);
+    }
+  });
+
+  document.getElementById("btn-ig-export-csv")?.addEventListener("click", () => {
+    const a = appState.activeIgAudit;
+    if (!a) { showToast("Run or select an Instagram audit first."); return; }
+    window.open(`/api/v1/instagram/export_csv?workspace_id=${encodeURIComponent(appState.workspaceId)}&audit_id=${encodeURIComponent(a.id)}`, "_blank");
+  });
+
+  document.getElementById("btn-ig-download-md")?.addEventListener("click", () => {
+    const a = appState.activeIgAudit;
+    if (!a || !a.report_markdown) { showToast("Run or select an Instagram audit first."); return; }
+    const blob = new Blob([a.report_markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `instagram-audit-${a.handle || "page"}.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btn-ig-download-html")?.addEventListener("click", () => {
+    const a = appState.activeIgAudit;
+    if (!a) { showToast("Run or select an Instagram audit first."); return; }
+    const ms = a.metrics_summary || {};
+    const sc = (a.recommendations || {}).scorecard || {};
+    const cb = ms.competitor_benchmark || {};
+    const compHtml = (cb.competitors || []).map((c) =>
+      `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(c.best_format)}</td><td>${escapeHtml(c.top_pillar)}</td></tr>`
+    ).join("");
+    const rowsHtml = (a.post_analyses || []).map((p) =>
+      `<tr><td>#${p.index}</td><td>${escapeHtml(p.media_type)}</td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.hook_preview)}</td><td>${p.like_count}</td><td>${p.comments_count}</td><td>${p.saved}</td><td>${p.shares}</td><td>${p.engagement_rate_pct}%</td><td>${escapeHtml(p.tier)}</td><td>${escapeHtml(p.recommendation)}</td></tr>`
+    ).join("");
+    const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Instagram Report - @${escapeHtml(a.handle)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:1080px;margin:36px auto;padding:0 20px;color:#09090b;line-height:1.55;}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:12.5px;}th,td{border:1px solid #e4e4e7;padding:7px;text-align:left;vertical-align:top;}th{background:#f4f4f5;}pre{background:#fafafa;border:1px solid #e4e4e7;padding:12px;border-radius:8px;white-space:pre-wrap;}@media print{button{display:none;}}</style></head><body><button onclick="window.print()" style="float:right;padding:8px 14px;border:1px solid #09090b;background:#09090b;color:#fff;border-radius:8px;cursor:pointer;">Print / Save PDF</button><h1>Instagram Intelligence Report: @${escapeHtml(a.handle)}</h1><p><strong>Score:</strong> ${sc.overall_score || a.overall_score}/100 (Grade ${escapeHtml(sc.grade || "-")}) &bull; <strong>Items:</strong> ${a.post_count} &bull; <strong>Avg ER:</strong> ${ms.avg_engagement_rate_pct || 0}% &bull; <strong>Save Rate:</strong> ${ms.avg_save_rate_pct || 0}% &bull; <strong>Share Rate:</strong> ${ms.avg_share_rate_pct || 0}%</p><h2>Executive Summary</h2><p>${escapeHtml((a.recommendations || {}).executive_summary || "")}</p><h2>Competitor Benchmarking</h2><p>${escapeHtml(cb.opportunity_gap || "")}</p><table><thead><tr><th>Competitor</th><th>Followers</th><th>Avg ER%</th><th>Save Rate%</th><th>Best Format</th><th>Top Pillar</th></tr></thead><tbody>${compHtml}</tbody></table><h2>Suggested Bio</h2><pre>${escapeHtml((a.recommendations || {}).suggested_bio || "")}</pre><h2>All Posts Audit</h2><table><thead><tr><th>#</th><th>Format</th><th>Pillar</th><th>Hook</th><th>Likes</th><th>Comments</th><th>Saves</th><th>Shares</th><th>ER%</th><th>Tier</th><th>Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+    const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `instagram-report-${a.handle || "page"}.html`;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("ig-ask-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const qEl = document.getElementById("ig-ask-input");
+    const ansEl = document.getElementById("ig-ask-answer");
+    const q = (qEl?.value || "").trim();
+    if (!q) return;
+    try {
+      const res = await apiPost("/api/v1/instagram/ask", {
+        question: q,
+        audit_id: appState.activeIgAudit?.id || null,
+      });
+      if (ansEl) {
+        ansEl.style.display = "block";
+        ansEl.textContent = res.answer || "";
+      }
+      if (qEl) qEl.value = "";
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  document.getElementById("instagram-audit-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("btn-run-ig-audit");
+    if (btn) { btn.disabled = true; btn.textContent = "Analyzing Page, Competitors & Stories..."; }
+    try {
+      const res = await apiPost("/api/v1/instagram/analyze", {
+        handle: document.getElementById("ig-handle")?.value.trim() || "",
+        goal: document.getElementById("ig-goal")?.value || "leads_and_sales",
+        competitors_raw: document.getElementById("ig-competitors")?.value.trim() || "",
+        custom_pillars_raw: document.getElementById("ig-custom-pillars")?.value.trim() || "",
+        followers_count: document.getElementById("ig-followers")?.value || null,
+        bio: document.getElementById("ig-bio")?.value.trim() || null,
+        posts_raw: document.getElementById("ig-posts-raw")?.value || "",
+        stories_raw: document.getElementById("ig-stories-raw")?.value || "",
+        internal_notes: document.getElementById("ig-notes")?.value.trim() || "",
+        include_internal_data: Boolean(document.getElementById("ig-include-internal")?.checked),
+      });
+      appState.activeIgAudit = res.audit;
+      showToast(`Instagram Intelligence report ready for @${res.audit.handle} (${res.audit.post_count} items)!`);
+      await refreshAll();
+      renderInstagramReport(res.audit);
+    } catch (err) {
+      showToast("Instagram audit failed: " + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Analyze Instagram Page, Competitors & Generate Report"; }
+    }
+  });
+
   refreshAll();
 });
+
+let activeIgSubTab = "overview";
+
+function switchIgSubTab(tabId) {
+  activeIgSubTab = tabId;
+  document.querySelectorAll("[data-ig-tab]").forEach((btn) => {
+    btn.className = btn.getAttribute("data-ig-tab") === tabId ? "btn-accent" : "btn-ghost";
+  });
+  document.querySelectorAll(".ig-panel").forEach((panel) => {
+    panel.style.display = panel.getAttribute("data-ig-panel") === tabId ? "grid" : "none";
+  });
+}
+
+function filterIgPostsTable() {
+  const fmtVal = document.getElementById("ig-filter-format")?.value || "";
+  const pilVal = document.getElementById("ig-filter-pillar")?.value || "";
+  const tierVal = document.getElementById("ig-filter-tier")?.value || "";
+  const qVal = (document.getElementById("ig-filter-search")?.value || "").toLowerCase().trim();
+  document.querySelectorAll("#ig-posts-tbody tr").forEach((tr) => {
+    const okFmt = !fmtVal || tr.getAttribute("data-fmt") === fmtVal;
+    const okPil = !pilVal || tr.getAttribute("data-pil") === pilVal;
+    const okTier = !tierVal || tr.getAttribute("data-tier") === tierVal;
+    const okQ = !qVal || (tr.textContent || "").toLowerCase().includes(qVal);
+    tr.style.display = okFmt && okPil && okTier && okQ ? "" : "none";
+  });
+}
+
+async function igQuickCreateCreative(hookText) {
+  try {
+    await apiPost("/api/v1/creatives", { format: "ugc_video", aspect_ratio: "9:16", hook_angle: hookText });
+    showToast("Generated 9:16 Reel Creative from IG Intelligence insight!");
+    await refreshAll();
+    switchView("studio");
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function igQuickBoostWinner(hookText) {
+  try {
+    const res = await apiPost("/api/v1/campaigns", {
+      name: `IG Winner Boost — ${hookText.slice(0, 28)}`,
+      channel: "meta_ads",
+      daily_budget_usd: 35,
+      copy_text: hookText,
+    });
+    showToast(`Created guardrail-checked Meta Ads test (${res.campaign?.status || "ready"})!`);
+    await refreshAll();
+    switchView("campaigns");
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+function renderInstagramAudits() {
+  const sel = document.getElementById("ig-audit-history-select");
+  if (sel) {
+    if (!appState.igAudits.length) {
+      sel.innerHTML = `<option value="">No audits saved yet</option>`;
+    } else {
+      sel.innerHTML = appState.igAudits
+        .map((a) => `<option value="${escapeHtml(a.id)}">@${escapeHtml(a.handle)} (${a.overall_score}/100 &bull; ${a.post_count} items)</option>`)
+        .join("");
+      if (appState.activeIgAudit) sel.value = appState.activeIgAudit.id;
+    }
+  }
+  if (appState.activeIgAudit) {
+    renderInstagramReport(appState.activeIgAudit);
+  }
+}
+
+function renderInstagramReport(audit) {
+  const pill = document.getElementById("ig-source-pill");
+  const execEl = document.getElementById("ig-scorecard-summary");
+  const wrap = document.getElementById("ig-report-container");
+  if (!audit || !execEl || !wrap) return;
+
+  const rec = audit.recommendations || {};
+  const sc = rec.scorecard || {};
+  const ms = audit.metrics_summary || {};
+  const prof = audit.profile || {};
+  const pa = prof.audit || {};
+  const align = audit.internal_alignment || {};
+  const posts = audit.post_analyses || [];
+  const cb = ms.competitor_benchmark || {};
+  const indBench = ms.industry_benchmarks || [];
+  const storiesSum = ms.stories_summary || {};
+  const ovb = ms.organic_vs_boosted || {};
+  const demo = ms.demographics || {};
+  const heatmap = ms.heatmap || [];
+  const hashBoard = ms.hashtag_leaderboard || [];
+  const timeline = ms.timeline || [];
+
+  if (pill) pill.textContent = `${audit.data_source} • ${audit.post_count} items`;
+
+  execEl.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;">
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+        <div class="muted-xs">Score</div>
+        <strong style="font-size:1.2rem;">${sc.overall_score ?? audit.overall_score}/100 (${escapeHtml(sc.grade || "-")})</strong>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+        <div class="muted-xs">ER (Followers)</div>
+        <strong style="font-size:1.2rem;">${ms.avg_engagement_rate_pct ?? 0}%</strong>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+        <div class="muted-xs">Save Rate</div>
+        <strong style="font-size:1.2rem;">${ms.avg_save_rate_pct ?? 0}%</strong>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+        <div class="muted-xs">Best Format</div>
+        <strong style="font-size:1.05rem;">${escapeHtml(ms.best_format || "REELS")}</strong>
+      </div>
+    </div>
+    <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
+    <div class="muted-xs">ER by Reach: ${ms.avg_er_by_reach_pct ?? 0}% &bull; Share Rate: ${ms.avg_share_rate_pct ?? 0}% &bull; Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Internal Sync: ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
+  `;
+
+  // Sub-tab helpers
+  const maxErLine = Math.max(1, ...timeline.map((t) => Number(t.er_pct || 0)));
+  const timelineHtml = timeline.map((t) => {
+    const w = Math.max(4, Math.round((Number(t.er_pct || 0) / maxErLine) * 100));
+    return `<div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;"><span style="min-width:74px;">${escapeHtml(t.label)}</span><div style="flex:1;height:8px;background:#f4f4f5;border-radius:4px;overflow:hidden;"><div style="width:${w}%;height:100%;background:#09090b;"></div></div><span style="min-width:48px;text-align:right;">${t.er_pct}%</span></div>`;
+  }).join("");
+
+  const compRowsHtml = [
+    `<tr style="background:#fafafa;"><td><strong>@${escapeHtml(audit.handle)} (You)</strong></td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${audit.post_count}</td><td><strong>${ms.avg_engagement_rate_pct ?? 0}%</strong></td><td>${ms.avg_save_rate_pct ?? 0}%</td><td>${escapeHtml(ms.best_format || "-")}</td><td>-</td><td>${escapeHtml(audit.data_source)}</td></tr>`,
+    ...(cb.competitors || []).map((c) =>
+      `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(c.best_format)}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(c.data_source)}</td></tr>`
+    ),
+  ].join("");
+
+  const indRowsHtml = indBench.map((b) =>
+    `<tr><td><strong>${escapeHtml(b.format)}</strong></td><td>${b.your_avg_er_pct}%</td><td>${b.industry_er_pct}%</td><td>${b.delta_pct === null ? "-" : (b.delta_pct >= 0 ? "+" + b.delta_pct + "%" : b.delta_pct + "%")}</td><td>${escapeHtml(b.guidance)}</td></tr>`
+  ).join("");
+
+  const fmtRows = Object.entries(ms.format_breakdown || {}).map(([fmt, st]) =>
+    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(fmt)}</strong> (${st.count} items)</span><span>ER ${st.avg_er_pct}% &bull; Save ${st.avg_save_rate_pct ?? 0}% &bull; Reach ${st.avg_reach ?? 0}</span></div>`
+  ).join("");
+
+  const pillarRows = Object.entries(ms.pillar_breakdown || {}).map(([pil, st]) =>
+    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(pil)}</strong> (${st.count} &bull; ${st.share_pct ?? 0}%)</span><span>ER ${st.avg_er_pct}% &bull; Saves ${st.avg_saves ?? 0}</span></div>`
+  ).join("");
+
+  const demoAgeHtml = Object.entries(demo.age || {}).map(([k, v]) =>
+    `<div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;"><span style="min-width:52px;">${escapeHtml(k)}</span><div style="flex:1;height:8px;background:#f4f4f5;border-radius:4px;"><div style="width:${Math.min(100, v)}%;height:100%;background:#09090b;"></div></div><span>${v}%</span></div>`
+  ).join("");
+  const demoCountryHtml = Object.entries(demo.country || {}).map(([k, v]) =>
+    `<span class="pill-mode">${escapeHtml(k)}: ${v}%</span>`
+  ).join(" ");
+
+  // 7x6 Best Time Heatmap
+  const daysOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const slotsOrder = ["00:00-04:00", "04:00-08:00", "08:00-12:00", "12:00-16:00", "16:00-20:00", "20:00-24:00"];
+  const maxHeatEr = Math.max(1, ...heatmap.map((c) => Number(c.avg_er_pct || 0)));
+  const heatRowsHtml = daysOrder.map((d) => {
+    const tds = slotsOrder.map((s) => {
+      const cell = heatmap.find((c) => c.day === d && c.slot === s) || { posts: 0, avg_er_pct: 0 };
+      const ratio = cell.posts ? Math.max(0.15, Number(cell.avg_er_pct || 0) / maxHeatEr) : 0;
+      const bg = cell.posts ? `rgba(9,9,11,${ratio.toFixed(2)})` : "#fafafa";
+      const fg = ratio > 0.5 ? "#ffffff" : "#09090b";
+      return `<td style="background:${bg};color:${fg};text-align:center;font-size:0.76rem;">${cell.posts ? `${cell.avg_er_pct}%<br><span style="opacity:0.75;">(${cell.posts})</span>` : "-"}</td>`;
+    }).join("");
+    return `<tr><td><strong>${d.slice(0, 3)}</strong></td>${tds}</tr>`;
+  }).join("");
+
+  const hashRowsHtml = hashBoard.map((h) =>
+    `<tr><td><code>${escapeHtml(h.tag)}</code></td><td>${h.uses}</td><td>${h.avg_er_pct}%</td><td>${h.avg_saves}</td><td>${h.avg_reach}</td><td><span class="pill-mode">${escapeHtml(h.verdict)}</span></td></tr>`
+  ).join("");
+
+  const uniqFmts = [...new Set(posts.map((p) => p.media_type))];
+  const uniqPils = [...new Set(posts.map((p) => p.pillar))];
+  const postRowsHtml = posts.map((p) =>
+    `<tr data-fmt="${escapeHtml(p.media_type)}" data-pil="${escapeHtml(p.pillar)}" data-tier="${escapeHtml(p.tier)}"><td>#${p.index}</td><td>${escapeHtml(p.media_type)}</td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.sentiment || "-")}</td><td>${escapeHtml(p.hook_preview)}</td><td>${p.like_count}</td><td>${p.comments_count}</td><td>${p.saved}</td><td>${p.shares}</td><td><strong>${p.engagement_rate_pct}%</strong></td><td>${p.hook_score}/100</td><td><span class="pill-mode">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`
+  ).join("");
+
+  const actionsHtml = (rec.priority_actions || []).map((act) =>
+    `<div class="row-item"><div><span class="pill-mode">${escapeHtml(act.priority || "P1")}</span> <strong>${escapeHtml(act.area || "")}</strong></div><div class="muted-sm" style="margin-top:4px;color:var(--ink);">${escapeHtml(act.recommendation || "")}</div><div class="muted-xs" style="margin-top:2px;">Expected impact: ${escapeHtml(act.expected_impact || "")}</div></div>`
+  ).join("");
+
+  const calHtml = (rec.next_7_posts || []).map((row) =>
+    `<tr><td><strong>${escapeHtml(row.day)}</strong></td><td>${escapeHtml(row.format)}</td><td>${escapeHtml(row.pillar)}</td><td>${escapeHtml(row.hook)}</td><td>${escapeHtml(row.cta)}</td></tr>`
+  ).join("");
+
+  const ampHtml = (rec.amplification_plan || []).map((amp) =>
+    `<div class="row-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><strong>${escapeHtml(amp.media_type)} &bull; ${amp.engagement_rate_pct}% ER</strong><div class="muted-sm">${escapeHtml(amp.hook_preview)}</div><div class="muted-xs">${escapeHtml(amp.recommended_action)}</div></div><button type="button" class="btn-accent" onclick="igQuickBoostWinner(${JSON.stringify(amp.hook_preview || "")})">Launch Meta Ad</button></div>`
+  ).join("");
+
+  const untappedHooksHtml = (align.unused_creative_hooks || []).map((hk) =>
+    `<div class="row-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span>&ldquo;${escapeHtml(hk)}&rdquo;</span><button type="button" class="btn-mini primary" onclick="igQuickCreateCreative(${JSON.stringify(hk)})">Create 9:16 Reel</button></div>`
+  ).join("");
+
+  wrap.style.display = "grid";
+  wrap.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" data-ig-tab="overview" onclick="switchIgSubTab('overview')" class="btn-accent">Overview &amp; Bio</button>
+      <button type="button" data-ig-tab="competitors" onclick="switchIgSubTab('competitors')" class="btn-ghost">Competitors &amp; Benchmarks</button>
+      <button type="button" data-ig-tab="formats" onclick="switchIgSubTab('formats')" class="btn-ghost">Formats, Stories &amp; Audience</button>
+      <button type="button" data-ig-tab="timing" onclick="switchIgSubTab('timing')" class="btn-ghost">Best Times &amp; Hashtag SEO</button>
+      <button type="button" data-ig-tab="posts" onclick="switchIgSubTab('posts')" class="btn-ghost">All Posts (${posts.length})</button>
+      <button type="button" data-ig-tab="action" onclick="switchIgSubTab('action')" class="btn-ghost">AI Plan &amp; 1-Click Launch</button>
+    </div>
+
+    <div class="ig-panel" data-ig-panel="overview" style="display:grid;gap:18px;">
+      <div class="split-2">
+        <div class="card form-col">
+          <div class="card-title">Bio Audit &amp; Conversion Rewrite (@${escapeHtml(audit.handle)})</div>
+          <div class="muted-xs">Current Bio: ${escapeHtml(prof.biography || "(Empty)")}</div>
+          <div class="muted-xs">Website: ${escapeHtml(prof.website || "(None)")} &bull; Followers: ${Number(prof.followers_count || 0).toLocaleString()}</div>
+          ${(pa.gaps || []).map((g) => `<div class="muted-sm">&bull; ${escapeHtml(g)}</div>`).join("")}
+          <div class="card-title" style="font-size:0.86rem;margin-top:6px;">Recommended Bio Rewrite</div>
+          <pre style="margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fafafa;white-space:pre-wrap;font-size:0.84rem;">${escapeHtml(rec.suggested_bio || "")}</pre>
+        </div>
+        <div class="card form-col">
+          <div class="card-title">Engagement Rate Trend &amp; Internal Telemetry Sync</div>
+          <div style="display:grid;gap:6px;">${timelineHtml || `<div class="muted-sm">No dated timeline yet.</div>`}</div>
+          <div class="row-item" style="margin-top:6px;"><strong>Paid &amp; Channel Synergy</strong><div class="muted-sm">${escapeHtml(align.paid_social_synergy || "")}</div></div>
+          <div class="row-item"><strong>Landing Page &amp; CAPI Funnel</strong><div class="muted-sm">${escapeHtml(align.landing_page_gap || "")}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ig-panel" data-ig-panel="competitors" style="display:none;gap:18px;">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Side-by-Side Competitor Benchmarking Matrix</div>
+          <span class="pill-mode">${escapeHtml(cb.opportunity_gap || "")}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Account</th><th>Followers</th><th>Items</th><th>Avg ER%</th><th>Save Rate%</th><th>Top Format</th><th>Top Pillar</th><th>Source</th></tr></thead>
+            <tbody>${compRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Your Format ER% vs Socialinsider Instagram Benchmarks</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Format</th><th>Your Avg ER%</th><th>Industry ER%</th><th>Delta</th><th>Strategic Benchmark Guidance</th></tr></thead>
+            <tbody>${indRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="ig-panel" data-ig-panel="formats" style="display:none;gap:18px;">
+      <div class="split-2">
+        <div class="card form-col">
+          <div class="card-title">Cross-Format Performance</div>
+          ${fmtRows || `<div class="muted-sm">No format data.</div>`}
+          <div class="row-item"><strong>Organic vs Boosted Split</strong><div class="muted-sm">Organic: ${ovb.organic_count || 0} posts (${ovb.organic_avg_er_pct || 0}% ER) &bull; Boosted/Ad-Linked: ${ovb.boosted_count || 0} posts (${ovb.boosted_avg_er_pct || 0}% ER)</div></div>
+        </div>
+        <div class="card form-col">
+          <div class="card-title">AI Content Pillars Breakdown</div>
+          ${pillarRows || `<div class="muted-sm">No pillar data.</div>`}
+        </div>
+      </div>
+      <div class="split-2">
+        <div class="card form-col">
+          <div class="card-title">Instagram Stories Analytics (Extended Retention)</div>
+          <div class="row-item"><strong>Tracked Stories:</strong> ${storiesSum.count || 0} &bull; <strong>Avg Reach:</strong> ${storiesSum.avg_reach || 0}</div>
+          <div class="row-item"><strong>Avg Completion Rate:</strong> ${storiesSum.avg_completion_pct || 0}% &bull; <strong>Inbox Replies:</strong> ${storiesSum.total_replies || 0} &bull; <strong>Taps Back:</strong> ${storiesSum.total_taps_back || 0}</div>
+          <div class="muted-xs">${escapeHtml(storiesSum.retention_advantage || "")}</div>
+        </div>
+        <div class="card form-col">
+          <div class="card-head"><div class="card-title">Audience Demographics</div><span class="pill-mode">${escapeHtml(demo.source || "icp_estimated")}</span></div>
+          ${demoAgeHtml}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${demoCountryHtml}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ig-panel" data-ig-panel="timing" style="display:none;gap:18px;">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Best Time to Post Heatmap (Engagement Rate % by Day &amp; 4h UTC Window)</div>
+          <span class="pill-mode">Peak: ${(ms.best_posting_windows || []).slice(0, 2).map((w) => `${w.day} ${w.slot}`).join(" • ") || "Insufficient timestamps"}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Day</th>${slotsOrder.map((s) => `<th>${s}</th>`).join("")}</tr></thead>
+            <tbody>${heatRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Hashtag &amp; Instagram SEO Performance Leaderboard</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Hashtag / Keyword</th><th>Uses</th><th>Avg ER%</th><th>Avg Saves</th><th>Avg Reach</th><th>Verdict</th></tr></thead>
+            <tbody>${hashRowsHtml || `<tr><td colspan="6" class="muted-sm">No hashtags found in audited captions.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="ig-panel" data-ig-panel="posts" style="display:none;gap:18px;">
+      <div class="card">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <div class="card-title">All ${posts.length} Posts Analyzed</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="ig-filter-format" onchange="filterIgPostsTable()"><option value="">All Formats</option>${uniqFmts.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("")}</select>
+            <select id="ig-filter-pillar" onchange="filterIgPostsTable()"><option value="">All Pillars</option>${uniqPils.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("")}</select>
+            <select id="ig-filter-tier" onchange="filterIgPostsTable()"><option value="">All Tiers</option><option value="Top Winner">Top Winner</option><option value="Solid">Solid</option><option value="Underperformer">Underperformer</option></select>
+            <input type="text" id="ig-filter-search" oninput="filterIgPostsTable()" placeholder="Search captions or fixes..." style="width:180px;" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Type</th><th>Pillar</th><th>Sentiment</th><th>First-Line Hook</th><th>Likes</th><th>Comments</th><th>Saves</th><th>Shares</th><th>ER%</th><th>Hook</th><th>Tier</th><th>Actionable Fix</th></tr></thead>
+            <tbody id="ig-posts-tbody">${postRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="ig-panel" data-ig-panel="action" style="display:none;gap:18px;">
+      <div class="split-2">
+        <div class="card form-col">
+          <div class="card-title">1-Click Paid Amplification (Meta Ads) from IG Winners</div>
+          <div class="list-col">${ampHtml || `<div class="muted-sm">Run with posts containing metrics to unlock ad boost picks.</div>`}</div>
+        </div>
+        <div class="card form-col">
+          <div class="card-title">Untested Creative Studio Hooks &rarr; 1-Click Reel Script</div>
+          <div class="list-col">${untappedHooksHtml || `<div class="muted-sm">All top Creative Studio hooks have been tested organically!</div>`}</div>
+        </div>
+      </div>
+      <div class="card form-col">
+        <div class="card-title">Prioritized Strategy Roadmap</div>
+        <div class="list-col">${actionsHtml}</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Next 7-Post Execution Blueprint</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Slot</th><th>Format</th><th>Pillar</th><th>Hook</th><th>CTA</th></tr></thead>
+            <tbody>${calHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  switchIgSubTab(activeIgSubTab);
+}

@@ -264,6 +264,15 @@ class PlatformAPIRouter:
         if path == "/api/v1/instagram/audits":
             return self._json({"audits": self.db.list_instagram_audits(ws_id)})
 
+        if path == "/api/v1/instagram/export_csv":
+            audits = self.db.list_instagram_audits(ws_id)
+            req_id = query.get("audit_id", [""])[0] if isinstance(query.get("audit_id"), list) else ""
+            target_audit = next((a for a in audits if req_id and a["id"] == req_id), audits[0] if audits else None)
+            if not target_audit:
+                return 404, "text/plain; charset=utf-8", b"No Instagram audit available to export"
+            csv_txt = self.supervisor.instagram_agent.export_posts_csv(target_audit)
+            return 200, "text/csv; charset=utf-8", csv_txt.encode("utf-8")
+
         if path == "/api/v1/api_keys":
             ws = self.db.get_workspace(ws_id)
             return self._json({"api_keys": self.db.list_api_keys(ws["organization"]["id"])})
@@ -667,11 +676,23 @@ class PlatformAPIRouter:
                     followers_override=followers_val,
                     posts_raw=payload.get("posts_raw", ""),
                     posts=payload.get("posts"),
+                    stories_raw=payload.get("stories_raw", ""),
+                    competitors=payload.get("competitors"),
+                    competitors_raw=payload.get("competitors_raw", ""),
+                    custom_pillars_raw=payload.get("custom_pillars_raw", ""),
                     internal_notes=payload.get("internal_notes", ""),
                     include_internal_data=bool(payload.get("include_internal_data", True)),
                     max_posts=min(200, max(5, int(payload.get("max_posts", 100)))),
                 )
                 return self._json({"status": "ok", "audit": audit})
+
+            if path == "/api/v1/instagram/ask":
+                ans = self.supervisor.instagram_agent.answer_question(
+                    workspace_id=ws_id,
+                    question=payload.get("question", ""),
+                    audit_id=payload.get("audit_id"),
+                )
+                return self._json({"status": "ok", **ans})
 
             if path == "/api/v1/api_keys":
                 ws = self.db.get_workspace(ws_id)

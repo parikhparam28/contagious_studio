@@ -98,7 +98,7 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
         path = url.path
         query = urllib.parse.parse_qs(url.query)
 
-        if path in ("/", "/index.html", "/causal", "/dashboard"):
+        if path in ("/causal", "/dashboard"):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -108,7 +108,7 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if (
-            path in ("/platform", "/cmo", "/app", "/healthz", "/readyz")
+            path in ("/", "/index.html", "/platform", "/cmo", "/app", "/healthz", "/readyz")
             or path.startswith("/api/v1/")
             or path.startswith("/platform-static/")
             or path.startswith("/media/")

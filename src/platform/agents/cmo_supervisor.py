@@ -56,24 +56,32 @@ class AICMOSupervisor:
                 f"with {len(res['brand_kit']['icps'])} ICP personas."
             )
 
-        # 1b. Full Instagram Page Intelligence & Audit
+        # 1b. Full Instagram Page Intelligence & Audit (supports competitors + follow-up Q&A)
         if ig_intent:
-            handle_m = re.search(r"https?://(?:www\.)?instagram\.com/([A-Za-z0-9._]+)", text, re.IGNORECASE) or re.search(r"@([A-Za-z0-9._]+)", text)
-            ig_handle = handle_m.group(1) if handle_m else ""
-            ig_audit = self.instagram_agent.analyze_page(
-                workspace_id=workspace_id,
-                handle=ig_handle,
-                internal_notes=text,
-            )
-            sc = ig_audit["recommendations"]["scorecard"]
-            ms = ig_audit["metrics_summary"]
-            tool_events.append({"agent": "instagram_audit_agent", "action": "analyze_page", "audit_id": ig_audit["id"], "score": sc["overall_score"]})
-            reply_parts.append(
-                f"Completed **Instagram Intelligence Report** for **@{ig_audit['handle']}** "
-                f"(**{sc['overall_score']}/100 Grade {sc['grade']}**, **{ig_audit['post_count']}** posts, "
-                f"**{ms['avg_engagement_rate_pct']:.2f}%** avg ER, top format `{ms['best_format']}`). "
-                f"Open **IG Page Intelligence** tab to inspect every post and download the full report."
-            )
+            all_handles = re.findall(r"https?://(?:www\.)?instagram\.com/([A-Za-z0-9._]+)|@([A-Za-z0-9._]+)", text, re.IGNORECASE)
+            extracted = [h1 or h2 for h1, h2 in all_handles if (h1 or h2)]
+            if any(q in lower for q in ("best time", "hashtag", "when to post", "competitor", "story", "stories")) and not any(v in lower for v in ("analyze", "audit", "report")):
+                qa = self.instagram_agent.answer_question(workspace_id=workspace_id, question=text)
+                tool_events.append({"agent": "instagram_audit_agent", "action": "answer_question", "audit_id": qa.get("audit_id")})
+                reply_parts.append(qa["answer"])
+            else:
+                ig_handle = extracted[0] if extracted else ""
+                comp_list = extracted[1:] if len(extracted) > 1 else None
+                ig_audit = self.instagram_agent.analyze_page(
+                    workspace_id=workspace_id,
+                    handle=ig_handle,
+                    competitors=comp_list,
+                    internal_notes=text,
+                )
+                sc = ig_audit["recommendations"]["scorecard"]
+                ms = ig_audit["metrics_summary"]
+                tool_events.append({"agent": "instagram_audit_agent", "action": "analyze_page", "audit_id": ig_audit["id"], "score": sc["overall_score"]})
+                reply_parts.append(
+                    f"Completed **Instagram Intelligence Report** for **@{ig_audit['handle']}** "
+                    f"(**{sc['overall_score']}/100 Grade {sc['grade']}**, **{ig_audit['post_count']}** items, "
+                    f"**{ms['avg_engagement_rate_pct']:.2f}%** avg ER, save rate **{ms['avg_save_rate_pct']:.2f}%**, top format `{ms['best_format']}`). "
+                    f"Open **IG Page Intelligence** tab to explore Competitors, Best-Time Heatmap, Hashtags, Stories, and exports."
+                )
 
         # 2. Creative Studio generation
         if any(k in lower for k in ("ad", "video", "ugc", "creative", "commercial", "ctv", "image", "static", "reel", "short")):

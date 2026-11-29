@@ -98,15 +98,30 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "analyze_instagram_page",
-        "description": "Run a full Instagram page, post-by-post, and internal Contagious telemetry audit and generate a strategic report.",
+        "description": "Run a Socialinsider-grade Instagram page, Stories, competitor benchmarking, hashtag SEO, heatmap, and internal Contagious telemetry audit.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "handle": {"type": "string", "description": "Instagram @handle or profile URL"},
                 "goal": {"type": "string", "default": "leads_and_sales"},
+                "competitors_raw": {"type": "string", "description": "Comma-separated competitor @handles"},
+                "custom_pillars_raw": {"type": "string", "description": "Custom tagging rules e.g. Offers: launch,discount | Proof: review,case study"},
                 "posts_raw": {"type": "string", "description": "Optional JSON or CSV export of Instagram posts"},
+                "stories_raw": {"type": "string", "description": "Optional JSON or CSV export of Instagram Stories"},
                 "internal_notes": {"type": "string", "description": "Extra business notes or focus areas"},
             },
+        },
+    },
+    {
+        "name": "ask_instagram_analyst",
+        "description": "Query a saved Instagram intelligence audit with natural-language questions about best time to post, hashtags, formats, or competitors.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string"},
+                "audit_id": {"type": "string"},
+            },
+            "required": ["question"],
         },
     },
 ]
@@ -230,7 +245,16 @@ class RenderMCPHandler:
                 handle=args.get("handle", ""),
                 goal=args.get("goal", "leads_and_sales"),
                 posts_raw=args.get("posts_raw", ""),
+                stories_raw=args.get("stories_raw", ""),
+                competitors_raw=args.get("competitors_raw", ""),
+                custom_pillars_raw=args.get("custom_pillars_raw", ""),
                 internal_notes=args.get("internal_notes", ""),
+            )
+        if tool_name == "ask_instagram_analyst":
+            return self.supervisor.instagram_agent.answer_question(
+                workspace_id=workspace_id,
+                question=args.get("question", ""),
+                audit_id=args.get("audit_id"),
             )
         raise ValueError(f"Unknown MCP tool: {tool_name}")
 
