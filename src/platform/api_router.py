@@ -261,6 +261,9 @@ class PlatformAPIRouter:
         if path == "/api/v1/connections":
             return self._json({"connections": self.db.list_connections(ws_id), "providers": get_provider_status()})
 
+        if path == "/api/v1/instagram/audits":
+            return self._json({"audits": self.db.list_instagram_audits(ws_id)})
+
         if path == "/api/v1/api_keys":
             ws = self.db.get_workspace(ws_id)
             return self._json({"api_keys": self.db.list_api_keys(ws["organization"]["id"])})
@@ -652,6 +655,23 @@ class PlatformAPIRouter:
                     credentials=payload.get("credentials", {"token": "configured"}),
                 )
                 return self._json({"status": "ok", "connection": conn})
+
+            if path == "/api/v1/instagram/analyze":
+                followers_raw = payload.get("followers_count")
+                followers_val = int(followers_raw) if str(followers_raw or "").strip().isdigit() else None
+                audit = self.supervisor.instagram_agent.analyze_page(
+                    workspace_id=ws_id,
+                    handle=payload.get("handle", ""),
+                    goal=payload.get("goal", "leads_and_sales"),
+                    bio_override=payload.get("bio"),
+                    followers_override=followers_val,
+                    posts_raw=payload.get("posts_raw", ""),
+                    posts=payload.get("posts"),
+                    internal_notes=payload.get("internal_notes", ""),
+                    include_internal_data=bool(payload.get("include_internal_data", True)),
+                    max_posts=min(200, max(5, int(payload.get("max_posts", 100)))),
+                )
+                return self._json({"status": "ok", "audit": audit})
 
             if path == "/api/v1/api_keys":
                 ws = self.db.get_workspace(ws_id)

@@ -31,6 +31,7 @@ def get_provider_status() -> Dict[str, Any]:
         "heygen": bool(os.environ.get("HEYGEN_API_KEY")),
         "ffmpeg": bool(shutil.which("ffmpeg")),
         "meta_ads": bool(os.environ.get("META_ADS_ACCESS_TOKEN")),
+        "instagram": bool(os.environ.get("INSTAGRAM_ACCESS_TOKEN") or os.environ.get("META_ADS_ACCESS_TOKEN")),
         "google_ads": bool(os.environ.get("GOOGLE_ADS_DEVELOPER_TOKEN")),
         "apollo": bool(os.environ.get("APOLLO_API_KEY")),
         "resend": bool(os.environ.get("RESEND_API_KEY")),
