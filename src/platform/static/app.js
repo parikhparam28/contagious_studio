@@ -1145,11 +1145,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("instagram-audit-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("btn-run-ig-audit");
-    if (btn) { btn.disabled = true; btn.textContent = "Analyzing Page, Competitors & Stories..."; }
+    if (btn) { btn.disabled = true; btn.textContent = "Executing Complete 360° Intelligence Analysis..."; }
     try {
       const res = await apiPost("/api/v1/instagram/analyze", {
         handle: document.getElementById("ig-handle")?.value.trim() || "",
-        goal: document.getElementById("ig-goal")?.value || "leads_and_sales",
+        goal: "complete_analysis",
         competitors_raw: document.getElementById("ig-competitors")?.value.trim() || "",
         custom_pillars_raw: document.getElementById("ig-custom-pillars")?.value.trim() || "",
         followers_count: document.getElementById("ig-followers")?.value || null,
@@ -1160,13 +1160,13 @@ document.addEventListener("DOMContentLoaded", () => {
         include_internal_data: Boolean(document.getElementById("ig-include-internal")?.checked),
       });
       appState.activeIgAudit = res.audit;
-      showToast(`Instagram Intelligence report ready for @${res.audit.handle} (${res.audit.post_count} items)!`);
+      showToast(`Complete 360° Intelligence Report ready for @${res.audit.handle} (${res.audit.post_count} items)!`);
       await refreshAll();
       renderInstagramReport(res.audit);
     } catch (err) {
-      showToast("Instagram audit failed: " + err.message);
+      showToast("Instagram analysis failed: " + err.message);
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Analyze Instagram Page, Competitors & Generate Report"; }
+      if (btn) { btn.disabled = false; btn.textContent = "Run Complete 360° Instagram Intelligence Analysis"; }
     }
   });
 

@@ -671,7 +671,7 @@ class PlatformAPIRouter:
                 audit = self.supervisor.instagram_agent.analyze_page(
                     workspace_id=ws_id,
                     handle=payload.get("handle", ""),
-                    goal=payload.get("goal", "leads_and_sales"),
+                    goal=payload.get("goal", "complete_analysis"),
                     bio_override=payload.get("bio"),
                     followers_override=followers_val,
                     posts_raw=payload.get("posts_raw", ""),

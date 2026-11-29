@@ -103,7 +103,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "handle": {"type": "string", "description": "Instagram @handle or profile URL"},
-                "goal": {"type": "string", "default": "leads_and_sales"},
+                "goal": {"type": "string", "default": "complete_analysis", "description": "Analysis scope: 'complete_analysis' (default 360° audit), 'leads_and_sales', 'follower_growth', etc."},
                 "competitors_raw": {"type": "string", "description": "Comma-separated competitor @handles"},
                 "custom_pillars_raw": {"type": "string", "description": "Custom tagging rules e.g. Offers: launch,discount | Proof: review,case study"},
                 "posts_raw": {"type": "string", "description": "Optional JSON or CSV export of Instagram posts"},
@@ -243,7 +243,7 @@ class RenderMCPHandler:
             return self.supervisor.instagram_agent.analyze_page(
                 workspace_id=workspace_id,
                 handle=args.get("handle", ""),
-                goal=args.get("goal", "leads_and_sales"),
+                goal=args.get("goal", "complete_analysis"),
                 posts_raw=args.get("posts_raw", ""),
                 stories_raw=args.get("stories_raw", ""),
                 competitors_raw=args.get("competitors_raw", ""),

@@ -479,40 +479,35 @@
           <form class="card form-col" id="instagram-audit-form">
             <div class="card-head">
               <div class="card-title">1. Page, Competitors &amp; Post Ingestion</div>
-              <button type="button" class="btn-mini" id="btn-ig-load-sample">Load Sample CSV</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="pill-mode" style="background:#09090b;color:#fff;">Complete 360° Analysis</span>
+                <button type="button" class="btn-mini" id="btn-ig-load-sample">Load Sample CSV</button>
+              </div>
             </div>
             <div class="grid-2">
               <label>Instagram @Handle or URL
                 <input type="text" id="ig-handle" placeholder="@contagiousstudio or https://instagram.com/..." />
               </label>
-              <label>Audit Goal
-                <select id="ig-goal">
-                  <option value="leads_and_sales">Leads, DMs &amp; Sales</option>
-                  <option value="follower_growth">Organic Reach &amp; Follower Growth</option>
-                  <option value="engagement_and_saves">Engagement &amp; Saves</option>
-                  <option value="ugc_ad_testing">Find Winners for Meta Ads</option>
-                </select>
-              </label>
-            </div>
-            <div class="grid-2">
               <label>Competitor @Handles (Comma-separated, up to 5)
                 <input type="text" id="ig-competitors" placeholder="@competitor1, @competitor2" />
-              </label>
-              <label>Custom Content Pillar Rules (Optional)
-                <input type="text" id="ig-custom-pillars" placeholder="Offer: discount,bundle | Proof: review,case" />
               </label>
             </div>
             <div class="grid-2">
               <label>Current Followers (Optional override)
                 <input type="number" id="ig-followers" min="1" placeholder="Auto-fetched if IG Graph API connected" />
               </label>
+              <label>Current Bio &amp; Profile Link (Optional override)
+                <input type="text" id="ig-bio" placeholder="Paste current IG bio if not connected via Graph API" />
+              </label>
+            </div>
+            <div class="grid-2">
               <label>Upload Meta/IG Post Export (CSV / JSON)
                 <input type="file" id="ig-posts-file" accept=".csv,.tsv,.json,.txt" />
               </label>
+              <label>Custom Content Pillar Rules (Optional)
+                <input type="text" id="ig-custom-pillars" placeholder="Offer: discount,bundle | Proof: review,case" />
+              </label>
             </div>
-            <label>Current Bio &amp; Profile Link (Optional override)
-              <input type="text" id="ig-bio" placeholder="Paste current IG bio if not connected via Graph API" />
-            </label>
             <label>Paste Feed Posts / Reels / Carousels (CSV, JSON, or Caption | Type | Likes | Comments | Saves | Reach)
               <textarea id="ig-posts-raw" rows="3" placeholder="Leave blank to pull automatically from connected Instagram Graph API (or benchmark with internal workspace data)."></textarea>
             </label>
@@ -531,7 +526,7 @@
               <input type="checkbox" id="ig-include-internal" checked style="width:auto;" />
               <span>Combine with Contagious internal data (Brand DNA, Paid Ads ROAS, Creative hooks &amp; CAPI pages)</span>
             </label>
-            <button type="submit" class="btn-accent full" id="btn-run-ig-audit">Analyze Instagram Page, Competitors &amp; Generate Report</button>
+            <button type="submit" class="btn-accent full" id="btn-run-ig-audit">Run Complete 360° Instagram Intelligence Analysis</button>
           </form>
 
           <div class="card form-col" id="ig-executive-card">

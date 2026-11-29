@@ -66,7 +66,7 @@ class InstagramAuditAgent:
         self,
         workspace_id: str,
         handle: str = "",
-        goal: str = "leads_and_sales",
+        goal: str = "complete_analysis",
         bio_override: Optional[str] = None,
         followers_override: Optional[int] = None,
         posts_raw: str = "",
@@ -1035,7 +1035,8 @@ class InstagramAuditAgent:
         if any(w in bio.lower() for w in ("dm", "shop", "try", "book", "get", "start", "free", "click")):
             score += 12
         else:
-            gaps.append(f"Bio lacks a conversion CTA tailored to your goal ({goal.replace('_', ' ')}).")
+            goal_label = "conversion & growth" if goal in ("complete_analysis", "all") else goal.replace("_", " ")
+            gaps.append(f"Bio lacks a direct conversion CTA trigger (e.g. DM 'START' or tap link for {goal_label}).")
         if internal_ctx.get("brand_name", "").lower() in (profile.get("name") or "").lower() or bio:
             score += 8
         return {"bio_score": max(15, min(100, score)), "has_website_link": bool(website), "bio_length": len(bio), "gaps": gaps}
@@ -1115,7 +1116,7 @@ class InstagramAuditAgent:
                 for p in post_analyses[:15]
             ]
             prompt = (
-                f"Audit Instagram @{profile['username']} (goal={goal}, followers={profile['followers_count']}).\n"
+                f"Audit Instagram @{profile['username']} with Complete 360° Analysis (Growth, Engagement, Leads, Meta Ads Whitelisting; followers={profile['followers_count']}).\n"
                 f"Competitor delta: {competitor_benchmark['opportunity_gap']}.\n"
                 f"Internal Synergy: {internal_alignment['paid_social_synergy']} | {internal_alignment['landing_page_gap']}\n"
                 f"Notes: {internal_notes}\nPosts: {compact_posts}\n"
@@ -1206,7 +1207,7 @@ class InstagramAuditAgent:
         lines = [
             f"# Instagram Page Intelligence Report: @{profile['username']}",
             "",
-            f"- **Brand Workspace:** {internal_ctx['brand_name']} | **Goal:** {goal.replace('_', ' ').title()} | **Source:** `{data_source}`",
+            f"- **Brand Workspace:** {internal_ctx['brand_name']} | **Analysis Scope:** Complete 360° Intelligence | **Source:** `{data_source}`",
             f"- **Followers:** {profile['followers_count']:,} | **Items Analyzed:** {metrics_summary['post_count']} | **Cadence:** {metrics_summary['posts_per_week']}/wk",
             f"- **Overall Score:** **{scorecard['overall_score']}/100 (Grade {scorecard['grade']})**",
             f"- **Granular Rates:** Avg ER (Followers): **{metrics_summary['avg_engagement_rate_pct']}%** | ER by Reach: **{metrics_summary['avg_er_by_reach_pct']}%** | Save Rate: **{metrics_summary['avg_save_rate_pct']}%** | Share Rate: **{metrics_summary['avg_share_rate_pct']}%**",
