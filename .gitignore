@@ -30,9 +30,28 @@ wheels/
 .installed.cfg
 *.egg
 
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases & lock files
+*.db
+*.db-shm
+*.db-wal
+data/*.db*
+
+# Media and generated creative assets
+data/media/*
+!data/media/.gitkeep
+
 # Data & Large artifacts
 *.parquet
 *.csv.gz
+
+# R & Interactive History
+.Rhistory
+.RData
 
 # macOS
 .DS_Store

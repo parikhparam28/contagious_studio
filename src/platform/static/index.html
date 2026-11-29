@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contagious — Autonomous AI CMO</title>
+  <link rel="stylesheet" href="/platform-static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- TOP MOBILE/COMPACT BAR (visible <= 920px) -->
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <span class="brand-title">Contagious</span>
+        <span class="brand-tag">AI CMO</span>
+      </div>
+      <div class="topbar-right">
+        <span class="pill-credits" id="tb-credits-pill">-- cr</span>
+        <button class="icon-btn" id="btn-mobile-menu" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- COMPACT TAB STRIP (visible <= 920px) -->
+    <div class="mobile-tabs" id="mobile-tabs">
+      <button class="mtab active" data-view="command">Command</button>
+      <button class="mtab" data-view="studio">Creative Studio</button>
+      <button class="mtab" data-view="campaigns">Campaigns</button>
+      <button class="mtab" data-view="pages">Pages</button>
+      <button class="mtab" data-view="outreach">Outreach</button>
+      <button class="mtab" data-view="onboarding">Brand DNA</button>
+      <button class="mtab" data-view="setup">Setup</button>
+      <button class="mtab" data-view="settings">Billing &amp; MCP</button>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">Contagious</div>
+            <div class="brand-sub">Autonomous AI CMO</div>
+          </div>
+        </div>
+
+        <div class="ws-switcher">
+          <div class="ws-row">
+            <span class="ws-dot"></span>
+            <select id="ws-select" class="ws-select" aria-label="Switch workspace"></select>
+          </div>
+          <div class="ws-badges">
+            <span class="pill-mode" id="sb-mode-badge">Autopilot</span>
+            <span class="pill-credits" id="sb-credits-pill">-- credits</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="btn-mini" id="btn-auth-modal" style="flex:1;">Account</button>
+            <button type="button" class="btn-mini" id="btn-new-ws" style="flex:1;">+ Brand</button>
+          </div>
+        </div>
+
+        <nav class="nav-group">
+          <div class="nav-label">Workspace</div>
+          <button class="nav-item active" data-view="command">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Command Center</span>
+          </button>
+          <button class="nav-item" data-view="studio">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>AI Creative Studio</span>
+          </button>
+          <button class="nav-item" data-view="campaigns">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+            <span>Campaigns &amp; Autopilot</span>
+          </button>
+          <button class="nav-item" data-view="pages">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+            <span>Landing Pages &amp; CAPI</span>
+          </button>
+          <button class="nav-item" data-view="outreach">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>Email &amp; Direct Mail</span>
+          </button>
+
+          <div class="nav-label" style="margin-top:10px;">Intelligence &amp; Setup</div>
+          <button class="nav-item" data-view="onboarding">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>Brand DNA &amp; Guardrails</span>
+          </button>
+          <button class="nav-item" data-view="setup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Connections &amp; Setup</span>
+          </button>
+          <button class="nav-item" data-view="settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.13H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Billing, MCP &amp; API</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="status-chip">
+          <span class="dot-live"></span>
+          <span id="sb-provider-status">Sandbox Mode</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- VIEW 1: COMMAND CENTER -->
+      <section class="view active" id="view-command">
+        <div class="page-head">
+          <div>
+            <h1>Command Center</h1>
+            <p class="sub">Your AI CMO monitors spend, produces creative, deploys campaigns, and reallocates budget with causal MMM.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn-ghost" id="btn-run-tick">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Run Autopilot Tick
+            </button>
+            <button class="btn-accent" onclick="switchView('studio')">+ Create Ad</button>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-top"><span>Active Spend (7d)</span><span class="kpi-delta">Pacing OK</span></div>
+            <div class="kpi-val" id="kpi-spend">$0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Attributed Revenue</span><span class="kpi-delta up">CAPI Verified</span></div>
+            <div class="kpi-val" id="kpi-revenue">$0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Blended ROAS</span><span class="kpi-delta up">Causal Lift</span></div>
+            <div class="kpi-val accent-text" id="kpi-roas">0.00x</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Active Channels</span><span class="kpi-delta">Multi-Channel</span></div>
+            <div class="kpi-val" id="kpi-channels">0</div>
+          </div>
+        </div>
+
+        <div class="cmd-grid">
+          <div class="stack">
+            <div class="card copilot-card">
+              <div class="card-head">
+                <div class="card-title">
+                  <span class="spark-dot"></span>
+                  Marketing Operations Dispatch Console
+                </div>
+                <span class="muted-xs">Autonomous Multi-Agent Task Execution</span>
+              </div>
+              <div class="chips-row">
+                <button class="chip" data-prompt="Generate a 9:16 UGC video ad for our hero product">Create UGC Video</button>
+                <button class="chip" data-prompt="Build a high-converting landing page for minimalist buyers">Build Landing Page</button>
+                <button class="chip" data-prompt="Launch a $55/day Meta Ads campaign">Launch Meta Ads</button>
+                <button class="chip" data-prompt="Optimize my budgets using causal MMM">Causal Optimize</button>
+                <button class="chip" data-prompt="Run a causal attribution and self-healing audit on ecommerce sales">Causal Audit</button>
+                <button class="chip" data-prompt="Send a 500 postcard direct mail drop to Austin">Direct Mail Drop</button>
+              </div>
+              <div class="chat-stream" id="cmo-chat-feed">
+                <div class="op-log-entry result">
+                  <div class="op-log-header">
+                    <span class="op-log-tag">SYSTEM TELEMETRY</span>
+                    <span class="muted-xs">Online</span>
+                  </div>
+                  <div class="op-log-body">Standing by for operational directives across creative production, multi-channel campaigns, landing page generation, direct mail, and causal attribution optimization.</div>
+                </div>
+              </div>
+              <form class="composer" id="cmo-chat-form">
+                <input type="text" id="cmo-chat-input" placeholder="Enter operational directive or target campaign goal..." required />
+                <button type="submit" class="btn-accent">Dispatch Directive</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Channel Performance (Spend vs. Revenue)</div>
+                <span class="muted-xs">Live workspace telemetry</span>
+              </div>
+              <div id="channel-chart" class="svg-chart-wrap"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Approval Queue</div>
+                <span class="badge-count" id="approval-count">0</span>
+              </div>
+              <div id="approvals-list" class="list-col"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Agent Execution Timeline</div>
+                <span class="muted-xs">Audit trail</span>
+              </div>
+              <div id="agent-runs-list" class="list-col tall"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AI CREATIVE STUDIO -->
+      <section class="view" id="view-studio">
+        <div class="page-head">
+          <div>
+            <h1>AI Creative Studio</h1>
+            <p class="sub">Generate UGC videos, Streaming TV spots, and static ads with storyboards, captions, and automated QA.</p>
+          </div>
+        </div>
+        <div class="studio-grid">
+          <form class="card form-col" id="creative-form">
+            <div class="card-title">Creative Brief</div>
+            <label>Format
+              <select id="crt-format">
+                <option value="ugc_video">UGC Video Ad (60 credits)</option>
+                <option value="ctv_spot">Streaming TV Spot (100 credits)</option>
+                <option value="motion_ad">Motion Ad (45 credits)</option>
+                <option value="static_ad">Static Display Ad (15 credits)</option>
+                <option value="carousel">Carousel Card (25 credits)</option>
+              </select>
+            </label>
+            <label>Aspect Ratio
+              <select id="crt-aspect">
+                <option value="9:16">9:16 — Reels / Shorts / TikTok</option>
+                <option value="4:5">4:5 — Meta Feed</option>
+                <option value="16:9">16:9 — YouTube / Streaming TV</option>
+              </select>
+            </label>
+            <label>AI Presenter / Actor
+              <select id="crt-actor">
+                <option>Maya (UGC Creator)</option>
+                <option>Liam (Founder Story)</option>
+                <option>Sofia (Studio Expert)</option>
+              </select>
+            </label>
+            <label>Voiceover Tone
+              <select id="crt-voice">
+                <option>Warm &amp; Energetic</option>
+                <option>Clinical &amp; Authoritative</option>
+                <option>Fast-Paced Direct Response</option>
+              </select>
+            </label>
+            <label>Opening Hook Angle
+              <input type="text" id="crt-hook" placeholder="e.g., Stop paying $160 for oxidized Vitamin C..." />
+            </label>
+            <button type="submit" class="btn-accent full">Generate Creative Asset</button>
+          </form>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Device Preview &amp; Storyboard</div>
+              <span class="muted-xs">Safe-zone &amp; policy verified</span>
+            </div>
+            <div id="creative-stage" class="stage-empty">Generate a creative or click "Inspect" on any asset below.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-head">
+            <div class="card-title">Asset Library</div>
+            <span class="muted-xs" id="asset-count">0 assets</span>
+          </div>
+          <div id="creatives-grid" class="gallery-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CAMPAIGNS & AUTOPILOT -->
+      <section class="view" id="view-campaigns">
+        <div class="page-head">
+          <div>
+            <h1>Campaigns &amp; Causal Autopilot</h1>
+            <p class="sub">Deploy across Meta, Google, YouTube, Streaming TV, Email &amp; Direct Mail — optimized via Contagious KKT Causal MMM.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn-ghost" id="btn-toggle-scheduler">Start 24/7 Loop</button>
+            <button class="btn-ghost" id="btn-sync-metrics">Sync Live Insights</button>
+            <button class="btn-accent" id="btn-causal-opt">Run Causal Budget Optimizer</button>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <form class="card form-col" id="campaign-form">
+            <div class="card-title">Deploy Campaign (Guardrail-Protected)</div>
+            <div class="grid-2">
+              <label>Campaign Name
+                <input type="text" id="cmp-name" value="Q4 UGC Scaling Test" required />
+              </label>
+              <label>Channel
+                <select id="cmp-channel">
+                  <option value="meta_ads">Meta Ads (FB &amp; IG)</option>
+                  <option value="google_ads">Google Search &amp; PMax</option>
+                  <option value="youtube_ads">YouTube Ads</option>
+                  <option value="streaming_tv">Streaming TV (CTV)</option>
+                  <option value="social_organic">Organic Social Autopost</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-2">
+              <label>Daily Budget (USD)
+                <input type="number" id="cmp-budget" value="65" min="5" />
+              </label>
+              <label>Copy Policy Screen (Optional)
+                <input type="text" id="cmp-copy" placeholder="Headline to verify before launch" />
+              </label>
+            </div>
+            <button type="submit" class="btn-ghost full">Launch Campaign</button>
+          </form>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Contagious Causal Budget Allocation</div>
+              <span class="muted-xs">Equal-marginal-ROI solver</span>
+            </div>
+            <div id="causal-opt-output" class="muted-sm">Click "Run Causal Budget Optimizer" to compute saturation-aware daily budget shifts across all active channels.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-title" style="margin-bottom:12px;">Active Channel Matrix</div>
+          <div class="table-scroll">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Channel</th>
+                  <th>Status</th>
+                  <th>Daily Cap</th>
+                  <th>Spend</th>
+                  <th>Revenue</th>
+                  <th>ROAS</th>
+                  <th>Freq</th>
+                  <th>Control</th>
+                </tr>
+              </thead>
+              <tbody id="campaigns-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: LANDING PAGES & CAPI -->
+      <section class="view" id="view-pages">
+        <div class="page-head">
+          <div>
+            <h1>Landing Pages &amp; Conversion Pixel</h1>
+            <p class="sub">Generate message-matched conversion pages with instant URLs and server-side CAPI tracking.</p>
+          </div>
+        </div>
+        <div class="split-2">
+          <form class="card form-col" id="page-form">
+            <div class="card-title">Generate &amp; Publish Page</div>
+            <label>Target ICP Persona
+              <input type="text" id="pg-icp" placeholder="e.g., Skincare Enthusiasts (25-44)" />
+            </label>
+            <label>Offer / Headline Hook
+              <input type="text" id="pg-hook" placeholder="e.g., Clinical 20% Vitamin C Glow Without the $160 Markup" />
+            </label>
+            <button type="submit" class="btn-accent full">Build &amp; Publish Live Page</button>
+          </form>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Published Pages</div>
+            <div id="pages-list" class="list-col"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-head">
+            <div class="card-title">Browser Preview <span id="pg-preview-url" class="muted-xs"></span></div>
+          </div>
+          <div class="browser-chrome">
+            <div class="chrome-dots"><span></span><span></span><span></span></div>
+            <div class="chrome-bar" id="pg-chrome-url">https://contagious.page/p/...</div>
+          </div>
+          <iframe id="pg-iframe" class="preview-iframe" title="Landing Page Preview"></iframe>
+        </div>
+      </section>
+
+      <!-- VIEW 5: EMAIL & DIRECT MAIL -->
+      <section class="view" id="view-outreach">
+        <div class="page-head">
+          <div>
+            <h1>Mass Email &amp; Direct Mail</h1>
+            <p class="sub">Send mass emails, automated multi-step drips, and 6×9 physical postcards. Manage accounts in Connections &amp; Setup.</p>
+          </div>
+          <div class="head-actions">
+            <span class="pill-mode" id="outreach-email-pill">Email: Not connected</span>
+            <button type="button" class="btn-ghost" onclick="switchView('setup')">Email &amp; Social Setup &rarr;</button>
+            <button type="button" class="btn-ghost" id="btn-process-drips">Send Due Drip Follow-Ups</button>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <form class="card form-col" id="email-outreach-form">
+            <div class="card-head" style="margin-bottom:2px;">
+              <div class="card-title">Send Mass Emails &amp; Automated Drip</div>
+              <label class="btn-mini" style="cursor:pointer;">
+                Upload CSV / TXT
+                <input type="file" id="em-csv-file" accept=".csv,.txt" style="display:none;" />
+              </label>
+            </div>
+            <label>Recipient Emails (one per line, comma-separated, or upload CSV)
+              <textarea id="em-recipients" rows="3" placeholder="buyer1@company.com&#10;buyer2@company.com&#10;(paste any list or upload CSV — leave blank for Apollo/demo)"></textarea>
+            </label>
+            <div class="grid-2">
+              <label>Target Audience / Campaign Label
+                <input type="text" id="em-target" value="Boutique Spa &amp; Retail Buyers" />
+              </label>
+              <label>Max Contacts (if using Apollo)
+                <input type="number" id="em-count" value="150" min="1" />
+              </label>
+            </div>
+            <label>Email Subject (Optional — leave blank for AI)
+              <input type="text" id="em-subject" placeholder="AI will write a high-reply subject if left blank" />
+            </label>
+            <label>Email Message (Optional — leave blank for AI 3-step drip)
+              <textarea id="em-body" rows="3" placeholder="Write your message or leave blank so AI writes Step 1, Day 3, and Day 7 follow-ups automatically..."></textarea>
+            </label>
+            <button type="submit" class="btn-accent full" id="btn-send-mass-emails">Send Mass Emails Now</button>
+            <div id="outreach-send-feedback" class="muted-sm" style="display:none;padding:10px 12px;border-radius:10px;border:1px solid #d4d4d8;background:#fafafa;color:#09090b;"></div>
+          </form>
+
+          <form class="card form-col" id="mail-outreach-form">
+            <div class="card-title">6×9 Physical Direct Mail Drop</div>
+            <label>Target Geography / Zip Codes
+              <input type="text" id="dm-geo" value="Austin, TX (78701-78704)" />
+            </label>
+            <div class="grid-2">
+              <label>Postcards
+                <input type="number" id="dm-count" value="500" min="50" />
+              </label>
+              <label>QR Offer Code
+                <input type="text" id="dm-code" value="GLOW20" />
+              </label>
+            </div>
+            <button type="submit" class="btn-ghost full">Render Print Proof &amp; Queue</button>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <div class="card-title" style="margin-bottom:12px;">Active Outreach &amp; Postcard Proofs</div>
+          <div id="outreach-list" class="gallery-grid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: BRAND ONBOARDING -->
+      <section class="view" id="view-onboarding">
+        <div class="page-head">
+          <div>
+            <h1>Brand DNA &amp; Spend Guardrails</h1>
+            <p class="sub">Scan any website to extract visual identity, offers, and ICPs, and configure Co-Pilot vs. Bounded Autopilot rules.</p>
+          </div>
+        </div>
+        <div class="split-2">
+          <form class="card form-col" id="onboarding-form">
+            <div class="card-title">Website Scan &amp; Budget Policy</div>
+            <label>Website URL
+              <input type="text" id="ob-url" value="https://acmeglow.example.com" required />
+            </label>
+            <label>Product / Positioning Notes
+              <textarea id="ob-desc" rows="3" placeholder="Clinical Vitamin C serum priced at $58 with 60-day guarantee..."></textarea>
+            </label>
+            <div class="grid-2">
+              <label>Monthly Budget Cap (USD)
+                <input type="number" id="ob-budget" value="6000" min="100" step="100" />
+              </label>
+              <label>Primary Goal
+                <select id="ob-goal">
+                  <option value="purchases">Purchases (ROAS)</option>
+                  <option value="leads">Leads (CPA)</option>
+                  <option value="installs">App Installs</option>
+                </select>
+              </label>
+            </div>
+            <label>Autonomy Mode
+              <select id="ob-mode">
+                <option value="bounded_autopilot">Bounded Autopilot (Auto-execute within ±25% caps)</option>
+                <option value="copilot">Co-Pilot (Human approval on every change)</option>
+              </select>
+            </label>
+            <button type="submit" class="btn-accent full">Scan Site &amp; Save Brand Kit</button>
+          </form>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Extracted Brand Kit &amp; ICP Personas</div>
+            <div id="brand-kit-body" class="muted-sm">Loading Brand DNA...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: CONNECTIONS & SETUP (DEDICATED SETUP PAGE) -->
+      <section class="view" id="view-setup">
+        <div class="page-head">
+          <div>
+            <h1>Connections &amp; Platform Setup</h1>
+            <p class="sub">Connect your email, social media, ad networks, direct mail, and billing integrations in one place.</p>
+          </div>
+        </div>
+
+        <div class="card form-col" style="margin-bottom:18px;">
+          <div class="card-head" style="margin-bottom:4px;">
+            <div class="card-title">1. Email Account Setup</div>
+            <span class="pill-mode" id="email-conn-badge">Not turned on yet</span>
+          </div>
+          <p class="muted-sm">Send emails using Contagious with 1 click, or connect your own Gmail / Outlook / Resend account.</p>
+          <form id="quick-email-form" class="form-col">
+            <div class="grid-2">
+              <label>Your Name or Brand Name
+                <input type="text" id="qe-name" placeholder="e.g., Acme Glow" />
+              </label>
+              <label>Your Email (Where replies go)
+                <input type="email" id="qe-reply-to" placeholder="you@gmail.com" />
+              </label>
+            </div>
+            <div class="grid-2">
+              <button type="submit" class="btn-accent" id="btn-quick-email">Turn On Email Sending (1 Click)</button>
+              <button type="button" class="btn-ghost" id="btn-google-oauth">Or Connect My Gmail (Google Sign-In)</button>
+            </div>
+            <div style="text-align:right;">
+              <button type="button" class="muted-xs" id="btn-toggle-google-setup" style="background:none;border:none;cursor:pointer;text-decoration:underline;">Edit Google OAuth Client ID / Redirect URI</button>
+            </div>
+          </form>
+          <div id="email-conn-feedback" class="muted-sm" style="display:none;padding:10px 12px;border-radius:10px;border:1px solid #d4d4d8;background:#fafafa;color:#09090b;"></div>
+
+          <div id="google-oauth-setup" style="display:none;padding:14px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg);gap:10px;" class="form-col">
+            <div style="font-weight:700;font-size:0.86rem;">One-Time Google Cloud Setup for "Connect My Gmail"</div>
+            <div class="muted-xs">Google requires any app using "Sign in with Google" to have a Google Cloud OAuth Client ID. Setup takes ~2 minutes:</div>
+            <ol class="muted-xs" style="padding-left:18px;display:grid;gap:4px;">
+              <li>Open <strong>console.cloud.google.com</strong> &rarr; <em>APIs &amp; Services &rarr; Library</em> &rarr; enable <strong>Gmail API</strong>.</li>
+              <li>Go to <em>Google Auth Platform &rarr; Clients &rarr; Web application</em> and add this Authorized Redirect URI: <code id="google-redirect-uri">http://localhost:8090/api/v1/email/oauth/google/callback</code></li>
+              <li>Paste your Client ID &amp; Client Secret below to launch Google Sign-In immediately:</li>
+            </ol>
+            <div class="grid-2">
+              <label>Google OAuth Client ID
+                <input type="text" id="go-client-id" placeholder="1234567890-xxxx.apps.googleusercontent.com" />
+              </label>
+              <label>Google OAuth Client Secret
+                <input type="password" id="go-client-secret" placeholder="GOCSPX-..." />
+              </label>
+            </div>
+            <button type="button" class="btn-accent" id="btn-save-google-oauth">Save &amp; Connect My Gmail Now</button>
+          </div>
+
+          <details style="margin-top:6px;border-top:1px solid var(--border);padding-top:10px;">
+            <summary class="muted-xs" style="cursor:pointer;font-weight:600;color:var(--ink-2);">Advanced Email Setup (Custom SMTP / App Password / Resend API Key)</summary>
+            <form class="form-col" id="email-connect-form" style="margin-top:12px;">
+              <div class="grid-2">
+                <label>Provider Preset
+                  <select id="ec-preset">
+                    <option value="resend">Resend API</option>
+                    <option value="gmail">Gmail / Google Workspace (16-char App Password)</option>
+                    <option value="outlook">Outlook / Microsoft 365</option>
+                    <option value="zoho">Zoho Mail</option>
+                    <option value="custom">Custom SMTP Server</option>
+                  </select>
+                </label>
+                <label>Sender Email Address
+                  <input type="email" id="ec-email" value="onboarding@resend.dev" placeholder="you@yourdomain.com" required />
+                </label>
+              </div>
+              <div class="grid-2" id="ec-smtp-fields" style="display:none;">
+                <label>SMTP Host
+                  <input type="text" id="ec-host" value="smtp.gmail.com" />
+                </label>
+                <label>SMTP Port
+                  <input type="number" id="ec-port" value="587" />
+                </label>
+              </div>
+              <div class="grid-2">
+                <label id="ec-secret-label">App Password / API Key
+                  <input type="password" id="ec-secret" placeholder="16-char App Password or Resend re_... key" required />
+                </label>
+                <label>Send Test Email To (Optional)
+                  <input type="email" id="ec-test-to" placeholder="test-recipient@domain.com" />
+                </label>
+              </div>
+              <div class="grid-2">
+                <button type="submit" class="btn-accent">Verify &amp; Save Custom Email</button>
+                <button type="button" class="btn-ghost" id="btn-send-test-email">Send Test Email</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <div class="split-2">
+          <div class="card form-col">
+            <div class="card-title">2. Social Media, Ad Networks &amp; Channel Setup</div>
+            <form id="connection-form" class="form-col">
+              <div class="grid-2">
+                <label>Platform
+                  <select id="conn-provider">
+                    <option value="meta_ads">Meta Ads (Facebook &amp; Instagram)</option>
+                    <option value="google_ads">Google Ads</option>
+                    <option value="youtube_ads">YouTube Ads</option>
+                    <option value="ctv_dsp">Streaming TV (MNTN / Vibe)</option>
+                    <option value="social_organic">Organic Social (IG / TikTok / X)</option>
+                    <option value="lob">Lob Direct Mail</option>
+                    <option value="stripe">Stripe Billing</option>
+                  </select>
+                </label>
+                <label>Account Label
+                  <input type="text" id="conn-label" placeholder="e.g., Acme Instagram &amp; Meta BM" required />
+                </label>
+              </div>
+              <label>Credentials JSON or Access Token (Encrypted in Vault)
+                <input type="password" id="conn-token" placeholder='e.g. {"access_token":"...","ad_account_id":"act_..."}' />
+              </label>
+              <button type="submit" class="btn-accent full">Save Encrypted Connection</button>
+            </form>
+            <div class="card-title" style="margin-top:8px;font-size:0.86rem;">Connected Accounts</div>
+            <div id="connections-list" class="list-col"></div>
+          </div>
+
+          <div class="card form-col">
+            <div class="card-title">3. AI Studio &amp; Server Provider Readiness</div>
+            <p class="muted-sm">Live status of AI media, lead enrichment, ad network, and billing providers configured in your environment.</p>
+            <div id="providers-status-grid" class="list-col tall"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: BILLING, MCP & API -->
+      <section class="view" id="view-settings">
+        <div class="page-head">
+          <div>
+            <h1>Billing, MCP &amp; Developer API</h1>
+            <p class="sub">Manage subscription plans, credit ledger, and Claude/ChatGPT MCP &amp; REST API keys.</p>
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Subscription Plans &amp; Ad-Spend Fee</div>
+            <div id="plans-container" class="plans-row"></div>
+            <div class="card-title" style="margin:16px 0 10px;">Credit Ledger</div>
+            <div id="ledger-list" class="list-col"></div>
+          </div>
+
+          <div class="card form-col">
+            <div class="card-title">Developer API Keys &amp; MCP Config</div>
+            <div class="grid-2">
+              <input type="text" id="apikey-label" placeholder="Key label (e.g., Claude Desktop)" />
+              <button type="button" class="btn-accent" id="btn-create-key">Generate API Key</button>
+            </div>
+            <div id="apikey-created" class="muted-sm"></div>
+            <pre class="code-panel">{
+  "mcpServers": {
+    "contagious-cmo": {
+      "command": "python3",
+      "args": ["-m", "src.platform.mcp_server"]
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="auth-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <div class="card-head">
+        <div class="card-title">Contagious Account &amp; Session</div>
+        <button type="button" class="btn-mini" id="btn-close-auth">Close</button>
+      </div>
+      <div id="auth-user-status" class="muted-sm" style="margin-bottom:10px;">Running in Demo Session (founder@contagious.ai)</div>
+      <form id="login-form" class="form-col">
+        <label>Email<input type="email" id="auth-email" value="founder@contagious.ai" required /></label>
+        <label>Password<input type="password" id="auth-pass" value="contagious-demo" required /></label>
+        <div class="grid-2">
+          <button type="submit" class="btn-accent">Sign In</button>
+          <button type="button" class="btn-ghost" id="btn-signup">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/platform-static/app.js"></script>
+</body>
+</html>

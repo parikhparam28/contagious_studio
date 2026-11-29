@@ -11,6 +11,9 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from src.platform.env_loader import load_dotenv
+load_dotenv()
+
 from src.agents.base import AgentRegistry
 from src.agents.router.supervisor import CausalSupervisorAgent
 import src.agents.specialists  # Register all agents
@@ -60,7 +63,12 @@ def main():
     parser.add_argument(
         "--dashboard",
         action="store_true",
-        help="Launch the interactive Web UI dashboard (default port 8080)",
+        help="Launch the interactive Contagious Web UI dashboard (default port 8080)",
+    )
+    parser.add_argument(
+        "--mcp",
+        action="store_true",
+        help="Run the Contagious MCP Server over stdio",
     )
     parser.add_argument(
         "--port",
@@ -113,6 +121,11 @@ def main():
     if args.dashboard:
         from src.dashboard.server import start_server
         start_server(port=args.port)
+        return
+
+    if args.mcp:
+        from src.platform.mcp_server import run_stdio_server
+        run_stdio_server()
         return
 
     print("\n" + "=" * 70)

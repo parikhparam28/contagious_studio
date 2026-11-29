@@ -1,0 +1,444 @@
+"""
+tests/test_production_integrations.py - Production Readiness Integration Tests
+Verifies JWT Auth, API Key middleware, Encrypt-then-MAC Vault, Meta/Google Ads live HTTP clients,
+Veo/HeyGen polling, Apollo/Resend/Lob clients, Stripe Checkout + Webhook signatures, and Scheduler.
+"""
+
+from __future__ import annotations
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+from src.platform.api_router import PlatformAPIRouter
+from src.platform.db import PlatformDatabase
+from src.platform.integrations.ads import GoogleAdsClient, MetaAdsClient
+from src.platform.integrations.outreach_clients import ApolloLeadsClient, LobDirectMailClient, ResendEmailClient
+from src.platform.integrations.stripe_billing import StripeBillingClient
+from src.platform.providers import MediaProvider
+from src.platform.security import (
+    create_access_token,
+    decrypt_credentials,
+    encrypt_credentials,
+    hash_password,
+    verify_access_token,
+    verify_password,
+)
+
+
+class _MockResponse:
+    def __init__(self, json_data=None, content: bytes = b"", status_code: int = 200):
+        self._json = json_data or {}
+        self.content = content
+        self.status_code = status_code
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+    def json(self):
+        return self._json
+
+
+class _MockHttpxClient:
+    """Routes outbound HTTP calls to deterministic contract stubs and records calls."""
+
+    calls = []
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+    def post(self, url, **kwargs):
+        _MockHttpxClient.calls.append(("POST", url, kwargs))
+        if "graph.facebook.com" in url and url.endswith("/campaigns"):
+            return _MockResponse({"id": "meta_live_cmp_9001"})
+        if "graph.facebook.com" in url and url.endswith("/adsets"):
+            return _MockResponse({"id": "meta_live_adset_9002"})
+        if "graph.facebook.com" in url:
+            return _MockResponse({"success": True})
+        if "oauth2.googleapis.com/token" in url:
+            return _MockResponse({"access_token": "ya29.mock_access"})
+        if "campaignBudgets:mutate" in url:
+            return _MockResponse({"results": [{"resourceName": "customers/123/campaignBudgets/456"}]})
+        if "campaigns:mutate" in url:
+            return _MockResponse({"results": [{"resourceName": "customers/123/campaigns/789"}]})
+        if "googleAds:searchStream" in url:
+            return _MockResponse([{"results": [{"metrics": {"costMicros": "12500000", "impressions": "4200", "clicks": "140", "conversions": "6", "conversionsValue": "480.0"}}]}])
+        if "api.apollo.io" in url:
+            return _MockResponse({"people": [{"name": "Taylor Morgan", "email": "taylor@spa.example.com", "title": "Buyer", "organization": {"name": "Glow Spa"}}]})
+        if "api.resend.com/emails" in url:
+            return _MockResponse({"id": "re_msg_123"})
+        if "api.lob.com/v1/postcards" in url:
+            return _MockResponse({"id": "psc_live_123", "url": "https://lob.example.com/psc_live_123.pdf"})
+        if "api.stripe.com/v1/checkout/sessions" in url:
+            return _MockResponse({"id": "cs_test_123", "url": "https://checkout.stripe.com/pay/cs_test_123"})
+        if "api.heygen.com/v2/video/generate" in url:
+            return _MockResponse({"data": {"video_id": "hg_vid_001"}})
+        if "predictLongRunning" in url:
+            return _MockResponse({"name": "operations/veo_op_001"})
+        return _MockResponse({})
+
+    def get(self, url, **kwargs):
+        _MockHttpxClient.calls.append(("GET", url, kwargs))
+        if "insights" in url:
+            return _MockResponse({"data": [{"spend": "42.50", "impressions": "3100", "clicks": "95", "actions": [{"action_type": "purchase", "value": "4"}], "action_values": [{"action_type": "purchase", "value": "210.00"}]}]})
+        if "video_status.get" in url:
+            return _MockResponse({"data": {"status": "completed", "video_url": "https://cdn.heygen.example.com/vid.mp4"}})
+        if "operations/veo_op_001" in url:
+            return _MockResponse({"done": True, "response": {"generateVideoResponse": {"generatedSamples": [{"video": {"uri": "https://generativelanguage.example.com/veo.mp4"}}]}}})
+        if url.endswith(".mp4") or "veo.mp4" in url:
+            return _MockResponse(content=b"MOCK_MP4_BINARY_STREAM")
+        return _MockResponse({})
+
+
+class TestProductionIntegrations(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.db = PlatformDatabase(db_path=Path(self.tmp.name) / "prod_test.db")
+        self.router = PlatformAPIRouter(db=self.db)
+        _MockHttpxClient.calls = []
+
+    def tearDown(self):
+        self.router.scheduler.stop()
+        self.tmp.cleanup()
+
+    def test_01_crypto_jwt_and_vault_integrity(self):
+        pw_hash = hash_password("super-secret-pass", iterations=5000)
+        self.assertTrue(verify_password("super-secret-pass", pw_hash))
+        self.assertFalse(verify_password("wrong-pass", pw_hash))
+
+        token = create_access_token({"sub": "usr_1", "org_id": "org_1"})
+        claims = verify_access_token(token)
+        self.assertIsNotNone(claims)
+        self.assertEqual(claims["sub"], "usr_1")
+        self.assertIsNone(verify_access_token(token + "tamper"))
+
+        enc = encrypt_credentials({"access_token": "tok_secret_123"})
+        self.assertNotIn("tok_secret_123", enc)
+        self.assertEqual(decrypt_credentials(enc)["access_token"], "tok_secret_123")
+        with self.assertRaises(ValueError):
+            decrypt_credentials(enc[:-3] + "xxx")
+
+    def test_02_require_auth_middleware_and_multitenant_signup(self):
+        with patch.dict(os.environ, {"REQUIRE_AUTH": "1"}):
+            # Health probes remain public
+            hc, _, _ = self.router.handle_get("/healthz")
+            self.assertEqual(hc, 200)
+
+            # Protected API blocked without Bearer token
+            c_unauth, _, _ = self.router.handle_get("/api/v1/workspace")
+            self.assertEqual(c_unauth, 401)
+
+            # Signup returns JWT and isolated workspace
+            sc, _, sbody = self.router.handle_post(
+                "/api/v1/auth/signup",
+                {"email": "newfounder@brand.com", "password": "password123", "full_name": "Alex"},
+            )
+            self.assertEqual(sc, 200)
+            sdata = json.loads(sbody.decode("utf-8"))
+            jwt = sdata["token"]
+            self.assertEqual(sdata["user"]["email"], "newfounder@brand.com")
+
+            # Authenticated access succeeds
+            c_auth, _, abody = self.router.handle_get("/api/v1/workspace", headers={"Authorization": f"Bearer {jwt}"})
+            self.assertEqual(c_auth, 200)
+            ws_data = json.loads(abody.decode("utf-8"))
+            self.assertEqual(ws_data["credits"]["available_credits"], 8000)
+
+            # API Key access also succeeds
+            c_key, _, _ = self.router.handle_get(
+                "/api/v1/workspace",
+                headers={"Authorization": "Bearer rk_live_demo_contagious_render_001"},
+            )
+            self.assertEqual(c_key, 200)
+
+    def test_03_live_meta_and_google_ads_clients(self):
+        self.db.upsert_connection(
+            "ws_default",
+            "meta_ads",
+            "Live Meta BM",
+            {"access_token": "EAAG_live_mock", "ad_account_id": "act_998877"},
+        )
+        with patch("src.platform.integrations.ads.httpx.Client", _MockHttpxClient):
+            res = self.router.supervisor.buyer_agent.launch_campaign(
+                workspace_id="ws_default",
+                name="Live Meta Launch",
+                channel="meta_ads",
+                daily_budget_usd=40.0,
+            )
+            self.assertEqual(res["dispatch"]["mode"], "live")
+            self.assertEqual(res["campaign"]["external_campaign_id"], "meta_live_cmp_9001")
+
+            synced = self.router.supervisor.buyer_agent.sync_or_simulate_metrics("ws_default")
+            meta_row = next(c for c in synced if c["id"] == res["campaign"]["id"])
+            self.assertEqual(meta_row["spend_cents"], 4250)
+            self.assertEqual(meta_row["revenue_cents"], 21000)
+
+            # Google Ads direct client check
+            gclient = GoogleAdsClient("dev", "cid", "csec", "rtok", "123-456-7890")
+            gres = gclient.create_campaign("Search Live", 5000, channel="google_ads", initial_status="active")
+            self.assertEqual(gres["external_campaign_id"], "789")
+            gmetrics = gclient.fetch_insights("789")
+            self.assertEqual(gmetrics["spend_cents"], 1250)
+
+    def test_04_live_heygen_and_veo_polling(self):
+        with patch.dict(os.environ, {"HEYGEN_API_KEY": "hg_test", "GEMINI_API_KEY": "gem_test"}), \
+             patch("src.platform.providers.httpx.Client", _MockHttpxClient):
+            hg_path = MediaProvider._try_heygen_avatar_video("crt_test_hg", "Try our serum", "9:16", poll_interval_sec=0.0, max_polls=2)
+            self.assertIsNotNone(hg_path)
+            self.assertEqual(hg_path.read_bytes(), b"MOCK_MP4_BINARY_STREAM")
+
+            veo_path = MediaProvider._try_veo_video("crt_test_veo", "Acme", "Serum", "Glow fast", "16:9", poll_interval_sec=0.0, max_polls=2)
+            self.assertIsNotNone(veo_path)
+            self.assertEqual(veo_path.read_bytes(), b"MOCK_MP4_BINARY_STREAM")
+
+    def test_05_live_apollo_resend_and_lob_outreach(self):
+        with patch.dict(os.environ, {"APOLLO_API_KEY": "ap_test", "RESEND_API_KEY": "re_test", "LOB_API_KEY": "lob_test"}), \
+             patch("src.platform.integrations.outreach_clients.httpx.Client", _MockHttpxClient):
+            email_out = self.router.supervisor.outreach_agent.launch_email_outreach("ws_default", target_role="Buyer", recipient_count=5)
+            self.assertEqual(email_out["sent_count"], 1)
+            leads = self.db.list_outreach_leads("ws_default", email_out["id"])
+            self.assertEqual(leads[0]["email"], "taylor@spa.example.com")
+
+            lob_out = self.router.supervisor.outreach_agent.launch_direct_mail(
+                "ws_default",
+                target_geo="Austin TX",
+                postcard_count=100,
+                offer_code="LIVE20",
+                sample_recipient={"name": "Jane", "address_line1": "10 Main", "address_city": "Austin", "address_state": "TX", "address_zip": "78701"},
+            )
+            self.assertEqual(lob_out["sequence"][0]["provider"], "lob_live")
+
+    def test_06_stripe_checkout_and_signed_webhook_idempotency(self):
+        secret = "whsec_test_secret"
+        with patch.dict(os.environ, {"STRIPE_SECRET_KEY": "sk_test_123", "STRIPE_WEBHOOK_SECRET": secret}), \
+             patch("src.platform.integrations.stripe_billing.httpx.Client", _MockHttpxClient):
+            c_code, _, c_body = self.router.handle_post("/api/v1/billing/checkout", {"plan_tier": "ultimate"})
+            self.assertEqual(c_code, 200)
+            self.assertIn("checkout.stripe.com", json.loads(c_body.decode("utf-8"))["checkout_url"])
+
+            event_payload = json.dumps({
+                "id": "evt_stripe_999",
+                "type": "checkout.session.completed",
+                "data": {"object": {"client_reference_id": "org_default", "metadata": {"org_id": "org_default", "plan_tier": "ultimate"}}},
+            }).encode("utf-8")
+
+            # Invalid signature rejected
+            bad_code, _, _ = self.router.handle_post(
+                "/api/v1/webhooks/stripe",
+                json.loads(event_payload),
+                headers={"Stripe-Signature": "t=123,v1=bad"},
+                raw_body=event_payload,
+            )
+            self.assertEqual(bad_code, 400)
+
+            # Valid signature upgrades plan and grants 40,000 credits
+            ts = str(int(time.time()))
+            sig = hmac.new(secret.encode("utf-8"), f"{ts}.".encode("utf-8") + event_payload, hashlib.sha256).hexdigest()
+            good_code, _, good_body = self.router.handle_post(
+                "/api/v1/webhooks/stripe",
+                json.loads(event_payload),
+                headers={"Stripe-Signature": f"t={ts},v1={sig}"},
+                raw_body=event_payload,
+            )
+            self.assertEqual(good_code, 200)
+            self.assertEqual(json.loads(good_body.decode("utf-8"))["credits_granted"], 40000)
+
+            # Duplicate delivery ignored idempotently
+            dup_code, _, dup_body = self.router.handle_post(
+                "/api/v1/webhooks/stripe",
+                json.loads(event_payload),
+                headers={"Stripe-Signature": f"t={ts},v1={sig}"},
+                raw_body=event_payload,
+            )
+            self.assertEqual(dup_code, 200)
+            self.assertEqual(json.loads(dup_body.decode("utf-8"))["status"], "duplicate_ignored")
+
+    def test_07_scheduler_and_health_probes(self):
+        code_r, _, body_r = self.router.handle_get("/readyz")
+        self.assertEqual(code_r, 200)
+        self.assertEqual(json.loads(body_r.decode("utf-8"))["status"], "ready")
+
+        s1, _, b1 = self.router.handle_post("/api/v1/scheduler/start", {})
+        self.assertEqual(s1, 200)
+        self.assertTrue(json.loads(b1.decode("utf-8"))["scheduler"]["running"])
+
+        run_res = self.router.scheduler.run_once()
+        self.assertEqual(run_res["cycles_completed"], 1)
+
+        s2, _, b2 = self.router.handle_post("/api/v1/scheduler/stop", {})
+        self.assertEqual(s2, 200)
+        self.assertFalse(json.loads(b2.decode("utf-8"))["scheduler"]["running"])
+
+    def test_08_smtp_email_connect_test_and_drip_automation(self):
+        sent_messages = []
+
+        class _MockSMTP:
+            def __init__(self, host, port, timeout=12):
+                self.host = host
+                self.port = port
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def ehlo(self):
+                pass
+
+            def starttls(self, context=None):
+                pass
+
+            def login(self, user, password):
+                self.user = user
+
+            def noop(self):
+                pass
+
+            def send_message(self, msg):
+                sent_messages.append(msg)
+
+        with patch("src.platform.integrations.outreach_clients.smtplib.SMTP", _MockSMTP):
+            # 1. Connect & verify Gmail SMTP account
+            c_code, _, c_body = self.router.handle_post(
+                "/api/v1/email/connect",
+                {
+                    "provider": "smtp_email",
+                    "host": "smtp.gmail.com",
+                    "port": 587,
+                    "username": "founder@contagious.ai",
+                    "password": "app-password-16ch",
+                    "verify": True,
+                },
+            )
+            self.assertEqual(c_code, 200)
+            self.assertTrue(json.loads(c_body.decode("utf-8"))["verified"])
+
+            # 2. Send test email
+            t_code, _, t_body = self.router.handle_post(
+                "/api/v1/email/test",
+                {"to_email": "prospect@acme.com"},
+            )
+            self.assertEqual(t_code, 200)
+            self.assertTrue(json.loads(t_body.decode("utf-8"))["sent"])
+            self.assertEqual(len(sent_messages), 1)
+            self.assertIn("List-Unsubscribe", sent_messages[0])
+
+            # 3. Launch multi-step drip campaign -> sends Step 1 immediately
+            l_code, _, l_body = self.router.handle_post(
+                "/api/v1/outreach",
+                {
+                    "kind": "email_outreach",
+                    "target": "VP Marketing",
+                    "recipient_emails": "alex@buyer.com",
+                },
+            )
+            self.assertEqual(l_code, 200)
+            self.assertEqual(len(sent_messages), 2)
+
+            # 4. Fast-forward clock +3 days -> process_due_drips sends Step 2 automatically
+            future_iso = "2099-01-01T00:00:00+00:00"
+            d_code, _, d_body = self.router.handle_post(
+                "/api/v1/outreach/process_drips",
+                {"now_iso": future_iso},
+            )
+            self.assertEqual(d_code, 200)
+            d_data = json.loads(d_body.decode("utf-8"))
+            self.assertEqual(d_data["sent"], 1)
+            self.assertEqual(len(sent_messages), 3)
+
+    def test_09_instant_test_inbox_and_gmail_oauth(self):
+        class _EmailMockClient(_MockHttpxClient):
+            def post(self, url, **kwargs):
+                if "api.nodemailer.com/user" in url:
+                    return _MockResponse({"user": "ethereal_user@ethereal.email", "pass": "eth_pass", "smtp": {"host": "smtp.ethereal.email", "port": 587}, "web": "https://ethereal.email/messages"})
+                if "oauth2.googleapis.com/token" in url:
+                    return _MockResponse({"access_token": "ya29.gmail_token", "refresh_token": "1//refresh_tok"})
+                if "gmail.googleapis.com" in url:
+                    return _MockResponse({"id": "gmail_msg_01"})
+                return super().post(url, **kwargs)
+
+            def get(self, url, **kwargs):
+                if "userinfo" in url:
+                    return _MockResponse({"email": "founder@gmail.com"})
+                return super().get(url, **kwargs)
+
+        with patch("httpx.Client", _EmailMockClient):
+            # Priority 0: Zero-jargon 1-click quick_enable (with mocked Ethereal fallback)
+            q_code, _, q_body = self.router.handle_post(
+                "/api/v1/email/quick_enable",
+                {"display_name": "Kid Brand", "reply_to_email": "kid@gmail.com"},
+            )
+            self.assertEqual(q_code, 200)
+            q_data = json.loads(q_body.decode("utf-8"))
+            self.assertEqual(q_data["mode"], "instant_mailbox")
+            self.assertEqual(q_data["reply_to"], "kid@gmail.com")
+
+            i_code, _, i_body = self.router.handle_post("/api/v1/email/instant_test_inbox", {})
+            self.assertEqual(i_code, 200)
+            self.assertEqual(json.loads(i_body.decode("utf-8"))["email"], "ethereal_user@ethereal.email")
+
+            # Configure Google OAuth App via UI endpoint (without polluting repo .env)
+            cfg_code, _, cfg_body = self.router.handle_post(
+                "/api/v1/email/oauth/google/config",
+                {"client_id": "gcid", "client_secret": "gcsec", "persist_env": False},
+            )
+            self.assertEqual(cfg_code, 200)
+            self.assertIn("accounts.google.com", json.loads(cfg_body.decode("utf-8"))["auth_url"])
+
+            s_code, _, s_body = self.router.handle_get("/api/v1/email/oauth/google/start")
+            self.assertEqual(s_code, 200)
+            self.assertIn("accounts.google.com", json.loads(s_body.decode("utf-8"))["auth_url"])
+
+            cb_code, _, _ = self.router.handle_get("/api/v1/email/oauth/google/callback", query={"code": ["auth_code_1"], "state": ["ws_default"]})
+            self.assertEqual(cb_code, 200)
+
+            t_code, _, t_body = self.router.handle_post("/api/v1/email/test", {"to_email": "lead@acme.com"})
+            self.assertEqual(t_code, 200)
+            self.assertEqual(json.loads(t_body.decode("utf-8"))["mode"], "live_gmail_oauth")
+
+            # Rotating to a different OAuth client clears stale gmail_oauth token from the old client
+            rot_code, _, _ = self.router.handle_post(
+                "/api/v1/email/oauth/google/config",
+                {"client_id": "gcid_new", "client_secret": "gcsec_new", "persist_env": False},
+            )
+            self.assertEqual(rot_code, 200)
+            self.assertIsNone(self.db.get_decrypted_connection("ws_default", "gmail_oauth"))
+
+            err_code, _, err_body = self.router.handle_get(
+                "/api/v1/email/oauth/google/callback",
+                query={"error": ["access_denied"], "error_description": ["App is in testing"]},
+            )
+            self.assertEqual(err_code, 400)
+            self.assertIn("access_denied", err_body.decode("utf-8"))
+
+            from src.platform.integrations.outreach_clients import _build_email_message
+
+            gm_msg = _build_email_message(
+                from_email="sender@gmail.com",
+                to_email="lead@example.com",
+                subject="Quick intro",
+                text_body="Hi there,\n\nLine two here.",
+                unsubscribe_url="https://contagious.ai/unsubscribe",
+            )
+            self.assertNotIn("List-Unsubscribe", gm_msg)
+            self.assertIn("Date", gm_msg)
+            self.assertIn("Message-ID", gm_msg)
+            self.assertTrue(gm_msg.is_multipart())
+            self.assertIn("<p style=", gm_msg.get_body(preferencelist=("html",)).get_content())
+
+
+if __name__ == "__main__":
+    unittest.main()

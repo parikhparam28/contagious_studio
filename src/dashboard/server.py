@@ -28,6 +28,8 @@ from src.reliability.audit_engine import VulnerabilityAuditEngine
 from src.reliability.healing_engine import SelfHealingEngine
 from src.reliability.sector_simulator import generate_all_sector_datasets
 from environments.check_environments import check_env, ENVIRONMENTS
+from src.platform.env_loader import load_dotenv
+load_dotenv()
 from src.platform.api_router import PlatformAPIRouter
 
 PLATFORM_ROUTER = PlatformAPIRouter()
@@ -96,7 +98,7 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
         path = url.path
         query = urllib.parse.parse_qs(url.query)
 
-        if path in ("/", "/index.html", "/causal", "/dashboard", "/app"):
+        if path in ("/", "/index.html", "/causal", "/dashboard"):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Access-Control-Allow-Origin", "*")
@@ -106,7 +108,7 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if (
-            path in ("/healthz", "/readyz")
+            path in ("/platform", "/cmo", "/app", "/healthz", "/readyz")
             or path.startswith("/api/v1/")
             or path.startswith("/platform-static/")
             or path.startswith("/media/")
@@ -259,7 +261,7 @@ class CausalDashboardHandler(http.server.SimpleHTTPRequestHandler):
 
     def _handle_chat(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         """
-        ChatGPT-style conversational analysis endpoint.
+        Analytical prompt and hypothesis query execution endpoint.
         Handles query messages, uploaded files, and returns rich markdown + metrics.
         """
         message = (payload.get("message") or "").strip()
