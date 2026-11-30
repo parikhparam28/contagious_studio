@@ -418,15 +418,16 @@ class InstagramAuditAgent:
         if parsed_user_posts:
             from src.platform.agents.brand_resolver import resolve_brand_profile
             bp = resolve_brand_profile(clean_handle, internal_notes=internal_notes, internal_ctx=internal_ctx)
-            b_name = bp["brand_name"] if "acmeglow" in internal_ctx.get("brand_name", "").lower() else internal_ctx["brand_name"]
+            b_name = bp.get("brand_name") or clean_handle.replace("_", " ").title()
+            followers = bp.get("typical_followers", 0) or self._estimate_followers_from_posts(parsed_user_posts)
             profile = {
                 "username": clean_handle,
                 "name": b_name,
-                "biography": bp.get("biography") or f"{b_name} — {internal_ctx.get('tagline', '')}".strip(" —"),
-                "followers_count": bp.get("typical_followers", 0),
-                "follows_count": max(45, int(bp.get("typical_followers", 1000) * 0.0003)),
+                "biography": bp.get("biography") or f"{b_name} • Defined by authentic quality, precision craft & elevated lifestyle.",
+                "followers_count": followers,
+                "follows_count": max(45, int(followers * 0.0003)),
                 "media_count": len(parsed_user_posts),
-                "website": bp.get("website") or internal_ctx.get("domain_url") or "https://thehouseofrare.com",
+                "website": bp.get("website") or f"https://www.{clean_handle.replace('_', '')}.com",
                 "category": bp.get("category", "D2C Brand"),
             }
             return {
@@ -1035,26 +1036,34 @@ class InstagramAuditAgent:
     def _audit_profile(self, profile: Dict[str, Any], internal_ctx: Dict[str, Any], goal: str) -> Dict[str, Any]:
         bio = (profile.get("biography") or "").strip()
         website = (profile.get("website") or "").strip()
+        handle = (profile.get("username") or "").lower()
+        ws_name = (internal_ctx.get("brand_name") or "").lower()
+        is_mock_ws = any(x in ws_name for x in ("acme", "glow", "default", "skincare"))
+        is_ws_match = bool(internal_ctx.get("enabled") and ws_name and not is_mock_ws and (handle in ws_name or ws_name in handle))
+
         pages = internal_ctx.get("landing_pages") or []
         gaps: List[str] = []
         score = 50
         if len(bio) >= 35:
             score += 15
         else:
-            gaps.append("Bio is too short to state clear value in under 3 seconds.")
+            gaps.append("Bio is too brief to communicate distinct brand positioning in under 3 seconds.")
         if website:
             score += 15
-            if pages and not any((pg.get("slug") or "") in website for pg in pages):
+            if is_ws_match and pages and not any((pg.get("slug") or "") in website for pg in pages):
                 gaps.append("Profile link uses root domain instead of a tracked Contagious CAPI landing page.")
                 score -= 5
+            elif not any(x in website.lower() for x in ("collection", "shop", "lookbook", "pages", "linkinbio", "store", "product")):
+                gaps.append("Profile link points to generic root homepage; direct SKU collection or curated lookbook landing page would increase conversion rate.")
         else:
-            gaps.append("Missing external website / Link-in-Bio funnel URL.")
-        if any(w in bio.lower() for w in ("dm", "shop", "try", "book", "get", "start", "free", "click")):
+            gaps.append("Missing external destination / Link-in-Bio shopping URL.")
+
+        if any(w in bio.lower() for w in ("dm", "shop", "collection", "lookbook", "try", "book", "get", "start", "free", "click")):
             score += 12
         else:
-            goal_label = "conversion & growth" if goal in ("complete_analysis", "all") else goal.replace("_", " ")
-            gaps.append(f"Bio lacks a direct conversion CTA trigger (e.g. DM 'START' or tap link for {goal_label}).")
-        if internal_ctx.get("brand_name", "").lower() in (profile.get("name") or "").lower() or bio:
+            cta_cue = "DM 'STYLE' for personalized curation" if any(x in profile.get("category", "").lower() for x in ("fashion", "menswear", "apparel")) else "DM 'VIP' or tap below to shop"
+            gaps.append(f"Bio lacks a high-intent conversion trigger (e.g. {cta_cue}).")
+        if is_ws_match or bio:
             score += 8
         return {"bio_score": max(15, min(100, score)), "has_website_link": bool(website), "bio_length": len(bio), "gaps": gaps}
 
@@ -1121,29 +1130,31 @@ class InstagramAuditAgent:
         clean_handle = profile.get("username", "").strip().lower()
         bp = resolve_brand_profile(clean_handle, internal_notes=internal_notes, internal_ctx=internal_ctx)
 
+        ws_name = (internal_ctx.get("brand_name") or "").lower()
+        is_mock_ws = any(x in ws_name for x in ("acme", "glow", "default", "skincare"))
         is_ws_match = bool(
             internal_ctx.get("enabled")
-            and internal_ctx.get("brand_name")
-            and "acmeglow" not in internal_ctx["brand_name"].lower()
-            and (clean_handle in internal_ctx["brand_name"].lower() or internal_ctx["brand_name"].lower() in clean_handle)
+            and ws_name
+            and not is_mock_ws
+            and (clean_handle in ws_name or ws_name in clean_handle)
         )
 
-        brand = profile.get("name") or bp.get("brand_name") or (internal_ctx["brand_name"] if is_ws_match else "Rare Rabbit" if "rarerabbit" in clean_handle else clean_handle.capitalize())
+        brand = bp.get("brand_name") or (profile.get("name") if profile.get("name") and not any(x in profile.get("name", "").lower() for x in ("acme", "glow")) else clean_handle.replace("_", " ").title())
         icp_name = bp.get("icp_name") or ((internal_ctx["icps"] or [{}])[0].get("name") if is_ws_match and internal_ctx.get("icps") else "high-intent shoppers")
-        category = profile.get("category") or bp.get("category") or "Contemporary Lifestyle Brand"
+        category = bp.get("category") or profile.get("category") or "Contemporary Lifestyle Brand"
         best_fmt = metrics_summary["best_format"]
         worst_fmt = metrics_summary["worst_format"]
 
-        # Ensure target_link is valid and NEVER "None"
-        target_link = profile.get("website") or bp.get("website")
-        if not target_link or str(target_link).strip().lower() in ("none", "null", ""):
+        # Ensure target_link is valid and NEVER "None" or mock URL
+        target_link = bp.get("website") or profile.get("website")
+        if not target_link or any(x in str(target_link).lower() for x in ("acmeglow", "example.com", "none", "null", "")):
             if is_ws_match and internal_ctx.get("landing_pages"):
                 target_link = internal_ctx["landing_pages"][0].get("live_url")
-            elif is_ws_match and internal_ctx.get("domain_url"):
+            elif is_ws_match and internal_ctx.get("domain_url") and not any(x in str(internal_ctx.get("domain_url")).lower() for x in ("acmeglow", "example.com")):
                 target_link = internal_ctx["domain_url"]
             else:
                 target_link = f"https://www.{clean_handle.replace('_', '')}.com"
-        if not target_link or str(target_link).strip().lower() in ("none", "null", ""):
+        if not target_link or any(x in str(target_link).lower() for x in ("acmeglow", "example.com", "none", "null", "")):
             target_link = f"https://instagram.com/{clean_handle}"
 
         # High-converting strategic bio suggestions tailored to industry
@@ -1223,9 +1234,11 @@ class InstagramAuditAgent:
             )
             llm_res, _ = GeminiProvider.generate_json(prompt=prompt, system_instruction="You are a Socialinsider-grade Instagram Strategist & AI CMO.")
             if isinstance(llm_res, dict) and isinstance(llm_res.get("priority_actions"), list):
+                raw_bio = str(llm_res.get("suggested_bio") or "").strip()
+                final_bio = suggested_bio if (not raw_bio or any(x in raw_bio.lower() for x in ("acmeglow", "acme", "example.com", "none", "dm 'start'"))) else raw_bio
                 return {
                     "executive_summary": str(llm_res.get("executive_summary") or ""),
-                    "suggested_bio": str(llm_res.get("suggested_bio") or suggested_bio),
+                    "suggested_bio": final_bio,
                     "priority_actions": llm_res["priority_actions"][:6],
                     "next_7_posts": llm_res.get("next_7_posts") or self._default_next_7_posts(brand, icp_name, best_fmt, category=category, clean_handle=clean_handle),
                     "amplification_plan": self._build_amplification_plan(post_analyses, internal_ctx, brand_profile=bp),

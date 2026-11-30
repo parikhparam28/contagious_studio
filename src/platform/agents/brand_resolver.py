@@ -228,7 +228,11 @@ def resolve_brand_profile(
             return prof
 
     # 3. If internal workspace matches and has real Brand DNA onboarded (not default Acmeglow)
-    if internal_ctx and internal_ctx.get("brand_name") and "acmeglow" not in internal_ctx["brand_name"].lower():
+    ws_name = (internal_ctx.get("brand_name") if internal_ctx else "") or ""
+    is_mock_ws = any(x in ws_name.lower() for x in ("acme", "glow", "default", "skincare"))
+    clean_ws_slug = re.sub(r"[^a-z0-9]", "", ws_name.lower())
+    is_handle_match = bool(ws_name and clean_ws_slug and (key in clean_ws_slug or clean_ws_slug in key))
+    if internal_ctx and ws_name and not is_mock_ws and is_handle_match:
         b_name = internal_ctx["brand_name"]
         cat = "D2C Brand & Ecommerce"
         return {
