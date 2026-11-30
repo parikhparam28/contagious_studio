@@ -1113,16 +1113,14 @@ class PlatformDatabase:
                 d["internal_alignment"] = json.loads(d.pop("internal_alignment_json"))
                 d["recommendations"] = json.loads(d.pop("recommendations_json"))
 
-                # Ensure cmo_intelligence is attached
-                cmo = d["recommendations"].get("cmo_intelligence")
-                if not cmo:
-                    try:
-                        from src.platform.agents.brand_resolver import resolve_brand_profile, build_cmo_performance_intelligence
-                        bp = resolve_brand_profile(d.get("handle", ""))
-                        cmo = build_cmo_performance_intelligence(bp, d["metrics_summary"], d["post_analyses"])
-                        d["recommendations"]["cmo_intelligence"] = cmo
-                    except Exception:
-                        pass
+                # Ensure fresh, calibrated cmo_intelligence is attached
+                try:
+                    from src.platform.agents.brand_resolver import resolve_brand_profile, build_cmo_performance_intelligence
+                    bp = resolve_brand_profile(d.get("handle", ""))
+                    cmo = build_cmo_performance_intelligence(bp, d["metrics_summary"], d["post_analyses"])
+                    d["recommendations"]["cmo_intelligence"] = cmo
+                except Exception:
+                    cmo = d["recommendations"].get("cmo_intelligence")
                 d["cmo_intelligence"] = cmo
                 out.append(d)
             return out

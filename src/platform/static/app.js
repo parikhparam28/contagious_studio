@@ -43,6 +43,17 @@ function toList(val) {
   return [String(val)];
 }
 
+function cleanFormatName(fmt) {
+  if (!fmt) return "-";
+  const m = {
+    CAROUSEL_ALBUM: "Carousels",
+    REELS: "Reels",
+    IMAGE: "Single Images",
+    STORIES: "Stories",
+  };
+  return m[fmt] || String(fmt).replace(/_/g, " ");
+}
+
 function authHeaders() {
   const h = { "Content-Type": "application/json" };
   if (appState.authToken) h["Authorization"] = `Bearer ${appState.authToken}`;
@@ -1920,7 +1931,7 @@ function renderInstagramReport(audit) {
       </div>
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
         <div class="muted-xs">Best Format</div>
-        <strong style="font-size:1.05rem;">${escapeHtml(ms.best_format || "REELS")}</strong>
+        <strong style="font-size:1.05rem;">${escapeHtml(cleanFormatName(ms.best_format || "REELS"))}</strong>
       </div>
     </div>
     <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
@@ -2093,12 +2104,12 @@ function renderInstagramReport(audit) {
   wrap.innerHTML = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
       <button type="button" data-ig-tab="overview" onclick="switchIgSubTab('overview')" class="btn-accent">Overview &amp; Bio</button>
-      <button type="button" data-ig-tab="strategy" onclick="switchIgSubTab('strategy')" class="btn-ghost">CMO Strategy, STP &amp; ICP</button>
+      <button type="button" data-ig-tab="strategy" onclick="switchIgSubTab('strategy')" class="btn-ghost">Brand Strategy &amp; Customer Segments</button>
       <button type="button" data-ig-tab="keywords" onclick="switchIgSubTab('keywords')" class="btn-ghost">Keywords &amp; Products</button>
-      <button type="button" data-ig-tab="patterns" onclick="switchIgSubTab('patterns')" class="btn-ghost">Patterns &amp; Content IPs</button>
+      <button type="button" data-ig-tab="patterns" onclick="switchIgSubTab('patterns')" class="btn-ghost">Retention Patterns &amp; Series</button>
       <button type="button" data-ig-tab="next_post" onclick="switchIgSubTab('next_post')" class="btn-ghost">Next Post Anatomy &amp; Brief</button>
       <button type="button" data-ig-tab="calendar" onclick="switchIgSubTab('calendar')" class="btn-ghost">14-Day Calendar &amp; Scheduler</button>
-      <button type="button" data-ig-tab="performance" onclick="switchIgSubTab('performance')" class="btn-ghost">Performance Whitelisting</button>
+      <button type="button" data-ig-tab="performance" onclick="switchIgSubTab('performance')" class="btn-ghost">Paid Ads &amp; Amplification</button>
       <button type="button" data-ig-tab="competitors" onclick="switchIgSubTab('competitors')" class="btn-ghost">Competitors &amp; Benchmarks</button>
       <button type="button" data-ig-tab="posts" onclick="switchIgSubTab('posts')" class="btn-ghost">All Posts (${posts.length})</button>
     </div>
@@ -2411,17 +2422,17 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 7: PERFORMANCE WHITELISTING -->
+    <!-- TAB 7: PAID PERFORMANCE & AMPLIFICATION -->
     <div class="ig-panel" data-ig-panel="performance" style="display:none;gap:18px;">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Paid Performance Marketing &amp; Organic Whitelisting Matrix</div>
+          <div class="card-title">Paid Performance Marketing &amp; Ad Boosting Matrix</div>
           <span class="pill-mode">Meta Ads Ready</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
             <div class="muted-xs">Daily Test Budget</div>
-            <strong style="font-size:1.1rem;">$${paidPerf.daily_test_budget || 35}/day</strong>
+            <strong style="font-size:1.05rem;">${escapeHtml(paidPerf.daily_test_budget || "₹3,000 – ₹5,500/day")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
             <div class="muted-xs">Scaling ER Threshold</div>
@@ -2436,7 +2447,7 @@ function renderInstagramReport(audit) {
             <strong style="font-size:1.1rem;">${paidPerf.fatigue_threshold || "14 - 21 days"}</strong>
           </div>
         </div>
-        <div class="row-item"><strong>Whitelisting Criteria:</strong> ${escapeHtml(paidPerf.whitelisting_criteria || "")}</div>
+        <div class="row-item"><strong>Ad Boosting Criteria:</strong> ${escapeHtml(paidPerf.whitelisting_criteria || "")}</div>
         <div class="row-item"><strong>Targeting Audiences:</strong> ${escapeHtml(paidPerf.targeting_audiences || "")}</div>
       </div>
 
@@ -2488,9 +2499,9 @@ function renderInstagramReport(audit) {
         <div class="card-head" style="flex-wrap:wrap;">
           <div class="card-title">All ${posts.length} Posts Analyzed</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <select id="ig-filter-format" onchange="filterIgPostsTable()"><option value="">All Formats</option>${uniqFmts.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("")}</select>
+            <select id="ig-filter-format" onchange="filterIgPostsTable()"><option value="">All Formats</option>${uniqFmts.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(cleanFormatName(f))}</option>`).join("")}</select>
             <select id="ig-filter-pillar" onchange="filterIgPostsTable()"><option value="">All Pillars</option>${uniqPils.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("")}</select>
-            <select id="ig-filter-tier" onchange="filterIgPostsTable()"><option value="">All Tiers</option><option value="Top Winner">Top Winner</option><option value="Solid">Solid</option><option value="Underperformer">Underperformer</option></select>
+            <select id="ig-filter-tier" onchange="filterIgPostsTable()"><option value="">All Tiers</option><option value="Top Winner">Top Winner</option><option value="Solid">Solid</option><option value="Needs Optimization">Needs Optimization</option></select>
             <input type="text" id="ig-filter-search" oninput="filterIgPostsTable()" placeholder="Search captions or fixes..." style="width:180px;" />
           </div>
         </div>
@@ -2501,6 +2512,16 @@ function renderInstagramReport(audit) {
           </table>
         </div>
       </div>
+    </div>
+
+    <!-- PLAIN-ENGLISH MARKETING GLOSSARY -->
+    <div style="margin-top:16px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.8rem;color:var(--muted);line-height:1.6;">
+      <strong>Plain-English Marketing Glossary:</strong>
+      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments) divided by follower count &bull;
+      <strong>Save Rate:</strong> Bookmarks divided by total reach (proven leading indicator of buying intent) &bull;
+      <strong>Carousels:</strong> Multi-slide swipe posts &bull;
+      <strong>Series:</strong> Recurring weekly video franchises &bull;
+      <strong>Ad Boosting:</strong> Putting Meta ad spend behind proven organic winners to scale sales profitably.
     </div>
   `;
   switchIgSubTab(activeIgSubTab);

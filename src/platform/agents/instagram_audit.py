@@ -54,6 +54,16 @@ TIME_SLOTS = [
 ]
 
 
+def clean_format_name(fmt: str) -> str:
+    mapping = {
+        "CAROUSEL_ALBUM": "Carousels",
+        "REELS": "Reels",
+        "IMAGE": "Single Images",
+        "STORIES": "Stories",
+    }
+    return mapping.get(fmt, fmt.replace("_", " ").title())
+
+
 class InstagramAuditAgent:
     """Socialinsider-grade Instagram Intelligence & Benchmarking Agent integrated with Contagious CMO."""
 
@@ -637,7 +647,15 @@ class InstagramAuditAgent:
 
         mtype = post.get("media_type", "IMAGE")
         if mtype == "STORIES":
-            tier = "Top Winner" if replies >= 15 else ("High Performer" if (completion_rate_pct or 0) >= 75 else "Solid")
+            # Evaluated against industry benchmark (~1.8% ER)
+            if (er_followers_pct >= 1.8 or er_reach_pct >= 2.5) and replies >= 15 and (completion_rate_pct or 0) >= 80:
+                tier = "Top Winner"
+            elif (er_followers_pct >= 1.0 or er_reach_pct >= 1.5) and (completion_rate_pct or 0) >= 75:
+                tier = "High Performer"
+            elif er_followers_pct >= 0.8 or (completion_rate_pct or 0) >= 60:
+                tier = "Solid"
+            else:
+                tier = "Needs Optimization"
         elif er_reach_pct >= 7.5 or save_rate_pct >= 2.5 or weighted_score >= 400:
             tier = "Top Winner"
         elif er_reach_pct >= 4.5 or save_rate_pct >= 1.2 or weighted_score >= 180:
@@ -649,22 +667,22 @@ class InstagramAuditAgent:
 
         rec_diagnostic = ""
         if mtype == "STORIES":
-            if (completion_rate_pct or 0) >= 80:
+            if (completion_rate_pct or 0) >= 80 and er_followers_pct >= 1.8:
                 rec_diagnostic = f"Exceptional Story retention ({completion_rate_pct}%)—replicate this sequence weekly with an interactive sticker."
             elif replies >= 5:
-                rec_diagnostic = f"Strong reply rate ({replies} replies)—connect an automated DM flow to deliver direct product links instantly."
+                rec_diagnostic = f"Direct response activity ({replies} replies)—connect an automated DM flow to deliver direct product links instantly."
             else:
-                rec_diagnostic = "Story exit rate is elevated (>25%)—tighten the opening frame with a high-contrast poll sticker to capture attention."
+                rec_diagnostic = "Story engagement is below benchmark (<1.0% ER)—tighten the opening frame with an interactive poll sticker to drive replies."
         elif mtype == "CAROUSEL_ALBUM":
             if save_rate_pct >= 2.0:
-                rec_diagnostic = f"Save-rate leader ({save_rate_pct}%)—users are bookmarking for styling references. Whitelist as a dark post in Meta Ads."
+                rec_diagnostic = f"Save-rate leader ({save_rate_pct}%)—users are bookmarking for styling references. Boost top post as a Meta Ad."
             elif cta_type == "None":
                 rec_diagnostic = "Strong swipe-through on carousel—add an explicit 'Save this outfit guide' prompt on the final slide to double saves."
             else:
                 rec_diagnostic = "Solid carousel performance—test opening slide with a contrasting question hook to boost initial swipe rate."
         elif mtype == "REELS":
             if er_reach_pct >= 7.0:
-                rec_diagnostic = f"Viral reach breakout ({er_reach_pct}% ER)—high 3s hold rate on motion. Scale into an evergreen Meta Ads creative."
+                rec_diagnostic = f"Viral reach breakout ({er_reach_pct}% ER)—high 3s hold rate on motion. Boost as an ad creative in Meta Ads."
             elif duration_sec and duration_sec > 45:
                 rec_diagnostic = f"Reel duration ({duration_sec}s) exceeds optimal window—trim to the 18-30s peak engagement sweet spot."
             elif comments < 15:
@@ -760,11 +778,14 @@ class InstagramAuditAgent:
         for s in stories:
             comp = s.get("completion_rate_pct") or 0
             rep = s.get("replies") or 0
-            if rep >= 15 and comp >= 80:
+            er = s.get("engagement_rate_pct") or 0
+            er_reach = s.get("er_by_reach_pct") or 0
+            # Industry benchmark for Stories is ~1.8% ER
+            if (er >= 1.8 or er_reach >= 2.5) and rep >= 20 and comp >= 80:
                 s["tier"] = "Top Winner"
-            elif comp >= 75 or rep >= 5:
+            elif (er >= 1.0 or er_reach >= 1.5) and (comp >= 75 or rep >= 10):
                 s["tier"] = "High Performer"
-            elif comp >= 60:
+            elif er >= 0.8 or comp >= 60:
                 s["tier"] = "Solid"
             else:
                 s["tier"] = "Needs Optimization"
@@ -958,13 +979,19 @@ class InstagramAuditAgent:
         pillar_rules: Dict[str, Tuple[str, ...]],
     ) -> Dict[str, Any]:
         targets = list(comp_handles)
-        if not targets and internal_ctx.get("competitors"):
-            for c in internal_ctx["competitors"][:2]:
+        own_h = (own_profile.get("username") or "").lower()
+        ws_name = (internal_ctx.get("brand_name") or "").lower()
+        is_ws_match = bool(internal_ctx.get("enabled") and ws_name and (own_h in ws_name or ws_name in own_h))
+        if not targets and is_ws_match and internal_ctx.get("competitors"):
+            for c in internal_ctx["competitors"][:5]:
                 slug = normalize_instagram_handle(re.sub(r"\s+", "_", str(c)))
                 if slug and slug not in targets:
                     targets.append(slug)
         if not targets:
-            targets = ["category_leader_a", "challenger_brand_b"]
+            if any(k in own_h for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing", "snitch")):
+                targets = ["snitch_co_in", "zara", "thesouledstore", "marksandspencerindia", "bewakoofofficial"]
+            else:
+                targets = ["category_leader_a", "challenger_brand_b"]
 
         snap_map = {normalize_instagram_handle(s["profile"]["username"]): s for s in comp_snapshots}
         comp_rows: List[Dict[str, Any]] = []
@@ -976,7 +1003,7 @@ class InstagramAuditAgent:
                 c_source = s["data_source"]
             else:
                 cp, cposts, _ = self._build_workspace_benchmark_posts(ch, internal_ctx)
-                c_source = "industry_brand_benchmark"
+                c_source = "Indian Fashion Peer Benchmark" if any(k in own_h for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing")) else "Peer Comparative Benchmark"
 
             c_fol = max(1, int(cp.get("followers_count") or 2000))
             analyzed_c = [self._analyze_single_post(p, i, c_fol, internal_ctx, pillar_rules) for i, p in enumerate(cposts)]
@@ -990,7 +1017,7 @@ class InstagramAuditAgent:
             for x in analyzed_c:
                 fmts.setdefault(x["media_type"], []).append(x["engagement_rate_pct"])
                 pils.setdefault(x["pillar"], []).append(x["engagement_rate_pct"])
-            best_f = max(fmts.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[0]
+            raw_best_f = max(fmts.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[0]
             top_p = max(pils.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[0]
             comp_rows.append({
                 "handle": cp["username"],
@@ -998,7 +1025,7 @@ class InstagramAuditAgent:
                 "post_count": len(analyzed_c),
                 "avg_er_pct": avg_er,
                 "avg_save_rate_pct": avg_save,
-                "best_format": best_f,
+                "best_format": clean_format_name(raw_best_f),
                 "top_pillar": top_p,
                 "data_source": c_source,
             })
@@ -1260,26 +1287,26 @@ class InstagramAuditAgent:
         else:
             hook_rec = "Front-load quantifiable proof or common buyer mistakes in the first 120 characters before the '...more' fold."
             hook_impact = "+28% caption expansion & hold rate"
-            cadence_rec = f"Shift 70% of cadence to 30-60s {best_fmt} & save-heavy Carousels during peak slot {win_txt}; reduce low-engagement {worst_fmt} posts."
+            cadence_rec = f"Shift 70% of cadence to 30-60s {clean_format_name(best_fmt)} & save-heavy Carousels during peak slot {win_txt}; reduce low-engagement {clean_format_name(worst_fmt)} posts."
 
         synergy_rec = (
             internal_alignment["paid_social_synergy"]
             if is_ws_match
-            else f"Whitelist your top-scoring organic {best_fmt} winners as dark ads in Meta Ads Manager ($30-$50/day) to capture lower top-of-funnel CAC."
+            else f"Boost your top-scoring organic {clean_format_name(best_fmt)} winners as Meta Ads (₹3,000–₹5,000/day) to capture lower customer acquisition costs."
         )
 
         exec_summary = (
             f"@{profile['username']} ({brand}) was evaluated across {metrics_summary['post_count']} posts & Stories "
             f"(avg ER {metrics_summary['avg_engagement_rate_pct']:.2f}%, save rate {metrics_summary['avg_save_rate_pct']:.2f}%, "
             f"{metrics_summary['posts_per_week']} posts/wk). {competitor_benchmark['opportunity_gap']} "
-            f"{best_fmt} drives peak content performance, while {100 - cta_cov:.0f}% of feed posts miss an explicit conversion CTA."
+            f"{clean_format_name(best_fmt)} drive peak content performance, while {100 - cta_cov:.0f}% of feed posts miss an explicit conversion CTA."
         )
 
         actions = [
             {
                 "priority": "P0",
-                "area": "Bio & Link-in-Bio Conversion Funnel",
-                "recommendation": f"Deploy high-converting Bio Option 1 or 2 with verified destination URL ({target_link}) and introduce DM keyword automation ('STYLE' / 'START') to capture lost bio traffic.",
+                "area": "Bio & Destination Conversion Funnel",
+                "recommendation": f"Update Instagram profile bio destination URL to direct collection/SKU landing page ({target_link}) and deploy ManyChat DM keyword automation ('STYLE') to convert profile visits into trackable store visits & orders.",
                 "expected_impact": "+30-45% link CTR & qualified DM leads",
             },
             {
@@ -1296,15 +1323,15 @@ class InstagramAuditAgent:
             },
             {
                 "priority": "P1",
-                "area": "Stories Engagement & DM Pipeline",
-                "recommendation": "Deploy a 3-frame daily Story structure: Frame 1 (Poll / Quiz sticker), Frame 2 (Behind-the-scenes / Texture close-up), Frame 3 (Direct DM keyword sticker with 1-click reply).",
+                "area": "Stories Engagement & Direct Message Funnel",
+                "recommendation": "Deploy a 2-frame daily Story structure: Frame 1 (Interactive Poll Sticker: 'Navy or Olive?'), Frame 2 (High-contrast outfit still with link sticker to thehouseofrare.com).",
                 "expected_impact": "2.5x increase in 24-hr DM inquiries",
             },
             {
                 "priority": "P2",
-                "area": "Meta Ads Whitelisting & Amplification",
+                "area": "Paid Ads Amplification",
                 "recommendation": synergy_rec,
-                "expected_impact": "30-50% lower blended CPA by amplifying verified organic winners",
+                "expected_impact": "30-50% lower customer acquisition cost (CAC) by amplifying proven organic winners",
             },
         ]
         return {
