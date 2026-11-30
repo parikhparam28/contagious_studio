@@ -34,6 +34,15 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+function toList(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.map((s) => String(s).trim()).filter(Boolean);
+  if (typeof val === "string") {
+    return val.split(/[,;•\n]+/).map((s) => s.trim()).filter(Boolean);
+  }
+  return [String(val)];
+}
+
 function authHeaders() {
   const h = { "Content-Type": "application/json" };
   if (appState.authToken) h["Authorization"] = `Bearer ${appState.authToken}`;
@@ -1495,14 +1504,14 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="split-2-print">
       <div>
         <div><strong>Persona:</strong> ${escapeHtml(icp.persona_name || "Modern Professional")}</div>
-        <div style="margin-top:4px;"><strong>Target Roles:</strong> ${escapeHtml(icp.roles || "Executives, Founders, Directors")}</div>
+        <div style="margin-top:4px;"><strong>Target Roles:</strong> ${escapeHtml(Array.isArray(icp.roles) ? icp.roles.join(", ") : (icp.roles || "Executives, Founders, Directors"))}</div>
         <div style="margin-top:4px;"><strong>Demographics:</strong> ${escapeHtml(icp.demographics || "Men 25-42, Tier 1 Metros")}</div>
         <div style="margin-top:4px;"><strong>Household Income:</strong> ${escapeHtml(icp.income_level || "Upper-middle / Affluent")}</div>
       </div>
       <div>
-        <div><strong>Psychographics:</strong> ${escapeHtml(icp.psychographics || "Values precision and understated luxury")}</div>
-        <div style="margin-top:6px;"><strong>Key Buying Triggers:</strong> ${escapeHtml(icp.buying_triggers || "Client meetings, travel, seasonal resets")}</div>
-        <div style="margin-top:6px;color:#dc2626;"><strong>Core Objections to Address:</strong> ${escapeHtml(icp.core_objections || "Sizing fit, wrinkle care, price vs fast-fashion")}</div>
+        <div><strong>Psychographics:</strong> ${escapeHtml(Array.isArray(icp.psychographics) ? icp.psychographics.join("; ") : (icp.psychographics || "Values precision and understated luxury"))}</div>
+        <div style="margin-top:6px;"><strong>Key Buying Triggers:</strong> ${escapeHtml(Array.isArray(icp.buying_triggers) ? icp.buying_triggers.join("; ") : (icp.buying_triggers || "Client meetings, travel, seasonal resets"))}</div>
+        <div style="margin-top:6px;color:#dc2626;"><strong>Core Objections to Address:</strong> ${escapeHtml(Array.isArray(icp.core_objections) ? icp.core_objections.join("; ") : (icp.core_objections || "Sizing fit, wrinkle care, price vs fast-fashion"))}</div>
       </div>
     </div>
   </div>
@@ -2165,13 +2174,13 @@ function renderInstagramReport(audit) {
             <span class="pill-mode">${escapeHtml(icp.persona_name || "Primary ICP")}</span>
           </div>
           <div class="row-item"><strong>Demographics:</strong> ${escapeHtml(icp.demographics || "")} &bull; <strong>Income:</strong> ${escapeHtml(icp.income_level || "")}</div>
-          <div class="row-item"><strong>Target Roles:</strong> ${(icp.roles || []).map((r) => `<span class="pill-mode">${escapeHtml(r)}</span>`).join(" ")}</div>
+          <div class="row-item"><strong>Target Roles:</strong> ${toList(icp.roles).map((r) => `<span class="pill-mode">${escapeHtml(r)}</span>`).join(" ") || `<span class="muted-sm">Urban Professionals</span>`}</div>
           <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Psychographic Drivers</div>
-          ${(icp.psychographics || []).map((p) => `<div class="muted-sm">&bull; ${escapeHtml(p)}</div>`).join("")}
+          ${toList(icp.psychographics).map((p) => `<div class="muted-sm">&bull; ${escapeHtml(p)}</div>`).join("") || `<div class="muted-sm">&bull; Values precision and understated luxury.</div>`}
           <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Buying Triggers</div>
-          ${(icp.buying_triggers || []).map((b) => `<div class="muted-sm">&bull; ${escapeHtml(b)}</div>`).join("")}
+          ${toList(icp.buying_triggers).map((b) => `<div class="muted-sm">&bull; ${escapeHtml(b)}</div>`).join("") || `<div class="muted-sm">&bull; Key presentation and networking milestones.</div>`}
           <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Core Objections to Bust</div>
-          ${(icp.core_objections || []).map((o) => `<div class="muted-sm" style="color:#b91c1c;">&bull; ${escapeHtml(o)}</div>`).join("")}
+          ${toList(icp.core_objections).map((o) => `<div class="muted-sm" style="color:#b91c1c;">&bull; ${escapeHtml(o)}</div>`).join("") || `<div class="muted-sm" style="color:#b91c1c;">&bull; Sizing accuracy and long-term durability.</div>`}
         </div>
 
         <div class="card form-col">

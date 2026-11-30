@@ -825,12 +825,29 @@ def build_cmo_performance_intelligence(
 
         icp_profile = {
             "persona_name": "The Modern Sartorialist (Arjun, 31)",
-            "roles": "Product Director, Founder, Management Consultant, Creative Director",
+            "roles": [
+                "Product Director",
+                "Founder",
+                "Management Consultant",
+                "Creative Director",
+            ],
             "demographics": "Men aged 25–42; Tier-1 Metros (Mumbai, Bengaluru, Delhi-NCR, Hyderabad, Pune); Urban professionals",
             "income_level": "₹22L – ₹65L+ Annual Household Income",
-            "psychographics": "Demands immaculate personal presentation; values clean lines over ostentation; despises synthetic polyester fabrics; hates shopping mall friction.",
-            "buying_triggers": "Board presentations, quarterly summits, destination weddings, international client travel, seasonal wardrobe upgrades.",
-            "core_objections": "Sizing accuracy for athletic/tapered builds; linen wrinkle resistance during transit; fabric longevity after commercial dry-cleaning.",
+            "psychographics": [
+                "Demands immaculate personal presentation; values clean architectural lines over loud ostentation",
+                "Despises synthetic polyester fabrics; prioritizes breathable natural drape",
+                "Hates shopping mall friction; values seamless online re-ordering & predictable fits",
+            ],
+            "buying_triggers": [
+                "Board presentations & quarterly executive summits",
+                "Destination weddings & cocktail networking events",
+                "International client travel & seasonal wardrobe refreshes",
+            ],
+            "core_objections": [
+                "Sizing accuracy for athletic/tapered builds",
+                "Linen wrinkle resistance during transit",
+                "Fabric longevity after commercial dry-cleaning",
+            ],
         }
 
         stp_framework = {
@@ -983,12 +1000,23 @@ def build_cmo_performance_intelligence(
 
         icp_profile = {
             "persona_name": "The Trend-First Youth (Kabir, 21)",
-            "roles": "College Student, Aspiring Creator, Junior Designer",
+            "roles": [
+                "College Student",
+                "Aspiring Creator",
+                "Junior Designer",
+            ],
             "demographics": "Men & women 17–26 in metropolitan & tier-2 cities",
             "income_level": "₹3L – ₹10L Student / Entry-level budget",
-            "psychographics": "Obsessed with sneaker culture, anime, and viral streetwear; seeks social validation and comfort.",
-            "buying_triggers": "Weekend parties, college festivals, viral TikTok/Reels trends, payday drops.",
-            "core_objections": "Will the print wash off? Is the fabric genuinely thick/oversized?",
+            "psychographics": [
+                "Obsessed with sneaker culture, anime, and viral streetwear",
+                "Seeks peer validation, comfort, and bold oversized silhouettes",
+            ],
+            "buying_triggers": [
+                "Weekend parties, college festivals, viral Reels trends, payday drops",
+            ],
+            "core_objections": [
+                "Will the print wash off? Is the fabric genuinely thick/oversized?",
+            ],
         }
 
         stp_framework = {
@@ -1111,12 +1139,26 @@ def build_cmo_performance_intelligence(
 
         icp_profile = {
             "persona_name": "The High-Intent Value Seeker",
-            "roles": "Professionals & Discerning Consumers",
+            "roles": [
+                "Corporate Professional",
+                "Discerning Consumer",
+                "Quality Enthusiast",
+            ],
             "demographics": "Ages 25–48; Urban and metropolitan digital-native buyers",
             "income_level": "Middle to Upper-Middle Income",
-            "psychographics": "Demands genuine quality; values transparency; researches ingredients/materials before purchasing.",
-            "buying_triggers": "Frustration with low-durability alternatives; recommendation from peers; seasonal needs.",
-            "core_objections": "Is the price justified? How does this compare to standard alternatives?",
+            "psychographics": [
+                "Demands genuine quality and long-term durability",
+                "Values transparency and researches materials before purchasing",
+            ],
+            "buying_triggers": [
+                "Frustration with low-durability alternatives",
+                "Recommendations from trusted peer networks",
+                "Seasonal wardrobe/lifestyle needs",
+            ],
+            "core_objections": [
+                "Is the premium price justified?",
+                "How does this compare to standard alternatives?",
+            ],
         }
 
         stp_framework = {
