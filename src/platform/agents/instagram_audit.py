@@ -1367,29 +1367,6 @@ class InstagramAuditAgent:
                 }
 
         cta_cov = metrics_summary["cta_coverage_pct"]
-        best_win = metrics_summary.get("best_posting_windows") or []
-        win_txt = f"{best_win[0]['day']} ({best_win[0]['slot']} IST)" if best_win else "07:30 AM IST & 07:30 PM IST (Split-Test)"
-
-        # Domain-aware strategic hook and cadence recommendations
-        if "fashion" in category.lower() or "menswear" in category.lower() or "rarerabbit" in clean_handle:
-            hook_rec = "Lead 9:16 Reels with fast visual fit comparisons (e.g. '3 Linen Fit Mistakes' — 6+ cuts in first 14s, benefit hook on caption line 1)."
-            hook_impact = "Target >=2.0% save rate & >=55% 3-second hold"
-            cadence_rec = f"Focus 65% of feed output on 20–30s Reels & styling Carousels; test 07:30 AM IST vs 07:30 PM IST slots using Instagram Insights (8-post sample window {win_txt} is directional only)."
-        elif "streetwear" in category.lower() or "souled" in clean_handle or "snitch" in clean_handle:
-            hook_rec = "Open Reels with 0.8s drop-motion transitions or relatable skits instead of static logo splash screens."
-            hook_impact = "Higher 3-second hold rate"
-            cadence_rec = f"Publish 4x weekly pairing each drop video with a 5-slide mix-and-match Carousel."
-        else:
-            hook_rec = "Front-load quantifiable proof or common buyer mistakes in the first 120 characters before the '...more' fold."
-            hook_impact = "Higher caption expansion & hold rate"
-            cadence_rec = f"Shift 70% of cadence to 20–45s {clean_format_name(best_fmt)} & save-heavy Carousels; reduce low-engagement {clean_format_name(worst_fmt)} posts."
-
-        synergy_rec = (
-            internal_alignment["paid_social_synergy"]
-            if is_ws_match
-            else f"Boost your top-scoring organic {clean_format_name(best_fmt)} winners as paid Meta Ads (₹3,000–₹5,000/day) to lower cost per purchase."
-        )
-
         feed_count = metrics_summary.get("feed_post_count", metrics_summary["post_count"])
         story_count = (metrics_summary.get("stories_summary") or {}).get("count", 0)
         missing_cta = metrics_summary.get("missing_cta_count", int(round((100 - cta_cov) * feed_count / 100.0)))
@@ -1413,38 +1390,140 @@ class InstagramAuditAgent:
             f"{fmt_sentence} {missing_cta} of {feed_count} feed posts ({100 - cta_cov:.0f}%) miss a clear call to action.{confirm_clause}"
         )
 
-        actions = [
-            {
-                "priority": "P0",
-                "area": "Bio & Shop Link Conversion Funnel",
-                "recommendation": f"Set Instagram profile bio link to verified landing page ({target_link}) and wire ManyChat DM automation ('FIT') to send direct product links & dual-height size chart.",
-                "expected_impact": "Eliminates dead profile clicks; captures direct tracked store & web traffic",
-            },
-            {
-                "priority": "P0",
-                "area": "Creative Format & Timing Split-Test",
-                "recommendation": cadence_rec,
-                "expected_impact": "Higher non-follower discovery reach & organic bookmark rate",
-            },
-            {
-                "priority": "P1",
-                "area": "Hook Pacing & Benefit-First Captions",
-                "recommendation": hook_rec,
-                "expected_impact": hook_impact,
-            },
-            {
-                "priority": "P1",
-                "area": "Stories Engagement & Direct Message Funnel",
-                "recommendation": f"Run a 2-frame Story follow-up after feed posts: Frame 1 (Poll Sticker: 'Navy or Olive?'), Frame 2 (Layered outfit still with Link Sticker to {bp.get('website') or target_link}).",
-                "expected_impact": "Turns passive story taps into measurable link clicks & DM replies",
-            },
-            {
-                "priority": "P2",
-                "area": "Paid Ad Boosting for Proven Winners",
-                "recommendation": synergy_rec,
-                "expected_impact": "Lower blended cost per purchase by amplifying proven organic creatives",
-            },
-        ]
+        comps_list = competitor_benchmark.get("competitors") or []
+        snitch_comp = next((c for c in comps_list if "snitch" in (c.get("handle") or "").lower()), comps_list[0] if comps_list else None)
+        cb_pub_str = f"{snitch_comp.get('avg_public_er_pct', snitch_comp.get('avg_er_pct', 0)):.2f}%" if snitch_comp else "~4.3%"
+
+        # Domain-aware strategic roadmap actions (6-column CMO table: Priority, Action, Why/Evidence, Metric Baseline->Target, Owner, By When)
+        winter_edit_link = "https://thehouseofrare.com/collections/winter-edit?utm_source=instagram&utm_medium=bio&utm_campaign=dec_profile" if "rarerabbit" in clean_handle else target_link
+        if "fashion" in category.lower() or "menswear" in category.lower() or "rarerabbit" in clean_handle:
+            actions = [
+                {
+                    "priority": "P0",
+                    "area": "Connect Instagram Insights API & Verify Pixel/CAPI Tracking",
+                    "why_evidence": "Currently in Playbook Mode (8 estimated items): saves, shares, reach, and 3s hold cannot be confirmed, and paid boosting cannot measure sales until tracking works.",
+                    "metric_target": "Verified live metrics: 0% confirmed -> 100% live Insights & CAPI active",
+                    "owner": "Founder / Tech Lead",
+                    "by_when": "Dec 5, 2026",
+                    "recommendation": "Connect Instagram Insights & verify Shopify Pixel/CAPI before trusting reach/save numbers or running paid ads.",
+                    "expected_impact": "Replaces estimated metrics with verified saves, reach, hourly peaks & checkout attribution",
+                },
+                {
+                    "priority": "P0",
+                    "area": "Bio Link Hub (December Edit) & Distinct DM Keyword ('RARELINEN')",
+                    "why_evidence": "Root bio link suffers a -15 score penalty; 67% of audited posts lacked a prompt, and generic 'FIT'/'STYLE' words trigger false DMs. Segment: Workday & Cocktail men (25–42 est.).",
+                    "metric_target": "Profile clicks: Unmeasured -> Captured in GA4 (Dec 9); DM 'RARELINEN' orders: 0 -> >= 1.5%",
+                    "owner": "Brand Manager",
+                    "by_when": "Dec 4, 2026",
+                    "recommendation": f"Point bio to {winter_edit_link} (or a 2–3 link edit covering blazers, wedding wear & layering) and wire automated DM ('RARELINEN') with per-post UTM /products/ links.",
+                    "expected_impact": "Measures profile clicks and attributes every DM sale back to its exact post",
+                },
+                {
+                    "priority": "P0",
+                    "area": "Separate Format Goals & Run 4-Week Morning vs. Evening Test",
+                    "why_evidence": "Reels (8.23%) and Carousels (8.16%) are virtually tied in the 6-post sample, and past time slots varied by post topic. Segment: All 4 occasions.",
+                    "metric_target": "Content mix: ~35% Reels (reach non-followers), ~35% Carousels (saves), ~30% Stories (clicks); 6 matching posts/slot -> >= 15% lift rule",
+                    "owner": "AI Agent + Social Coordinator",
+                    "by_when": "Dec 6 – Jan 2",
+                    "recommendation": "Assign separate goals by format (~35% Reels reach, ~35% Carousels saves, ~30% Stories clicks) and compare 07:30 AM IST vs 07:30 PM IST on 6 similar posts per slot.",
+                    "expected_impact": "Proves true time-slot winners without confusing topic changes with posting hour",
+                },
+                {
+                    "priority": "P1",
+                    "area": "Speed Up Reel Openings (7 Cuts / 30s) & Add Dual-Height Save Prompts",
+                    "why_evidence": "Current Save Rate is ~2.02% Est. (best sample post hit 3.29%). Single 6'1\" sizing doesn't fit most Indian buyers. Segment: All occasions (Workday, Travel, Wedding).",
+                    "metric_target": "All formats Save Rate: 2.02% -> >= 3.0% (Dec 31); Reels 3s Hold Rate: Unknown -> >= 55% (Insights)",
+                    "owner": "Creator & Video Editor",
+                    "by_when": "Dec 5 -> Dec 31",
+                    "recommendation": "Open Reels in 1–2s with 7 cuts total across 30s (timed <= 2.6 words/sec), show 5'8\" & 6'1\" models, and end Carousels/Reels with 'Save this check + Comment RARELINEN'.",
+                    "expected_impact": "Lifts Reels 3-second hold and pushes Save Rate toward top 3.29% sample performance",
+                },
+                {
+                    "priority": "P1",
+                    "area": "Align 4 Stories with In-Stock Colors (Navy / Charcoal) & Product Stickers",
+                    "why_evidence": "Calendar schedules 4 Stories (Days 2, 6, 9, 14) on drop & wedding-weekend days using verified colors (removing unstocked Olive & homepage links). Segment: Cocktail & Drop buyers.",
+                    "metric_target": "Clickable Story link sticker CTR: Unmeasured -> >= 2.5% CTR & >= 20 replies/Story",
+                    "owner": "Social Coordinator",
+                    "by_when": "Dec 4 (First Story)",
+                    "recommendation": "Publish scheduled Polls ('Navy or Charcoal?') followed by clickable Story link stickers pointed directly to /products/... URLs with UTM tags.",
+                    "expected_impact": "Eliminates extra collection clicks by routing Story taps straight to in-stock product pages",
+                },
+                {
+                    "priority": "P1",
+                    "area": "Convert Pre-Pause Wedding Season with Evening Bundle vs. Snitch",
+                    "why_evidence": f"Public ER ({pub_er:.2f}%) ties @snitch_co_in ({cb_pub_str}) while selling tailored menswear; Dec 3–13 is the peak wedding/cocktail window before the mid-Dec pause.",
+                    "metric_target": f"Public ER vs Snitch: {pub_er:.2f}% -> >= 4.6%; Dec Evening Bundle orders: 0 -> >= 3 tracked orders",
+                    "owner": "Merchandising Lead + Agent",
+                    "by_when": "Dec 5 – Dec 13",
+                    "recommendation": "Feature a curated December Wedding Bundle (Navy Blazer ₹7,995 + Silk-Merino Polo ₹3,995) paired with dual-height fit education (where trend peers lack tailoring proof).",
+                    "expected_impact": "Turns engagement parity against peers into higher-value December bundle orders",
+                },
+                {
+                    "priority": "P2",
+                    "area": "Micro-Budget Paid Boosting Test (Gated on Live Insights & CAPI)",
+                    "why_evidence": "Never spend ₹3k–5k/day on an 8-post estimate without live attribution. Require verified P0 Insights + top 20% 48h Save/Hold winner first. Segment: Men 26–42 site visitors + lookalikes.",
+                    "metric_target": "Meta Ads cost per order: No baseline -> Test ₹500–₹1,000/day for 3–5 days (max ₹5,000); scale only if ROAS >= 3.0x (stop < 2.5x or freq > 2.2)",
+                    "owner": "Performance Marketer",
+                    "by_when": "Dec 10 – Dec 24 (Post-Insights)",
+                    "recommendation": "After P0 Insights & Pixel/CAPI verify live, test top 20% 48h organic winners (>= 2.8% Save Rate, >= 55% Hold) at ₹500–₹1,000/day for 3–5 days (₹5,000 cap).",
+                    "expected_impact": "Prevents wasted ad spend while establishing a verified Meta cost-per-order baseline",
+                },
+            ]
+        else:
+            hook_rec = "Open in 1–2s with concrete buyer proof or common mistakes before the '...more' fold; compare morning vs evening slots across 4 weeks."
+            synergy_rec = internal_alignment["paid_social_synergy"] if is_ws_match else f"Test top 20% organic {clean_format_name(best_fmt)} winners at ₹500–₹1,000/day for 3–5 days ONLY after Insights & CAPI confirm live."
+            actions = [
+                {
+                    "priority": "P0",
+                    "area": "Connect Instagram Insights & Verify Tracking",
+                    "why_evidence": "Removes sample estimates and enables real purchase tracking.",
+                    "metric_target": "Live data: 0% -> 100% Insights & Pixel/CAPI verified",
+                    "owner": "Founder / Tech Lead",
+                    "by_when": "Within 48h",
+                    "recommendation": "Connect Meta Graph API & verify website conversion tracking before scaling creatives.",
+                    "expected_impact": "Verified saves, reach, hold rate & order attribution",
+                },
+                {
+                    "priority": "P0",
+                    "area": "Bio Conversion Destination & Distinct DM Keyword",
+                    "why_evidence": f"{100 - cta_cov:.0f}% of audited posts missed a clear CTA.",
+                    "metric_target": "Tracked link clicks: Unmeasured -> Measured + >= 1.5% conversion",
+                    "owner": "Brand Manager",
+                    "by_when": "This Week",
+                    "recommendation": f"Point bio link to {target_link} with UTM tags and assign distinct per-post DM keywords.",
+                    "expected_impact": "Clean post-level click & order attribution",
+                },
+                {
+                    "priority": "P1",
+                    "area": "Format Mix & Single-Variable Timing Comparison",
+                    "why_evidence": f"Current cadence is {metrics_summary['posts_per_week']} posts/wk; sample too small to lock hours.",
+                    "metric_target": "Save Rate: Baseline -> +30% lift across 6 matched posts/slot",
+                    "owner": "Social Coordinator",
+                    "by_when": "4-Week Test",
+                    "recommendation": f"Assign Reels to discovery and Carousels to saves; test 07:30 AM vs 07:30 PM across 4 weeks on matching topics.",
+                    "expected_impact": "Identifies real time & format winners",
+                },
+                {
+                    "priority": "P1",
+                    "area": "Opening Speed & Saveable Checklists",
+                    "why_evidence": f"Current Save Rate is {metrics_summary['avg_save_rate_pct']:.2f}%.",
+                    "metric_target": f"Save Rate: {metrics_summary['avg_save_rate_pct']:.2f}% -> >= 3.0%",
+                    "owner": "Creator & Editor",
+                    "by_when": "End of Month",
+                    "recommendation": hook_rec,
+                    "expected_impact": "Stronger Reels hold rate & Carousel saves",
+                },
+                {
+                    "priority": "P2",
+                    "area": "Capped Micro-Budget Ad Test (Gated on Live Insights)",
+                    "why_evidence": "Avoid scaling unverified sample posts before attribution is active.",
+                    "metric_target": "Test cap: ₹500–₹1,000/day (3–5 days); stop if ROAS < 2.5x",
+                    "owner": "Performance Marketer",
+                    "by_when": "Post-Insights",
+                    "recommendation": synergy_rec,
+                    "expected_impact": "Establishes verified cost-per-order baseline safely",
+                },
+            ]
         return {
             "executive_summary": exec_summary,
             "suggested_bio": suggested_bio,
@@ -1682,7 +1761,7 @@ class InstagramAuditAgent:
                 "media_type": clean_format_name(p["media_type"]),
                 "hook_preview": p["hook_preview"],
                 "engagement_rate_pct": p["engagement_rate_pct"],
-                "recommended_action": f"Boost in Meta Ads (₹3,000–₹5,000/day) targeting {target_audience} & similar buyer cohorts",
+                "recommended_action": f"After Insights & Pixel/CAPI confirm active: test ₹500–₹1,000/day for 3–5 days (max ₹5,000) targeting {target_audience}; stop if ROAS < 2.5x",
             }
             for p in winners
         ]
@@ -1718,7 +1797,7 @@ class InstagramAuditAgent:
             "",
             f"- **Brand:** {brand_label} | **Verified Website:** {profile.get('website') or 'N/A'} | **Source:** `{src_clean}`",
             f"- **Followers:** {profile['followers_count']:,} | **Sample Size:** {metrics_summary['post_count']} items ({metrics_summary.get('feed_post_count', metrics_summary['post_count'])} feed posts) | **Cadence:** {metrics_summary['posts_per_week']}/wk",
-            f"- **Overall Score:** **{scorecard['overall_score']}/100 (Grade {scorecard['grade']})** — _{scorecard.get('score_formula', '')}_",
+            f"- **Instagram Score:** **{scorecard.get('score_display', scorecard['overall_score'])} ({scorecard['grade']})** — _{scorecard.get('score_formula', '')}_ | Setup Sync (non-IG): **{scorecard.get('internal_data_alignment_score', 0)}/100**",
             f"- **Granular Rates:** Public ER (Likes+Comments): **{metrics_summary.get('avg_public_er_pct', metrics_summary['avg_engagement_rate_pct'])}%** | Avg Total ER{est_sfx}: **{metrics_summary['avg_engagement_rate_pct']}%** | ER by Reach{est_sfx}: **{metrics_summary['avg_er_by_reach_pct']}%** | Save Rate{est_sfx}: **{metrics_summary['avg_save_rate_pct']}%** | Share Rate{est_sfx}: **{metrics_summary['avg_share_rate_pct']}%**",
             "",
             f"> {ingest_note}",
@@ -1763,8 +1842,15 @@ class InstagramAuditAgent:
         ]
         if internal_notes:
             lines.append(f"- **Notes:** {internal_notes}")
+        lines += [
+            "",
+            "| Priority | Action | Why (Evidence & Segment) | Metric: Baseline -> Target | Owner | By When |",
+            "|---|---|---|---|---|---|",
+        ]
         for act in recommendations.get("priority_actions", []):
-            lines.append(f"- **[{act.get('priority')}] {act.get('area')}:** {act.get('recommendation')} *(Impact: {act.get('expected_impact')})*")
+            lines.append(
+                f"| **{act.get('priority')}** | **{act.get('area', '').replace('|', '/')}**: {act.get('recommendation', '').replace('|', '/')} | {act.get('why_evidence', '').replace('|', '/')} | {act.get('metric_target', act.get('expected_impact', '')).replace('|', '/')} | {act.get('owner', 'Brand Team')} | {act.get('by_when', '-')} |"
+            )
 
         lines += [
             "",

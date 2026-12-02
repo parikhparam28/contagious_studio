@@ -1507,7 +1507,7 @@ def build_cmo_performance_intelligence(
             "post_time_slot": "Tier A Carousel: Thu Dec 3 (07:30 AM IST — Needs Human Approval) | Tier B Reel: Sat Dec 5 (10:30 AM IST). Note: Times are test assumptions until Meta Insights connects.",
             "avoid_list": "Logo intro, single static photo, generic words ('FIT'/'STYLE'), collection-page links, commercial music, '12-hour wrinkle-free' or unverified '150+ stores' claims.",
             "success_target": "Beat 2.02% Save Rate baseline (>= 2.8% Save Rate) + >= 60 DM 'RARELINEN' conversations, >= 3.5% Add-to-Cart rate & >= 1.5% UTM Order conversion in 48h.",
-            "boost_trigger": "Auto-boost with ₹3,500/day for 5 days (targeting 90-day site visitors + lookalikes) if 48h Save Rate >= 2.8%, DM 'RARELINEN' >= 60, and UTM link conversion >= 1.5%; pause if frequency > 2.5.",
+            "boost_trigger": "ONLY after P0 Meta Insights & Pixel/CAPI verify live: test ₹500–₹1,000/day for 3–5 days (₹2,500–₹5,000 cap) if 48h post finishes top 20% (>= 2.8% Save Rate & >= 55% 3s Hold); stop if ROAS < 2.5x or frequency > 2.2.",
             "pinned_comment": "Height reference: Model 1 is 5'8\" (38\" chest, Size 38) | Model 2 is 6'1\" (42\" chest, Size 42). Comment RARELINEN and we'll DM your direct product links & height chart.",
             "carousel_auto_publish_tier": {
                 "tier_label": "Tier A — Zero-Shoot Carousel (Requires 1-Click Human Approval Before Dec 3 07:30 AM)",
@@ -1575,15 +1575,15 @@ def build_cmo_performance_intelligence(
         ]
 
         paid_performance = {
-            "whitelisting_criteria": "Boost top organic posts (>7.5% ER and >2.0% save rate) as Meta Ads to scale proven winners.",
-            "daily_test_budget": "₹3,000 – ₹5,500 / day per ad set for a 5-day test window.",
+            "whitelisting_criteria": "Boost ONLY after P0 Meta Insights & Pixel/CAPI verify active: select top 20% organic posts at 48h (>= 2.8% Save Rate & >= 55% 3s Hold).",
+            "daily_test_budget": "₹500 – ₹1,000 / day for 3–5 days (₹2,500–₹5,000 test cap; scale only when cost per order beats target).",
             "targeting_audiences": [
-                "Broad + Similar Buyers matching past orders above ₹8,000 (90-day website purchasers)",
-                "Interest Groups: Architecture, Design, Business Travel, Fine Tailoring",
-                "Local Radius: Men 26–45 within 15km of flagship store hubs (Mumbai, Bengaluru, Delhi-NCR, Hyderabad)",
+                "Broad + Similar Buyers matching past orders (verified CAPI purchasers)",
+                "90-day Instagram engagers & /products/ page visitors",
+                "Local Store Catchment: Men 26–42 within 15km of confirmed store hubs",
             ],
-            "target_roas": "3.6x – 5.2x Return on Ad Spend",
-            "fatigue_threshold": "Swap creative if average frequency passes 2.5 or cost per purchase rises >20% above 7-day average.",
+            "target_roas": ">= 3.0x Return on Ad Spend (Stop below 2.5x)",
+            "fatigue_threshold": "Stop test after 5 days, if ROAS < 2.5x, or if frequency passes 2.2.",
         }
 
     # 2. Streetwear & Youth Fashion (e.g. The Souled Store, Bewakoof, Snitch)

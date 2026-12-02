@@ -1243,7 +1243,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const actionsHtml = actions.map((act) => {
       const p = act.priority || "P1";
       const pClass = p === "P0" ? "badge-p0" : (p === "P1" ? "badge-p1" : "badge-p2");
-      return `<tr><td><span class="badge ${pClass}">${escapeHtml(p)}</span></td><td><strong>${escapeHtml(act.area || "")}</strong></td><td>${escapeHtml(act.recommendation || "")}</td><td><span class="impact-text">${escapeHtml(act.expected_impact || "")}</span></td></tr>`;
+      return `<tr><td><span class="badge ${pClass}">${escapeHtml(p)}</span></td><td><strong>${escapeHtml(act.area || "")}</strong><div style="font-size:11.5px;color:#334155;margin-top:2px;">${escapeHtml(act.recommendation || "")}</div></td><td style="font-size:11.5px;color:#475569;">${escapeHtml(act.why_evidence || act.expected_impact || "")}</td><td><span class="impact-text" style="font-size:11.5px;">${escapeHtml(act.metric_target || act.expected_impact || "")}</span></td><td style="font-size:11.5px;">${escapeHtml(act.owner || "Brand Team")}</td><td style="font-size:11.5px;white-space:nowrap;">${escapeHtml(act.by_when || "-")}</td></tr>`;
     }).join("");
 
     const kwWinRows = (kw.winning_keywords || []).map((k) =>
@@ -1528,7 +1528,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card-title">1. Executive Summary &amp; Priority Action Plan</div>
     <p style="margin:0 0 12px 0;font-size:13.5px;color:#334155;line-height:1.65;">${escapeHtml(rec.executive_summary || "")}</p>
     <table>
-      <thead><tr><th style="width:50px;">Pri</th><th style="width:200px;">Focus Area</th><th>Actionable Directive</th><th style="width:220px;">Expected Impact</th></tr></thead>
+      <thead><tr><th style="width:45px;">Pri</th><th style="width:240px;">Action &amp; Plan</th><th>Why (Evidence &amp; Segment)</th><th style="width:190px;">Metric: Baseline &rarr; Target</th><th style="width:110px;">Owner</th><th style="width:95px;">By When</th></tr></thead>
       <tbody>${actionsHtml}</tbody>
     </table>
   </div>
@@ -2144,10 +2144,19 @@ function renderInstagramReport(audit) {
     `<tr data-fmt="${escapeHtml(p.media_type)}" data-pil="${escapeHtml(p.pillar)}" data-tier="${escapeHtml(p.tier)}"><td>#${p.index}</td><td>${escapeHtml(cleanFormatName(p.media_type))}</td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.sentiment || "-")}</td><td>${escapeHtml(p.hook_preview)}</td><td>${p.like_count}</td><td>${p.comments_count}</td><td>${p.saved}</td><td>${p.shares}</td><td><strong>${p.engagement_rate_pct}%</strong><br><span class="muted-xs">(${p.er_by_reach_pct}% Reach)</span></td><td>${p.hook_score}/100</td><td><span class="pill-mode">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`
   ).join("");
 
-  // Priority actions
-  const actionsHtml = (rec.priority_actions || []).map((act) =>
-    `<div class="row-item"><div><span class="pill-mode">${escapeHtml(act.priority || "P1")}</span> <strong>${escapeHtml(act.area || "")}</strong></div><div class="muted-sm" style="margin-top:4px;color:var(--ink);">${escapeHtml(act.recommendation || "")}</div><div class="muted-xs" style="margin-top:2px;">Expected impact: ${escapeHtml(act.expected_impact || "")}</div></div>`
-  ).join("");
+  // Priority actions (6-column CMO table: Priority, Action, Why/Evidence, Metric Baseline->Target, Owner, By When)
+  const actionsHtml = (rec.priority_actions || []).map((act) => {
+    const p = act.priority || "P1";
+    const pStyle = p === "P0" ? "background:#fee2e2;color:#991b1b;" : (p === "P1" ? "background:#fef3c7;color:#92400e;" : "");
+    return `<tr>
+      <td><span class="pill-mode" style="${pStyle}">${escapeHtml(p)}</span></td>
+      <td><strong>${escapeHtml(act.area || "")}</strong><div class="muted-xs" style="margin-top:3px;">${escapeHtml(act.recommendation || "")}</div></td>
+      <td class="muted-xs">${escapeHtml(act.why_evidence || act.expected_impact || "")}</td>
+      <td style="font-size:0.78rem;color:#059669;font-weight:600;">${escapeHtml(act.metric_target || act.expected_impact || "")}</td>
+      <td class="muted-xs">${escapeHtml(act.owner || "Brand Team")}</td>
+      <td class="muted-xs" style="white-space:nowrap;">${escapeHtml(act.by_when || "-")}</td>
+    </tr>`;
+  }).join("");
 
   // 1-Click Paid Amplification & Hooks
   const ampHtml = (rec.amplification_plan || []).map((amp) =>
@@ -2755,8 +2764,16 @@ function renderInstagramReport(audit) {
       </div>
 
       <div class="card form-col">
-        <div class="card-title">Prioritized Strategy Roadmap</div>
-        <div class="list-col">${actionsHtml}</div>
+        <div class="card-head">
+          <div class="card-title">Prioritized CMO Roadmap (Dependencies, Baselines, Owners &amp; Deadlines)</div>
+          <span class="pill-mode">P0 &rarr; P1 &rarr; P2 Sequence</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Priority</th><th>Action</th><th>Why (Evidence &amp; Segment)</th><th>Metric: Baseline &rarr; Target</th><th>Owner</th><th>By When</th></tr></thead>
+            <tbody>${actionsHtml || `<tr><td colspan="6" class="muted-sm">No roadmap items generated.</td></tr>`}</tbody>
+          </table>
+        </div>
       </div>
     </div>
 
