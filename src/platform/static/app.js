@@ -1164,7 +1164,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const paidPerf = cmo.paid_performance_marketing || {};
 
     const srcLabel = cleanDataSource(a.data_source);
-    const bestFmtClean = cleanFormatName(ms.best_format || "REELS");
+    const isEstHtml = sc.is_estimated_sample ?? (a.data_source === "brand_intelligence_benchmark");
+    const estBadge = isEstHtml ? '<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px;font-weight:700;vertical-align:middle;margin-left:4px;">Est.</span>' : '';
+    const bestFmtClean = ms.best_format_display || cleanFormatName(ms.best_format || "REELS");
     const fmtBreak = ms.format_breakdown || {};
 
     // Visual Charts Data
@@ -1430,33 +1432,33 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-label">Overall Score</div>
-      <div class="kpi-val">${sc.overall_score || a.overall_score}/100</div>
-      <div class="kpi-sub">Grade ${escapeHtml(sc.grade || "A")}</div>
+      <div class="kpi-val">${sc.overall_score || a.overall_score}/100${estBadge}</div>
+      <div class="kpi-sub">Grade ${escapeHtml(sc.grade || "B")} &bull; Bio ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Avg ER (Followers)</div>
-      <div class="kpi-val">${ms.avg_engagement_rate_pct || 0}%</div>
-      <div class="kpi-sub">Account Tier Benchmark: ~0.48%</div>
+      <div class="kpi-val">${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
+      <div class="kpi-sub">Public likes+comments: ${ms.avg_public_er_pct ?? 0}%</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">ER by Reach</div>
-      <div class="kpi-val">${ms.avg_er_by_reach_pct || 0}%</div>
-      <div class="kpi-sub">Total interactions / reach</div>
+      <div class="kpi-val">${ms.avg_er_by_reach_pct || 0}%${estBadge}</div>
+      <div class="kpi-sub">${isEstHtml ? "Estimated interactions / reach" : "Total interactions / reach"}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Save Rate</div>
-      <div class="kpi-val">${ms.avg_save_rate_pct || 0}%</div>
-      <div class="kpi-sub">Bookmarks / reach (intent)</div>
+      <div class="kpi-val">${ms.avg_save_rate_pct || 0}%${estBadge}</div>
+      <div class="kpi-sub">${isEstHtml ? "Estimated bookmarks / reach" : "Bookmarks / reach (intent)"}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Share Rate</div>
-      <div class="kpi-val">${ms.avg_share_rate_pct || 0}%</div>
-      <div class="kpi-sub">Shares / reach</div>
+      <div class="kpi-val">${ms.avg_share_rate_pct || 0}%${estBadge}</div>
+      <div class="kpi-sub">${isEstHtml ? "Estimated shares / reach" : "Shares / reach"}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Top Format</div>
-      <div class="kpi-val" style="font-size:20px;">${escapeHtml(bestFmtClean)}</div>
-      <div class="kpi-sub">Reels &amp; Carousels tied in sample</div>
+      <div class="kpi-val" style="font-size:19px;">${escapeHtml(bestFmtClean)}</div>
+      <div class="kpi-sub">Feed post ER comparison</div>
     </div>
   </div>
 
@@ -1933,27 +1935,34 @@ function renderInstagramReport(audit) {
 
   if (pill) pill.textContent = `${cleanDataSource(audit.data_source)} • ${audit.post_count}-item sample`;
 
+  const isEst = sc.is_estimated_sample ?? (audit.data_source === "brand_intelligence_benchmark");
+  const estBadge = isEst ? ' <span style="font-size:0.65rem;background:#fef3c7;color:#92400e;padding:2px 5px;border-radius:4px;font-weight:700;vertical-align:middle;">Est.</span>' : "";
+  const estSuffix = isEst ? " (Est.)" : "";
+  const bestFormatLabel = ms.best_format_display || cleanFormatName(ms.best_format || "REELS");
+
   execEl.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;">
-      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;color:var(--ink);">
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
         <div class="muted-xs">Score</div>
-        <strong style="font-size:1.2rem;">${sc.overall_score ?? audit.overall_score}/100 (${escapeHtml(sc.grade || "-")})</strong>
+        <strong style="font-size:1.15rem;color:var(--ink);">${sc.overall_score ?? audit.overall_score}/100 (${escapeHtml(sc.grade || "-")})${estBadge}</strong>
       </div>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
         <div class="muted-xs">ER (Followers)</div>
-        <strong style="font-size:1.2rem;">${ms.avg_engagement_rate_pct ?? 0}%</strong>
+        <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_engagement_rate_pct ?? 0}%${estBadge}</strong>
+        <div class="muted-xs" style="margin-top:2px;">Public: ${ms.avg_public_er_pct ?? 0}%</div>
       </div>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
         <div class="muted-xs">Save Rate</div>
-        <strong style="font-size:1.2rem;">${ms.avg_save_rate_pct ?? 0}%</strong>
+        <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_save_rate_pct ?? 0}%${estBadge}</strong>
       </div>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
         <div class="muted-xs">Best Format</div>
-        <strong style="font-size:1.05rem;">${escapeHtml(cleanFormatName(ms.best_format || "REELS"))}</strong>
+        <strong style="font-size:1.0rem;color:var(--ink);">${escapeHtml(bestFormatLabel)}</strong>
       </div>
     </div>
     <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
-    <div class="muted-xs">ER by Reach: ${ms.avg_er_by_reach_pct ?? 0}% &bull; Share Rate: ${ms.avg_share_rate_pct ?? 0}% &bull; Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Internal Sync: ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
+    <div class="muted-xs">Public ER (likes+comments): ${ms.avg_public_er_pct ?? 0}% &bull; ER by Reach${estSuffix}: ${ms.avg_er_by_reach_pct ?? 0}% &bull; Share Rate${estSuffix}: ${ms.avg_share_rate_pct ?? 0}% &bull; Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Internal Sync: ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
+    ${sc.score_formula ? `<div class="muted-xs" style="margin-top:4px;">Score weights: ${escapeHtml(sc.score_formula)}</div>` : ""}
   `;
 
   // Timeline

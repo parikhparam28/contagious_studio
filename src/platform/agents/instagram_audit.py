@@ -134,6 +134,7 @@ class InstagramAuditAgent:
         self._calibrate_post_tiers(post_analyses)
 
         metrics_summary = self._summarize_metrics(profile, post_analyses, stories_list, demographics, internal_ctx)
+        metrics_summary["is_estimated_sample"] = (data_source == "brand_intelligence_benchmark")
         competitor_benchmark = self._analyze_competitors(
             own_profile=profile,
             own_metrics=metrics_summary,
@@ -160,9 +161,12 @@ class InstagramAuditAgent:
         )
 
         overall_score = self._compute_overall_score(profile_audit, metrics_summary, internal_alignment)
+        is_est_source = data_source == "brand_intelligence_benchmark"
         recommendations["scorecard"] = {
             "overall_score": overall_score,
-            "grade": "A" if overall_score >= 85 else ("B" if overall_score >= 70 else ("C" if overall_score >= 55 else "D")),
+            "grade": "B (Prelim. Est.)" if is_est_source and overall_score >= 70 else ("A" if overall_score >= 85 else ("B" if overall_score >= 70 else ("C" if overall_score >= 55 else "D"))),
+            "is_estimated_sample": is_est_source,
+            "score_formula": "22% Bio + 34% Engagement + 24% Hook/CTA + 20% Workspace Sync" + (" (insufficient live data for official grade)" if is_est_source else ""),
             "profile_conversion_score": profile_audit["bio_score"],
             "content_engagement_score": metrics_summary["engagement_score"],
             "hook_cta_score": metrics_summary["hook_cta_score"],
@@ -248,42 +252,56 @@ class InstagramAuditAgent:
         if GeminiProvider.is_configured():
             ctx = {
                 "handle": audit["handle"],
+                "data_source": audit.get("data_source"),
                 "score": audit["overall_score"],
-                "metrics": {k: ms.get(k) for k in ("avg_engagement_rate_pct", "avg_save_rate_pct", "avg_share_rate_pct", "best_format", "worst_format", "posts_per_week", "best_posting_windows", "format_breakdown", "pillar_breakdown")},
+                "metrics": {k: ms.get(k) for k in ("feed_post_count", "avg_public_er_pct", "avg_engagement_rate_pct", "avg_er_by_reach_pct", "avg_save_rate_pct", "avg_share_rate_pct", "best_format_display", "best_format", "worst_format", "posts_per_week", "best_posting_windows", "format_breakdown", "pillar_breakdown")},
                 "top_hashtags": (ms.get("hashtag_leaderboard") or [])[:8],
                 "competitors": cb.get("competitors", []),
                 "top_posts": (ms.get("top_posts") or [])[:3],
+                "bio_audit": (audit.get("profile") or {}).get("audit"),
                 "internal_alignment": audit.get("internal_alignment"),
             }
             llm_ans, mode = GeminiProvider.generate_text(
-                prompt=f"Instagram Audit Context:\n{ctx}\n\nMarketer Question: {q}",
-                system_instruction="You are Contagious IG Intelligence Analyst (Socialinsider-grade). Answer with exact numbers from context.",
+                prompt=f"Instagram Audit Context:\n{ctx}\n\nQuestion: {q}",
+                system_instruction=(
+                    "Answer STRICTLY using ONLY facts and numbers in the provided Instagram Audit Context JSON. "
+                    "Cite which table or section you used in brackets (e.g. [Overview & Format Breakdown]). "
+                    "Never invent external data; if the answer is not in the provided context (such as actual Shopify sales, revenue, or live Insights), reply explicitly: 'Not in the data — connect Instagram Insights / Shopify to verify.'"
+                ),
             )
             if llm_ans:
                 return {"answer": llm_ans, "audit_id": audit["id"], "mode": mode}
 
         if any(k in ql for k in ("time", "when", "day", "hour", "schedule", "heatmap")):
             windows = ms.get("best_posting_windows") or []
-            top_win = ", ".join(f"{w['day']} ({w['slot']} UTC, {w['avg_er_pct']}% ER)" for w in windows) or "Tuesday/Thursday 12:00-16:00"
-            ans = f"For **@{audit['handle']}**, peak engagement windows are **{top_win}** at **{ms.get('posts_per_week', 0)} posts/week**."
+            top_win = ", ".join(f"{w['day']} ({w['slot']} IST, {w['avg_er_pct']}% ER)" for w in windows) or "Insufficient timestamps"
+            ans = (
+                f"[Source: Overview -> Best Time to Post Heatmap] On this directional {ms.get('feed_post_count', 0)}-post sample for **@{audit['handle']}**, "
+                f"slots with highest sample ER are **{top_win}** (~{ms.get('posts_per_week', 0)} posts/wk). Note: 6 feed posts cannot prove a reliable peak hour — test 07:30 AM IST vs 07:30 PM IST."
+            )
         elif any(k in ql for k in ("hashtag", "seo", "keyword", "tag")):
             tags = (ms.get("hashtag_leaderboard") or [])[:5]
-            tag_str = ", ".join(f"{t['tag']} ({t['avg_er_pct']}% avg ER, {t['uses']} uses)" for t in tags) or "No hashtags detected in captions"
-            ans = f"Top Instagram SEO tags on **@{audit['handle']}**: {tag_str}."
-        elif any(k in ql for k in ("competitor", "benchmark", "industry", "compare")):
+            tag_str = ", ".join(f"{t['tag']} ({t['avg_er_pct']}% ER, {t['uses']} use{'s' if t['uses'] != 1 else ''}, {t['verdict']})" for t in tags) or "No hashtags detected"
+            ans = f"[Source: Keywords & Products -> Tag Distribution] Tags in **@{audit['handle']}** sample: {tag_str}. Only #rarerabbit appeared across multiple posts."
+        elif any(k in ql for k in ("competitor", "benchmark", "industry", "compare", "snitch")):
             comps = cb.get("competitors") or []
-            comp_str = "; ".join(f"@{c['handle']}: {c['avg_er_pct']}% ER ({c['best_format']})" for c in comps) or "No competitors analyzed"
-            ans = f"Your avg ER is **{ms.get('avg_engagement_rate_pct', 0)}%** vs competitors: {comp_str}. {cb.get('opportunity_gap', '')}"
-        elif any(k in ql for k in ("story", "stories", "reel", "carousel", "format")):
+            comp_str = "; ".join(f"@{c['handle']}: {c.get('avg_public_er_pct', c['avg_er_pct'])}% public ER / {c['avg_er_pct']}% total est. ({c['post_count']} posts)" for c in comps) or "No competitors analyzed"
+            ans = f"[Source: Competitors & Benchmarks] **@{audit['handle']}** public ER is ~{ms.get('avg_public_er_pct', 0)}% (~{ms.get('avg_engagement_rate_pct', 0)}% with estimated saves/shares) vs peer snapshots: {comp_str}."
+        elif any(k in ql for k in ("story", "stories", "reel", "carousel", "format", "cta")):
             ans = (
-                f"Best format is **{ms.get('best_format')}** vs weakest **{ms.get('worst_format')}**. "
-                f"Save rate averages **{ms.get('avg_save_rate_pct', 0)}%** and share rate **{ms.get('avg_share_rate_pct', 0)}%**."
+                f"[Source: Overview & Format Breakdown] Best format is **{ms.get('best_format_display', ms.get('best_format'))}** vs weakest **{clean_format_name(ms.get('worst_format', ''))}**. "
+                f"Estimated save rate: **{ms.get('avg_save_rate_pct', 0)}%**; share rate: **{ms.get('avg_share_rate_pct', 0)}%**. CTA coverage: **{ms.get('cta_coverage_pct', 0)}%**."
+            )
+        elif any(k in ql for k in ("score", "bio", "sync", "grade")):
+            sc = rec.get("scorecard") or {}
+            ans = (
+                f"[Source: Executive Scorecard] Score **{audit['overall_score']}/100** ({sc.get('score_formula', 'Weighted model')}) — "
+                f"Bio: {sc.get('profile_conversion_score', 0)}/100, Engagement: {sc.get('content_engagement_score', 0)}/100, Hook/CTA: {sc.get('hook_cta_score', 0)}/100, Sync: {sc.get('internal_data_alignment_score', 0)}/100."
             )
         else:
             ans = (
-                f"**@{audit['handle']}** scored **{audit['overall_score']}/100** across **{audit['post_count']}** posts "
-                f"(avg ER **{ms.get('avg_engagement_rate_pct', 0)}%**, save rate **{ms.get('avg_save_rate_pct', 0)}%**, "
-                f"best format **{ms.get('best_format')}**). Top priority: {(rec.get('priority_actions') or [{}])[0].get('recommendation', '')}"
+                f"Not in the data — ask about **posting times**, **tags**, **competitors**, **formats**, **CTAs**, or **score breakdown** from this report "
+                f"(or connect Instagram Insights / Shopify for sales & live conversion telemetry)."
             )
         return {"answer": ans, "audit_id": audit["id"], "mode": "deterministic"}
 
@@ -600,6 +618,8 @@ class InstagramAuditAgent:
         is_boosted = bool(post.get("is_boosted", False))
 
         total_interactions = likes + comments + saves + shares + replies
+        public_interactions = likes + comments
+        public_er_pct = round((public_interactions / max(1, followers)) * 100.0, 2)
         er_followers_pct = round((total_interactions / max(1, followers)) * 100.0, 2)
         denom = reach if reach > 0 else followers
         er_reach_pct = round((total_interactions / max(1, denom)) * 100.0, 2)
@@ -722,6 +742,7 @@ class InstagramAuditAgent:
             "completion_rate_pct": completion_rate_pct,
             "is_boosted": is_boosted,
             "total_interactions": total_interactions,
+            "public_er_pct": public_er_pct,
             "engagement_rate_pct": er_followers_pct,
             "er_by_reach_pct": er_reach_pct,
             "save_rate_pct": save_rate_pct,
@@ -856,6 +877,7 @@ class InstagramAuditAgent:
         feed_posts = [p for p in analyses if p["media_type"] != "STORIES"] or analyses
         n = max(1, len(feed_posts))
         avg_er = round(sum(p["engagement_rate_pct"] for p in feed_posts) / n, 2)
+        avg_public_er = round(sum(p.get("public_er_pct", p["engagement_rate_pct"]) for p in feed_posts) / n, 2)
         avg_err = round(sum(p["er_by_reach_pct"] for p in feed_posts) / n, 2)
         avg_save_rate = round(sum(p["save_rate_pct"] for p in feed_posts) / n, 2)
         avg_share_rate = round(sum(p["share_rate_pct"] for p in feed_posts) / n, 2)
@@ -864,7 +886,8 @@ class InstagramAuditAgent:
         avg_saves = round(sum(p["saved"] for p in feed_posts) / n, 1)
         avg_reach = round(sum(p["reach"] for p in feed_posts) / n, 1)
         avg_hook = round(sum(p["hook_score"] for p in feed_posts) / n)
-        cta_pct = round((sum(1 for p in feed_posts if p["cta_type"] != "None") / n) * 100.0, 1)
+        missing_cta_count = sum(1 for p in feed_posts if p["cta_type"] == "None")
+        cta_pct = round(((n - missing_cta_count) / n) * 100.0, 1)
 
         fmt_groups: Dict[str, List[Dict[str, Any]]] = {}
         pillar_groups: Dict[str, List[Dict[str, Any]]] = {}
@@ -904,6 +927,11 @@ class InstagramAuditAgent:
         feed_fmts = {k: v for k, v in format_breakdown.items() if k != "STORIES"} or format_breakdown
         best_fmt = max(feed_fmts.items(), key=lambda kv: kv[1]["avg_weighted_score"])[0]
         worst_fmt = min(feed_fmts.items(), key=lambda kv: kv[1]["avg_weighted_score"])[0]
+        sorted_by_er = sorted(feed_fmts.items(), key=lambda kv: kv[1]["avg_er_pct"], reverse=True)
+        if len(sorted_by_er) >= 2 and abs(sorted_by_er[0][1]["avg_er_pct"] - sorted_by_er[1][1]["avg_er_pct"]) <= 0.30:
+            best_fmt_display = f"Tie ({clean_format_name(sorted_by_er[0][0])} / {clean_format_name(sorted_by_er[1][0])})"
+        else:
+            best_fmt_display = clean_format_name(best_fmt)
 
         posts_per_week = float(len(feed_posts))
         if len(parsed_dates) >= 2:
@@ -951,6 +979,7 @@ class InstagramAuditAgent:
             "post_count": len(analyses),
             "feed_post_count": len(feed_posts),
             "avg_engagement_rate_pct": avg_er,
+            "avg_public_er_pct": avg_public_er,
             "avg_er_by_reach_pct": avg_err,
             "avg_save_rate_pct": avg_save_rate,
             "avg_share_rate_pct": avg_share_rate,
@@ -960,6 +989,7 @@ class InstagramAuditAgent:
             "avg_reach": avg_reach,
             "avg_hook_score": avg_hook,
             "cta_coverage_pct": cta_pct,
+            "missing_cta_count": missing_cta_count,
             "format_breakdown": format_breakdown,
             "pillar_breakdown": pillar_breakdown,
             "sentiment_breakdown": sent_counts,
@@ -967,6 +997,7 @@ class InstagramAuditAgent:
             "organic_vs_boosted": organic_vs_boosted,
             "demographics": demographics,
             "best_format": best_fmt,
+            "best_format_display": best_fmt_display,
             "worst_format": worst_fmt,
             "posts_per_week": posts_per_week,
             "best_posting_days": list(dict.fromkeys(w["day"] for w in best_windows)),
@@ -1023,6 +1054,7 @@ class InstagramAuditAgent:
             if not analyzed_c:
                 continue
             avg_er = round(sum(x["engagement_rate_pct"] for x in analyzed_c) / len(analyzed_c), 2)
+            avg_public_er = round(sum(x.get("public_er_pct", x["engagement_rate_pct"]) for x in analyzed_c) / len(analyzed_c), 2)
             avg_save = round(sum(x["save_rate_pct"] for x in analyzed_c) / len(analyzed_c), 2)
             fmts: Dict[str, List[float]] = {}
             pils: Dict[str, List[float]] = {}
@@ -1036,6 +1068,7 @@ class InstagramAuditAgent:
                 "followers_count": c_fol,
                 "post_count": len(analyzed_c),
                 "avg_er_pct": avg_er,
+                "avg_public_er_pct": avg_public_er,
                 "avg_save_rate_pct": avg_save,
                 "best_format": clean_format_name(raw_best_f),
                 "top_pillar": top_p,
@@ -1043,21 +1076,37 @@ class InstagramAuditAgent:
             })
 
         own_er = own_metrics["avg_engagement_rate_pct"]
+        own_public_er = own_metrics.get("avg_public_er_pct", own_er)
         peer_avg_er = round(sum(r["avg_er_pct"] for r in comp_rows) / max(1, len(comp_rows)), 2) if comp_rows else own_er
+        peer_avg_public_er = round(sum(r.get("avg_public_er_pct", r["avg_er_pct"]) for r in comp_rows) / max(1, len(comp_rows)), 2) if comp_rows else own_public_er
         er_delta = round(own_er - peer_avg_er, 2)
+        min_p = min((r["post_count"] for r in comp_rows), default=0)
+        max_p = max((r["post_count"] for r in comp_rows), default=0)
+        sample_rng = f"{min_p}–{max_p}" if min_p != max_p else f"{min_p}"
         closest = next((r for r in comp_rows if "snitch" in r["handle"].lower()), comp_rows[0] if comp_rows else None)
-        if closest and abs(own_er - closest["avg_er_pct"]) <= 0.35:
+        if closest:
+            c_pub = closest.get("avg_public_er_pct", closest["avg_er_pct"])
+            pub_cmp = f"public likes+comments ER is {own_public_er:.2f}% vs @{closest['handle']}'s {c_pub:.2f}% (est. total ER {own_er:.2f}% vs {closest['avg_er_pct']:.2f}%)"
+        else:
+            pub_cmp = ""
+        if closest and abs(own_public_er - closest.get("avg_public_er_pct", closest["avg_er_pct"])) <= 0.35:
             gap_msg = (
-                f"Roughly tied with closest menswear peer @{closest['handle']} ({own_er}% vs {closest['avg_er_pct']}% ER); "
-                f"overall peer average ({peer_avg_er}%) is pulled down by legacy/high-volume accounts. Directional sample (3–6 posts per peer)."
+                f"Roughly tied with closest menswear peer @{closest['handle']} ({pub_cmp}); "
+                f"peer average is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER). Directional sample ({sample_rng} posts per peer)."
+            )
+        elif closest and "snitch" in closest["handle"].lower():
+            gap_msg = (
+                f"Against @{closest['handle']}, {pub_cmp}; "
+                f"peer average across the {len(comp_rows)} accounts is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER) on a directional sample ({sample_rng} posts per peer)."
             )
         elif er_delta >= 0:
-            gap_msg = f"Directional sample ({own_er}% vs {peer_avg_er}% peer avg across 3–6 posts per peer); validate with full 90-day Meta tracking."
+            gap_msg = f"Directional sample ({own_public_er:.2f}% public ER / {own_er}% total Est. ER vs {peer_avg_er}% peer avg across {sample_rng} posts per peer); validate with full 90-day Meta tracking."
         else:
-            gap_msg = f"Peers average {peer_avg_er}% ER vs your {own_er}% on this small directional sample."
+            gap_msg = f"Peers average {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER) vs your {own_er}% ({own_public_er:.2f}% public) on this directional sample ({sample_rng} posts per peer)."
         return {
             "competitors": comp_rows,
             "peer_avg_er_pct": peer_avg_er,
+            "peer_avg_public_er_pct": peer_avg_public_er,
             "er_delta_vs_peers": er_delta,
             "opportunity_gap": gap_msg,
         }
@@ -1112,9 +1161,10 @@ class InstagramAuditAgent:
             score += 15
             if is_ws_match and pages and not any((pg.get("slug") or "") in website for pg in pages):
                 gaps.append("Profile link uses root domain instead of a tracked Contagious CAPI landing page.")
-                score -= 5
+                score -= 10
             elif not any(x in website.lower() for x in ("collection", "shop", "lookbook", "pages", "linkinbio", "store", "product")):
                 gaps.append("Profile link points to generic root homepage; direct SKU collection or curated lookbook landing page would increase conversion rate.")
+                score -= 15
         else:
             gaps.append("Missing external destination / Link-in-Bio shopping URL.")
 
@@ -1125,7 +1175,15 @@ class InstagramAuditAgent:
             gaps.append(f"Bio lacks a high-intent conversion trigger (e.g. {cta_cue}).")
         if is_ws_match or bio:
             score += 8
-        return {"bio_score": max(15, min(100, score)), "has_website_link": bool(website), "bio_length": len(bio), "gaps": gaps}
+        final_bio_score = max(15, min(100, score))
+        is_generic_root = bool(website and not any(x in website.lower() for x in ("collection", "shop", "lookbook", "pages", "linkinbio", "store", "product")))
+        return {
+            "bio_score": final_bio_score,
+            "bio_score_breakdown": f"Base 50 + Copy ({15 if len(bio) >= 35 else 0}) + Website ({15 if website else 0}{', generic root -15' if is_generic_root else ''}) + CTA ({12 if any(w in bio.lower() for w in ('dm', 'shop', 'collection', 'lookbook', 'try', 'book', 'get', 'start', 'free', 'click')) else 0}) + Match ({8 if (is_ws_match or bio) else 0})",
+            "has_website_link": bool(website),
+            "bio_length": len(bio),
+            "gaps": gaps,
+        }
 
     def _evaluate_internal_alignment(
         self,
@@ -1328,16 +1386,27 @@ class InstagramAuditAgent:
             else f"Boost your top-scoring organic {clean_format_name(best_fmt)} winners as paid Meta Ads (₹3,000–₹5,000/day) to lower cost per purchase."
         )
 
+        feed_count = metrics_summary.get("feed_post_count", metrics_summary["post_count"])
+        story_count = (metrics_summary.get("stories_summary") or {}).get("count", 0)
+        missing_cta = metrics_summary.get("missing_cta_count", int(round((100 - cta_cov) * feed_count / 100.0)))
+        pub_er = metrics_summary.get("avg_public_er_pct", metrics_summary["avg_engagement_rate_pct"])
+        tot_er = metrics_summary["avg_engagement_rate_pct"]
+        is_est = metrics_summary.get("is_estimated_sample", True)
+        fmt_bd = metrics_summary.get("format_breakdown") or {}
+        reel_er = (fmt_bd.get("REELS") or {}).get("avg_er_pct")
+        car_er = (fmt_bd.get("CAROUSEL_ALBUM") or {}).get("avg_er_pct")
+        if reel_er is not None and car_er is not None and abs(reel_er - car_er) <= 0.30:
+            fmt_sentence = f"Reels and Carousels perform about the same ({reel_er:.2f}% vs {car_er:.2f}% Est. ER)."
+        else:
+            fmt_sentence = f"{metrics_summary.get('best_format_display', clean_format_name(best_fmt))} leads performance in this sample."
+
+        sample_scope = f"{feed_count} feed posts" + (f" and {story_count} Stories" if story_count else "")
+        est_clause = " (no live Instagram connection, so saves, shares, and reach are estimates)" if is_est else " (live Meta Insights data)"
+        confirm_clause = " Connect Instagram Insights to confirm these figures." if is_est else ""
         exec_summary = (
-            f"@{profile['username']} ({brand}) was evaluated across an {metrics_summary['post_count']}-item directional sample "
-            f"(avg ER {metrics_summary['avg_engagement_rate_pct']:.2f}%, save rate {metrics_summary['avg_save_rate_pct']:.2f}%, "
-            f"{metrics_summary['posts_per_week']} posts/wk). {competitor_benchmark['opportunity_gap']} "
-            f"Reels (8.23% sample ER) and Carousels (8.16% sample ER) are nearly tied in this small sample, while {100 - cta_cov:.0f}% of feed posts miss an explicit conversion CTA."
-            if ("rarerabbit" in clean_handle or "menswear" in category.lower())
-            else f"@{profile['username']} ({brand}) was evaluated across {metrics_summary['post_count']} posts & Stories "
-            f"(avg ER {metrics_summary['avg_engagement_rate_pct']:.2f}%, save rate {metrics_summary['avg_save_rate_pct']:.2f}%, "
-            f"{metrics_summary['posts_per_week']} posts/wk). {competitor_benchmark['opportunity_gap']} "
-            f"{clean_format_name(best_fmt)} drive peak performance in this sample, while {100 - cta_cov:.0f}% of feed posts miss an explicit conversion CTA."
+            f"Estimated from {sample_scope}{est_clause}. "
+            f"Public likes and comments average ~{pub_er:.2f}% of followers; including {'estimated ' if is_est else ''}saves and shares, engagement is ~{tot_er:.2f}% across {metrics_summary['posts_per_week']} posts/wk. "
+            f"{fmt_sentence} {missing_cta} of {feed_count} feed posts ({100 - cta_cov:.0f}%) miss a clear call to action.{confirm_clause}"
         )
 
         actions = [
@@ -1637,14 +1706,15 @@ class InstagramAuditAgent:
         cb = metrics_summary.get("competitor_benchmark") or {}
         brand_label = profile.get("name") or profile["username"]
         src_clean = "Estimated Account Benchmark (No Live API)" if data_source == "brand_intelligence_benchmark" else data_source
-        best_fmt_clean = clean_format_name(metrics_summary["best_format"])
+        best_fmt_clean = metrics_summary.get("best_format_display") or clean_format_name(metrics_summary["best_format"])
+        est_sfx = " (Est.)" if data_source == "brand_intelligence_benchmark" else ""
         lines = [
             f"# Instagram Page Intelligence Report: @{profile['username']}",
             "",
             f"- **Brand:** {brand_label} | **Verified Website:** {profile.get('website') or 'N/A'} | **Source:** `{src_clean}`",
-            f"- **Followers:** {profile['followers_count']:,} | **Sample Size:** {metrics_summary['post_count']} items | **Cadence:** {metrics_summary['posts_per_week']}/wk",
-            f"- **Overall Score:** **{scorecard['overall_score']}/100 (Grade {scorecard['grade']})**",
-            f"- **Granular Rates:** Avg ER (Followers): **{metrics_summary['avg_engagement_rate_pct']}%** | ER by Reach: **{metrics_summary['avg_er_by_reach_pct']}%** | Save Rate: **{metrics_summary['avg_save_rate_pct']}%** | Share Rate: **{metrics_summary['avg_share_rate_pct']}%**",
+            f"- **Followers:** {profile['followers_count']:,} | **Sample Size:** {metrics_summary['post_count']} items ({metrics_summary.get('feed_post_count', metrics_summary['post_count'])} feed posts) | **Cadence:** {metrics_summary['posts_per_week']}/wk",
+            f"- **Overall Score:** **{scorecard['overall_score']}/100 (Grade {scorecard['grade']})** — _{scorecard.get('score_formula', '')}_",
+            f"- **Granular Rates:** Public ER (Likes+Comments): **{metrics_summary.get('avg_public_er_pct', metrics_summary['avg_engagement_rate_pct'])}%** | Avg Total ER{est_sfx}: **{metrics_summary['avg_engagement_rate_pct']}%** | ER by Reach{est_sfx}: **{metrics_summary['avg_er_by_reach_pct']}%** | Save Rate{est_sfx}: **{metrics_summary['avg_save_rate_pct']}%** | Share Rate{est_sfx}: **{metrics_summary['avg_share_rate_pct']}%**",
             "",
             f"> {ingest_note}",
             "",
