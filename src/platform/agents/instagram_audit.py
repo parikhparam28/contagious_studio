@@ -929,7 +929,7 @@ class InstagramAuditAgent:
         worst_fmt = min(feed_fmts.items(), key=lambda kv: kv[1]["avg_weighted_score"])[0]
         sorted_by_er = sorted(feed_fmts.items(), key=lambda kv: kv[1]["avg_er_pct"], reverse=True)
         if len(sorted_by_er) >= 2 and abs(sorted_by_er[0][1]["avg_er_pct"] - sorted_by_er[1][1]["avg_er_pct"]) <= 0.30:
-            best_fmt_display = f"Tie ({clean_format_name(sorted_by_er[0][0])} / {clean_format_name(sorted_by_er[1][0])})"
+            best_fmt_display = f"{clean_format_name(sorted_by_er[0][0])} ≈ {clean_format_name(sorted_by_er[1][0])} (small sample)"
         else:
             best_fmt_display = clean_format_name(best_fmt)
 

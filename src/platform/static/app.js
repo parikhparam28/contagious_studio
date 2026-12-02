@@ -1248,17 +1248,19 @@ document.addEventListener("DOMContentLoaded", () => {
       `<tr><td><strong>${escapeHtml(e.event)}</strong><div style="font-size:11px;color:#64748b;">${escapeHtml(e.dates)}</div></td><td>${escapeHtml(e.buying_trigger)}</td><td>${escapeHtml(e.content_angle)}</td><td>${escapeHtml(e.approval_required)}</td></tr>`
     ).join("");
 
-    const patternWinRows = (patterns.algorithmic_winning_patterns || []).map((p) =>
-      `<tr><td><strong>${escapeHtml(p.pattern_name)}</strong></td><td><span class="badge badge-winner">${escapeHtml(p.retention_metric)}</span></td><td>${escapeHtml(p.algorithmic_mechanic)}</td></tr>`
-    ).join("");
+    const patternWinRows = (patterns.algorithmic_winning_patterns || []).map((p) => {
+      const badgeCls = p.source_label === "From your posts" ? "badge-winner" : "badge-format";
+      return `<tr><td><strong>${escapeHtml(p.pattern_name)}</strong></td><td>${p.source_label ? `<span class="badge ${badgeCls}">${escapeHtml(p.source_label)}</span> ` : ""}${escapeHtml(p.retention_metric)}</td><td>${escapeHtml(p.algorithmic_mechanic)}</td></tr>`;
+    }).join("");
 
     const patternFailRows = (patterns.retention_failure_patterns || []).map((p) =>
-      `<tr><td><strong>${escapeHtml(p.failure_name)}</strong></td><td><span class="badge badge-opt">${escapeHtml(p.drop_off_metric)}</span></td><td>${escapeHtml(p.remediation)}</td></tr>`
+      `<tr><td><strong>${escapeHtml(p.failure_name)}</strong></td><td>${p.source_label ? `<span class="badge badge-opt">${escapeHtml(p.source_label)}</span> ` : ""}${escapeHtml(p.drop_off_metric)}</td><td>${escapeHtml(p.remediation)}</td></tr>`
     ).join("");
 
-    const ipRows = (ips || []).map((ip) =>
-      `<tr><td><strong>${escapeHtml(ip.ip_title)}</strong></td><td>${escapeHtml(ip.recommended_cadence)}</td><td><span class="badge badge-winner">${ip.target_er_pct}% Target ER</span></td><td>${escapeHtml(ip.series_premise)}</td><td><em>${escapeHtml(ip.first_episode_concept)}</em></td></tr>`
-    ).join("");
+    const ipRows = (ips || []).map((ip) => {
+      const erText = typeof ip.target_er_pct === "number" ? `${ip.target_er_pct}% ER` : escapeHtml(ip.target_er_pct || "");
+      return `<tr><td><strong>${escapeHtml(ip.ip_title)}</strong></td><td>${escapeHtml(ip.recommended_cadence)}</td><td><span class="badge badge-winner">${erText}</span></td><td>${escapeHtml(ip.series_premise)}</td><td><em>${escapeHtml(ip.first_episode_concept)}</em></td></tr>`;
+    }).join("");
 
     const desireRows = (desires || []).map((d) =>
       `<tr><td><span class="badge ${d.requirement_tier && d.requirement_tier.includes("Every Post") ? "badge-winner" : "badge-format"}">${escapeHtml(d.requirement_tier || "By Format")}</span></td><td><strong>${escapeHtml(d.element)}</strong></td><td>${escapeHtml(d.why_buyers_demand_it)}</td><td><code>${escapeHtml(d.execution_spec)}</code></td></tr>`
@@ -1530,27 +1532,28 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">4. Retention Patterns &amp; Weekly Content Series Cadence</div>
+    <div class="card-title">4. What Helps &amp; Hurts Your Next Post (Plus Content Series Options)</div>
+    ${patterns.capacity_note ? `<div class="warn-box">${escapeHtml(patterns.capacity_note)}</div>` : ""}
     <div class="split-2-print">
       <div>
-        <div style="font-weight:600;margin-bottom:6px;color:#059669;">What Holds Attention:</div>
+        <div style="font-weight:600;margin-bottom:6px;color:#059669;">What to Repeat in the Next Post:</div>
         <table>
-          <thead><tr><th>Pattern</th><th>Metric / Estimate</th><th>How It Works</th></tr></thead>
+          <thead><tr><th>Pattern</th><th>Evidence &amp; Source</th><th>Why It Works</th></tr></thead>
           <tbody>${patternWinRows}</tbody>
         </table>
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:6px;color:#dc2626;">What Causes Drop-Offs:</div>
+        <div style="font-weight:600;margin-bottom:6px;color:#dc2626;">Traps to Avoid in the Next Post:</div>
         <table>
-          <thead><tr><th>Mistake</th><th>Drop-Off Risk</th><th>Fix</th></tr></thead>
+          <thead><tr><th>Avoid</th><th>Impact Observed / Risk</th><th>Plain-English Fix</th></tr></thead>
           <tbody>${patternFailRows}</tbody>
         </table>
       </div>
     </div>
     <div style="margin-top:14px;">
-      <div style="font-weight:600;margin-bottom:6px;">Recurring Weekly Series (Matched 1:1 with Calendar Below):</div>
+      <div style="font-weight:600;margin-bottom:6px;">Content Series Strategy (Pick 1 Episode Below for the Next Post):</div>
       <table>
-        <thead><tr><th>Series Title</th><th>Weekly Schedule (IST)</th><th>Target ER%</th><th>Show Premise</th><th>First Episode</th></tr></thead>
+        <thead><tr><th>Series Title</th><th>Suggested Rotation</th><th>Est. ER Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
         <tbody>${ipRows}</tbody>
       </table>
     </div>
@@ -1565,18 +1568,35 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">6. Immediate Next Post Spec &amp; Production Pack</div>
+    <div class="card-title">6. Next Post Brief &amp; Production Pack (Single Execution Output)</div>
+    ${nextBrief.product_featured ? `
+    <table style="margin-bottom:14px;">
+      <thead><tr><th style="width:190px;">Brief Element</th><th>Next Post Decision</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Selected Episode</strong></td><td>${escapeHtml(nextBrief.selected_episode || nextBrief.title || "")}</td></tr>
+        <tr><td><strong>Product</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
+        <tr><td><strong>Target Customer &amp; Occasion</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || "")}</td></tr>
+        <tr><td><strong>Format &amp; Length</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
+        <tr><td><strong>Hook (First 1–2s)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+        <tr><td><strong>Body</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+        <tr><td><strong>Visual Direction</strong></td><td>${escapeHtml(nextBrief.visual_direction || nextAnat.color_aesthetic || "")}</td></tr>
+        <tr><td><strong>CTA Keyword</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code> &rarr; Auto-DM with direct Shopify link &amp; sizing chart</td></tr>
+        <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu 07:30 AM IST")}</td></tr>
+        <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "Logo intro, single static image, missing CTA")}</td></tr>
+        <tr><td><strong>Success Metric (48h)</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+      </tbody>
+    </table>` : ""}
     <div class="split-2-print" style="margin-bottom:12px;">
       <div>
         <div><strong>Title:</strong> ${escapeHtml(nextBrief.title || "Next Strategic Reel")}</div>
         <div><strong>Format:</strong> ${escapeHtml(nextAnat.format || "9:16 Vertical Video")}</div>
-        <div><strong>Pacing:</strong> ${escapeHtml(nextAnat.pacing || "7 cuts in first 14s")}</div>
+        <div><strong>Pacing:</strong> ${escapeHtml(nextAnat.pacing || "Quick visual switches every 2–3s")}</div>
         <div><strong>Goal:</strong> ${escapeHtml(nextBrief.target_objective || "DM replies -> tracked link clicks")}</div>
       </div>
       <div>
-        <div><strong>Audio:</strong> ${escapeHtml(nextAnat.audio_strategy || "Commercial track (<118 BPM) + voiceover")}</div>
+        <div><strong>Audio:</strong> ${escapeHtml(nextAnat.audio_strategy || "Calm background track + clear voiceover")}</div>
         <div><strong>Text Placement:</strong> ${escapeHtml(nextAnat.on_screen_text || "Headline top 35%, model specs above bottom 20%")}</div>
-        <div><strong>Visual Palette:</strong> ${escapeHtml(nextAnat.color_aesthetic || "Natural daylight neutrals")}</div>
+        <div><strong>Visual Light:</strong> ${escapeHtml(nextAnat.color_aesthetic || "Open shade or window light")}</div>
         <div><strong>CTA Keyword:</strong> <code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code></div>
       </div>
     </div>
@@ -1742,12 +1762,17 @@ document.addEventListener("DOMContentLoaded", () => {
       <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers (public ER uses likes + comments only) &bull;
       <strong>ER by Reach:</strong> Total interactions divided by unique accounts reached &bull;
       <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
-      <strong>Model Est.:</strong> Directional estimate where live sample or purchase telemetry is unavailable &bull;
-      <strong>Hook:</strong> Opening 1.5 seconds of visual or caption text designed to stop scrolling &bull;
+      <strong>Hold Rate:</strong> Share of viewers still watching after 3 seconds &bull;
+      <strong>Hook:</strong> Opening 1–2 seconds of visual or caption text designed to stop scrolling &bull;
+      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment STYLE' &bull;
+      <strong>Assumption / Model Est.:</strong> Estimate where sample or live purchase telemetry is unavailable &bull;
+      <strong>Content Series:</strong> Repeatable show format (e.g., 72-Hour Travel Capsule) &bull;
       <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
       <strong>Drape:</strong> How fabric hangs and moves across shoulders and torso &bull;
       <strong>SKU:</strong> Specific product item/style &bull;
       <strong>Cost-per-wear:</strong> Item price divided by the number of times worn &bull;
+      <strong>Conversion Tracking (CAPI):</strong> Server link tracking sales from Instagram ads &bull;
+      <strong>ROAS:</strong> Return on ad spend (sales divided by ad spend) &bull;
       <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
       <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
     </div>
@@ -1995,9 +2020,9 @@ function renderInstagramReport(audit) {
         <div class="muted-xs">Save Rate</div>
         <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_save_rate_pct ?? 0}%${estBadge}</strong>
       </div>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;min-width:0;overflow-wrap:anywhere;">
         <div class="muted-xs">Best Format</div>
-        <strong style="font-size:1.0rem;color:var(--ink);">${escapeHtml(bestFormatLabel)}</strong>
+        <strong style="font-size:0.92rem;line-height:1.25;color:var(--ink);display:block;">${escapeHtml(bestFormatLabel)}</strong>
       </div>
     </div>
     <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
@@ -2126,18 +2151,21 @@ function renderInstagramReport(audit) {
   ).join("");
 
   // Patterns
-  const patWinRows = (patterns.algorithmic_winning_patterns || []).map((p) =>
-    `<tr><td><strong>${escapeHtml(p.pattern_name)}</strong></td><td><span class="pill-mode">${escapeHtml(p.retention_metric)}</span></td><td>${escapeHtml(p.algorithmic_mechanic)}</td></tr>`
-  ).join("");
+  const patWinRows = (patterns.algorithmic_winning_patterns || []).map((p) => {
+    const srcCls = p.source_label === "From your posts" ? "background:#dcfce7;color:#166534;" : "";
+    return `<tr><td><strong>${escapeHtml(p.pattern_name)}</strong></td><td>${p.source_label ? `<span class="pill-mode" style="${srcCls}">${escapeHtml(p.source_label)}</span> ` : ""}<span class="muted-xs">${escapeHtml(p.retention_metric)}</span></td><td>${escapeHtml(p.algorithmic_mechanic)}</td></tr>`;
+  }).join("");
 
   const patFailRows = (patterns.retention_failure_patterns || []).map((p) =>
-    `<tr><td><strong>${escapeHtml(p.failure_name)}</strong></td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(p.drop_off_metric)}</span></td><td>${escapeHtml(p.remediation)}</td></tr>`
+    `<tr><td><strong>${escapeHtml(p.failure_name)}</strong></td><td>${p.source_label ? `<span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(p.source_label)}</span> ` : ""}<span class="muted-xs">${escapeHtml(p.drop_off_metric)}</span></td><td>${escapeHtml(p.remediation)}</td></tr>`
   ).join("");
 
-  // IPs
-  const ipRows = (ips || []).map((ip) =>
-    `<tr><td><strong>${escapeHtml(ip.ip_title)}</strong></td><td>${escapeHtml(ip.recommended_cadence)}</td><td><span class="pill-mode">${ip.target_er_pct}% Target ER</span></td><td>${escapeHtml(ip.series_premise)}</td><td><em>${escapeHtml(ip.first_episode_concept)}</em></td></tr>`
-  ).join("");
+  // Series
+  const ipRows = (ips || []).map((ip) => {
+    const erText = typeof ip.target_er_pct === "number" ? `${ip.target_er_pct}% ER` : escapeHtml(ip.target_er_pct || "");
+    const srcCls = ip.source_label === "From your posts" ? "background:#dcfce7;color:#166534;" : "";
+    return `<tr><td><strong>${escapeHtml(ip.ip_title)}</strong>${ip.source_label ? `<div style="margin-top:3px;"><span class="pill-mode" style="${srcCls}">${escapeHtml(ip.source_label)}</span></div>` : ""}</td><td>${escapeHtml(ip.recommended_cadence)}</td><td><span class="pill-mode">${erText}</span></td><td>${escapeHtml(ip.series_premise)}</td><td><em>${escapeHtml(ip.first_episode_concept)}</em></td></tr>`;
+  }).join("");
 
   // Trends
   const trendRows = (trends || []).map((t) =>
@@ -2443,17 +2471,20 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 4: PATTERNS & CONTENT IPS -->
+    <!-- TAB 4: PATTERNS & CONTENT SERIES -->
     <div class="ig-panel" data-ig-panel="patterns" style="display:none;gap:18px;">
+      <div class="muted-xs" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:#fafafa;">
+        <strong>Focus:</strong> Only signals that shape your next post live here (Account Health metrics like Bio Score, Sync Score, and Share Rate stay on the <strong>Overview</strong> tab).
+      </div>
       <div class="split-2">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Algorithmic Retention Winners (Hook &amp; Hold)</div>
-            <span class="pill-mode">Repeat Formula</span>
+            <div class="card-title">What Helps Your Next Post Work</div>
+            <span class="pill-mode">Keep &amp; Repeat</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Pattern Name</th><th>Retention Metric</th><th>Algorithmic Mechanic</th></tr></thead>
+              <thead><tr><th>Post Element</th><th>Evidence &amp; Source</th><th>Why It Helps</th></tr></thead>
               <tbody>${patWinRows || `<tr><td colspan="3" class="muted-sm">No pattern data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2461,12 +2492,12 @@ function renderInstagramReport(audit) {
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Retention Drop-Off Traps (Costly Mistakes)</div>
-            <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">Stop Doing</span>
+            <div class="card-title">Traps to Avoid in the Next Post</div>
+            <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">Avoid</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Trap Name</th><th>Drop-Off Metric</th><th>Remediation Fix</th></tr></thead>
+              <thead><tr><th>Trap</th><th>Impact Observed / Risk</th><th>Plain-English Fix</th></tr></thead>
               <tbody>${patFailRows || `<tr><td colspan="3" class="muted-sm">No trap data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2475,23 +2506,49 @@ function renderInstagramReport(audit) {
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Proven Branded Content IPs &amp; Series Franchises</div>
-          <span class="pill-mode">Franchise Scaling</span>
+          <div class="card-title">Content Series Options (Pick 1 Episode for the Next Post)</div>
+          <span class="pill-mode">Strategy Menu</span>
         </div>
+        ${patterns.capacity_note ? `<div style="margin-bottom:10px;padding:9px 12px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.8rem;">${escapeHtml(patterns.capacity_note)}</div>` : ""}
         <div class="table-wrap">
           <table>
-            <thead><tr><th>IP Series Title</th><th>Cadence</th><th>Target ER%</th><th>Core Show Premise</th><th>First Episode Concept</th></tr></thead>
-            <tbody>${ipRows || `<tr><td colspan="5" class="muted-sm">No IP data.</td></tr>`}</tbody>
+            <thead><tr><th>Series Name</th><th>Suggested Rotation</th><th>Est. ER Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
+            <tbody>${ipRows || `<tr><td colspan="5" class="muted-sm">No series data.</td></tr>`}</tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TAB 5: NEXT POST ANATOMY & PRODUCTION BRIEF -->
+    <!-- TAB 5: NEXT POST BRIEF (ACTIONABLE CMO OUTPUT) -->
     <div class="ig-panel" data-ig-panel="next_post" style="display:none;gap:18px;">
+      ${nextBrief.product_featured ? `
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Next Post Anatomy: Technical &amp; Creative Specifications</div>
+          <div class="card-title">CMO Next-Post Execution Brief (Single Publishable Output)</div>
+          <span class="pill-mode">${escapeHtml(nextBrief.selected_episode || "Selected Episode")}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:190px;">Brief Element</th><th>Exact Plan for This Post</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Product</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
+              <tr><td><strong>Target Customer &amp; Occasion</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || "")}</td></tr>
+              <tr><td><strong>Format &amp; Shot Count</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
+              <tr><td><strong>Hook (First 1–2s)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+              <tr><td><strong>Body</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+              <tr><td><strong>Visual Direction</strong></td><td>${escapeHtml(nextBrief.visual_direction || nextAnat.color_aesthetic || "")}</td></tr>
+              <tr><td><strong>CTA Keyword</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code> &mdash; sends tracked product link &amp; dual-build size chart via auto-DM</td></tr>
+              <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu 07:30 AM IST")}</td></tr>
+              <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "Logo intro, static product shot, missing CTA")}</td></tr>
+              <tr><td><strong>Success Metric (48h)</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>` : ""}
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Production Specs &amp; Framing Rules</div>
           <span class="pill-mode">${escapeHtml(nextAnat.format || "9:16 Vertical Reel")}</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
@@ -2500,22 +2557,22 @@ function renderInstagramReport(audit) {
             <strong style="font-size:1rem;">${escapeHtml(nextAnat.aspect_ratio || "9:16 Vertical")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Hook Duration</div>
-            <strong style="font-size:1rem;">${escapeHtml(nextAnat.hook_duration || "0.8 seconds")}</strong>
+            <div class="muted-xs">Opening Hook</div>
+            <strong style="font-size:0.9rem;">${escapeHtml(nextAnat.hook_duration || "First 1–2 seconds")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Cut Pacing</div>
-            <strong style="font-size:1rem;">${escapeHtml(nextAnat.pacing || "1.8 - 2.2 sec")}</strong>
+            <div class="muted-xs">Pacing</div>
+            <strong style="font-size:0.9rem;">${escapeHtml(nextAnat.pacing || "2–3s per scene")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Audio Strategy</div>
-            <strong style="font-size:0.92rem;">${escapeHtml(nextAnat.audio_strategy || "Trending Lo-Fi 118 BPM")}</strong>
+            <div class="muted-xs">Audio</div>
+            <strong style="font-size:0.88rem;">${escapeHtml(nextAnat.audio_strategy || "Calm background track + voiceover")}</strong>
           </div>
         </div>
-        <div class="row-item"><strong>On-Screen Text Formula:</strong> ${escapeHtml(nextAnat.on_screen_text || "")}</div>
-        <div class="row-item"><strong>Color Aesthetic &amp; Grading:</strong> ${escapeHtml(nextAnat.color_aesthetic || "")}</div>
-        <div class="row-item"><strong>Thumbnail Cover Specification:</strong> ${escapeHtml(nextAnat.thumbnail_cover || "")}</div>
-        <div class="row-item"><strong>CTA Architecture &amp; Comment Trigger:</strong> ${escapeHtml(nextAnat.cta_architecture || "")}</div>
+        <div class="row-item"><strong>On-Screen Text Placement:</strong> ${escapeHtml(nextAnat.on_screen_text || "")}</div>
+        <div class="row-item"><strong>Lighting &amp; Palette:</strong> ${escapeHtml(nextAnat.color_aesthetic || "")}</div>
+        <div class="row-item"><strong>Cover Frame:</strong> ${escapeHtml(nextAnat.thumbnail_cover || "")}</div>
+        <div class="row-item"><strong>DM Keyword Action:</strong> ${escapeHtml(nextAnat.cta_architecture || "")}</div>
       </div>
 
       <div class="card">
@@ -2665,12 +2722,17 @@ function renderInstagramReport(audit) {
       <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers (public ER uses likes + comments only) &bull;
       <strong>ER by Reach:</strong> Total interactions divided by unique accounts reached &bull;
       <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
-      <strong>Model Est.:</strong> Directional estimate where live sample or purchase telemetry is unavailable &bull;
-      <strong>Hook:</strong> Opening 1.5 seconds of visual or caption text designed to stop scrolling &bull;
+      <strong>Hold Rate:</strong> Share of viewers still watching after 3 seconds &bull;
+      <strong>Hook:</strong> Opening 1–2 seconds of visual or caption text designed to stop scrolling &bull;
+      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment STYLE' &bull;
+      <strong>Assumption / Model Est.:</strong> Estimate where sample or live purchase telemetry is unavailable &bull;
+      <strong>Content Series:</strong> Repeatable show format (e.g., 72-Hour Travel Capsule) &bull;
       <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
       <strong>Drape:</strong> How fabric hangs and moves across shoulders and torso &bull;
       <strong>SKU:</strong> Specific product item/style &bull;
       <strong>Cost-per-wear:</strong> Item price divided by the number of times worn &bull;
+      <strong>Conversion Tracking (CAPI):</strong> Server link tracking sales from Instagram ads &bull;
+      <strong>ROAS:</strong> Return on ad spend (sales divided by ad spend) &bull;
       <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
       <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
     </div>

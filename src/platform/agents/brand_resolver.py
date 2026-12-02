@@ -1236,35 +1236,66 @@ def build_cmo_performance_intelligence(
         }
 
         next_post_anatomy = {
-            "format": "9:16 Vertical Video (Instagram Reel — 28 Seconds)",
+            "format": "9:16 Vertical Video Reel (25–30s, 7–9 scenes)",
             "aspect_ratio": "1080 x 1920 px (9:16 vertical)",
-            "hook_duration": "0.8s – 1.2s visual contrast cut (no logo intro screen)",
-            "pacing": "7 distinct camera cuts in the first 14 seconds (9 cuts total across 28s)",
-            "audio_strategy": "Commercial music track (<118 BPM) or original ambient audio + warm dry voiceover",
-            "on_screen_text": "Keep headline in top 35% safe zone; model dimensions ('6'1\", 39\" chest, Size 40') above the bottom 20%",
-            "color_aesthetic": "Open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST); taupe, oatmeal, navy, charcoal tones; no harsh midday sun or flash",
-            "thumbnail_cover": "Full-body layered blazer silhouette with readable grid-crop title: '3 FIT MISTAKES'",
-            "cta_architecture": "Single keyword CTA: 'Comment STYLE for direct product link, sizing chart & nearest store'",
+            "hook_duration": "First 1–2 seconds: side-by-side fit contrast (no logo intro)",
+            "pacing": "Quick visual switch every 2–3 seconds across 7–9 total shots",
+            "audio_strategy": "Calm background track + clear voiceover (or readable captions on mute)",
+            "on_screen_text": "Headline in top 35% safe area; Dual-build sizes (Slim Size 38 / Athletic Size 42) above bottom 20%",
+            "color_aesthetic": "Open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST); navy, oatmeal, charcoal neutrals",
+            "thumbnail_cover": "Layered Navy blazer over Oatmeal shirt with clear title: '1 BLAZER, 3 DEC TRIPS'",
+            "cta_architecture": "End with one keyword: \"Comment 'STYLE' to get product links & fit chart by DM\"",
         }
 
         pattern_intel = {
+            "capacity_note": "Capacity check: Account averages ~3 posts/wk. Running 4 weekly series simultaneously would exceed team cadence — rotate 2 active series per week (picking 1 episode per post).",
             "algorithmic_winning_patterns": [
-                {"pattern_name": "Side-by-Side Fit Comparison Hook", "retention_metric": "~60%+ 3-sec hold target (Model Estimate)", "algorithmic_mechanic": "Comparing a slouchy shirt vs tailored cut stops feed scrolling in the first 1.2 seconds."},
-                {"pattern_name": "Bookmarkable Styling Checklist Slide", "retention_metric": "Up to 3.29% saves in 8-post sample", "algorithmic_mechanic": "Clear numbered rules inside carousels/Reels prompt viewers to save for later shopping."},
-                {"pattern_name": "Outdoor Natural-Light Movement", "retention_metric": "~2x completion lift (Model Estimate)", "algorithmic_mechanic": "Walking shots past clean architecture hold attention longer than static studio backdrops."},
+                {
+                    "pattern_name": "Side-by-side fit hook (first 1–2s)",
+                    "source_label": "Industry assumption",
+                    "retention_metric": "55–65% 3-sec hold range (Industry assumption)",
+                    "algorithmic_mechanic": "Opening directly on a slouchy vs tailored fit contrast stops viewers in the first 1–2 seconds without any brand logo intro.",
+                },
+                {
+                    "pattern_name": "Bookmarkable styling checklist",
+                    "source_label": "From your posts",
+                    "retention_metric": "Up to 3.3% saves in sample vs 2.02% avg (From your posts)",
+                    "algorithmic_mechanic": "Numbered fit & layering rules make viewers save the post before buying — raising your weakest metric (2.02% save rate).",
+                },
+                {
+                    "pattern_name": "Outdoor natural-light movement",
+                    "source_label": "From your posts",
+                    "retention_metric": "Higher completion than static stills (From your posts)",
+                    "algorithmic_mechanic": "Walking and sitting in open shade shows how the blazer and shirt actually drape in real life.",
+                },
             ],
             "retention_failure_patterns": [
-                {"failure_name": "Logo Intro Splash Screen", "drop_off_metric": "~70% early drop-off risk (Model Estimate)", "remediation": "Open immediately on the fit comparison without any animated brand bumper."},
-                {"failure_name": "Missing Keyword Call-to-Action", "drop_off_metric": "Major DM conversion leak (observed in 67% of sample posts)", "remediation": "End every post with one clear keyword ('Comment STYLE') wired to auto-DM."},
-                {"failure_name": "Static Single-Image Product Shots", "drop_off_metric": "Lowest reach in sample (~32–38% vs 82–94% for Reels)", "remediation": "Repurpose flat-lays into multi-slide Carousels or fast-cut 9:16 Reels."},
+                {
+                    "failure_name": "Missing keyword CTA (biggest sales leak)",
+                    "source_label": "From your posts",
+                    "drop_off_metric": "67% of your feed posts had no conversion prompt (From your posts)",
+                    "remediation": "End every post with one keyword ('Comment STYLE') wired to auto-DM the product link and size chart.",
+                },
+                {
+                    "failure_name": "Single static product photo",
+                    "source_label": "From your posts",
+                    "drop_off_metric": "Lowest sample ER (2.1%–2.6%) & lowest reach (From your posts)",
+                    "remediation": "Use a multi-slide Carousel or short Reel instead of a flat standalone photo.",
+                },
+                {
+                    "failure_name": "Logo intro splash screen",
+                    "source_label": "Industry assumption",
+                    "drop_off_metric": "High early swipe-away risk in opening 2s (Industry assumption)",
+                    "remediation": "Start straight on the outfit contrast or fit problem — skip animated logo intros.",
+                },
             ],
         }
 
         working_ips = [
-            {"ip_title": "The 3-Minute Fit Fix", "series_premise": "Teardown of 1 specific tailoring mistake (shoulder seam, collar roll, trouser break) and how to fix it.", "target_er_pct": 8.80, "recommended_cadence": "Weekly on Thursdays (07:30 AM IST)", "first_episode_concept": "3 Linen Fit Mistakes (and the mid-zipper hem rule)."},
-            {"ip_title": "Under The Macro Lens", "series_premise": "Open-shade macro inspection of weave texture, mother-of-pearl buttons, and collar interlining (via Reels/Carousels).", "target_er_pct": 7.50, "recommended_cadence": "Weekly on Saturdays (10:30 AM IST)", "first_episode_concept": "Long-staple European flax weave texture & drape check in open shade."},
-            {"ip_title": "The 72-Hour Travel Capsule", "series_premise": "How 4 interchangeable pieces pack into one cabin bag for 8 boardroom-to-dinner outfits (Carousels & Reels).", "target_er_pct": 9.00, "recommended_cadence": "Weekly on Sundays (07:30 PM IST)", "first_episode_concept": "4-piece executive travel capsule for a 3-day trip."},
-            {"ip_title": "Real Men of Rare", "series_premise": "Short profiles of verified customers, founders, or architects in their daily uniform (requires written talent consent).", "target_er_pct": 7.60, "recommended_cadence": "Weekly on Tuesdays (07:30 PM IST)", "first_episode_concept": "[Verified Customer / Studio Founder — confirm name & written release]."},
+            {"ip_title": "The 72-Hour Travel Capsule (Next Pick — Seasonal Fit)", "source_label": "From your posts", "series_premise": "Show 4 winter & cocktail pieces (blazer, shirt, chino, polo) packing into one cabin bag for December trips.", "target_er_pct": "8% – 9% ER range", "recommended_cadence": "Active Weekly Slot #1 (Sun / Thu)", "first_episode_concept": "Featured Next Post: 1 Navy Blazer (₹7,995) styled for workday, winter flight & Dec cocktail dinner."},
+            {"ip_title": "The 3-Minute Fit Fix", "source_label": "From your posts", "series_premise": "Show 1 clear fit fix (shoulder seam, collar structure, mid-zipper hem, sleeve cuff) on Slim vs Athletic builds.", "target_er_pct": "7.5% – 9% ER range", "recommended_cadence": "Active Weekly Slot #2 (Thu)", "first_episode_concept": "Winter collar & blazer cuff fit rules (featuring standing-to-sitting test)."},
+            {"ip_title": "Under The Macro Lens", "source_label": "From your posts", "series_premise": "Open-shade close-up of weave texture, mother-of-pearl buttons, collar interlining & cold-wash care.", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Bi-weekly Rotation (Sat)", "first_episode_concept": "Close-up weave & steam-care guide for wool-linen blazers & cotton shirts."},
+            {"ip_title": "Real Men of Rare", "source_label": "Industry assumption", "series_premise": "Profiles of verified customers in their daily uniform (requires signed consent before filming).", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Monthly Feature (Tue)", "first_episode_concept": "[Placeholder — confirm real customer name & written consent before scheduling]."},
         ]
 
         market_trends = [
@@ -1362,100 +1393,108 @@ def build_cmo_performance_intelligence(
         }
 
         next_post_plan = {
-            "title": "3 Fit Mistakes Ruining Your Linen Shirts (And The Mid-Zipper Rule)",
-            "format": "9:16 Vertical Video (Instagram Reel — 28 Seconds)",
-            "pillar": "Styling Teardowns & Fit Math",
-            "target_objective": "DM keyword replies ('STYLE') -> tracked clicks to thehouseofrare.com (Saves >= 2% secondary)",
-            "pacing_spec": "7 distinct cuts in first 14 seconds (9 cuts total across 28s); climax layers shirt under ₹7,995 blazer at 22–28s.",
-            "hook_scene": "Cuts 1–2 (0:00–0:02): Fast contrast cut from slouchy oversized linen shirt to Rare Rabbit tailored cut. No logo splash screen.",
+            "selected_episode": "The 72-Hour Travel Capsule — Ep. 1 (Winter Travel & Cocktail Layering)",
+            "title": "1 Navy Blazer, 3 December Settings: Workday, Flight & Cocktail Evening",
+            "product_featured": "Unstructured Blazer in Navy (₹7,995) layered over European Flax Micro-Collar Shirt in Oatmeal (₹4,295)",
+            "target_customer_occasion": "Working professionals, founders & wedding/cocktail guests travelling in December (age 25–42 est.)",
+            "format": "9:16 Vertical Reel (25–30s, 7–9 scenes)",
+            "pillar": "Capsule Wardrobe & Occasion Layering",
+            "hook_summary": "First 1–2 seconds: side-by-side fit contrast — loose sagging collar & baggy shoulder vs tailored Navy Blazer layered cleanly over Oatmeal shirt.",
+            "body_summary": "3 save-worthy layering rules (shoulder seam on bone, fused collar upright under lapels, mid-zipper hem) + 5-sec sit test + Slim (Size 38) & Athletic (Size 42) sizing.",
+            "visual_direction": "Film in open shade or window light (08:30–10:30 AM or 16:30–17:30 IST); outdoor walking + 5-second sit & stand test.",
+            "post_time_slot": "Thu 07:30 AM IST (split-test against 07:30 PM IST; sample size is small, so verify active times in Insights).",
+            "avoid_list": "Logo intro screen, single static photo, missing keyword CTA, 'wrinkle-free' claims, synthetic/competitor mentions.",
+            "success_target": "Beat 2.02% save rate baseline (>= 2.5% Save Rate) + >= 60 DM 'STYLE' conversations & >= 200 tracked link clicks in 48h.",
+            "target_objective": "Drive DM 'STYLE' product link clicks to thehouseofrare.com and raise Save Rate above the 2.02% baseline",
+            "pacing_spec": "7–9 quick scenes across 25–30s; open straight on the side-by-side fit comparison with zero logo intro.",
+            "hook_scene": "0:00–0:02: Side-by-side contrast — slouchy shirt vs tailored Oatmeal shirt layered under Navy blazer in open shade.",
             "storyboard": [
                 {
                     "scene": 1,
                     "timecode": "0:00 - 0:02",
-                    "visual_action": "Cut 1 & Cut 2: Snap cut from ill-fitting drooping linen shirt to Rare Rabbit tailored cut. Model steps toward camera.",
-                    "audio_script": "Most men wear linen shirts that fit like pyjamas. Here are 3 rules to fix it.",
-                    "on_screen_text": "3 LINEN FIT MISTAKES (Top 35% Safe Zone)"
+                    "visual_action": "Open straight on side-by-side contrast: baggy sagging shirt vs tailored Oatmeal shirt under Unstructured Navy Blazer. No logo screen.",
+                    "audio_script": "Packing for December trips and cocktail dinners? Start with one blazer and three fit checks.",
+                    "on_screen_text": "1 BLAZER, 3 DEC SETTINGS (Top 35%)"
                 },
                 {
                     "scene": 2,
-                    "timecode": "0:02 - 0:05",
-                    "visual_action": "Cut 3 & Cut 4: Macro shoulder shot. Seam hanging down arm cuts directly to tailored seam resting cleanly on the shoulder bone.",
-                    "audio_script": "Rule 1: The shoulder seam. It must sit right on your shoulder bone — never drooping past it.",
-                    "on_screen_text": "1. SEAM SITS ON THE BONE"
+                    "timecode": "0:02 - 0:06",
+                    "visual_action": "Close shoulder shot: show drooping sleeve seam vs tailored blazer seam sitting cleanly on the shoulder bone.",
+                    "audio_script": "Check 1: Shoulder seam sits right on the bone so the jacket doesn't pull when you move.",
+                    "on_screen_text": "1. SHOULDER SEAM ON THE BONE"
                 },
                 {
                     "scene": 3,
-                    "timecode": "0:05 - 0:09",
-                    "visual_action": "Cut 5 & Cut 6: Floppy unlined collar curling flat cuts to Rare Rabbit micro-collar standing crisp with fused interlining.",
-                    "audio_script": "Rule 2: Collar structure. Linen needs fused interlining so the collar stays sharp without a tie.",
-                    "on_screen_text": "2. STRUCTURED MICRO-COLLAR"
+                    "timecode": "0:06 - 0:11",
+                    "visual_action": "Collar detail in window light: show fused micro-collar standing crisp beneath the Navy blazer lapel.",
+                    "audio_script": "Check 2: A structured collar stays upright under a blazer with zero tie needed.",
+                    "on_screen_text": "2. COLLAR STAYS UPRIGHT UNDER LAPEL"
                 },
                 {
                     "scene": 4,
-                    "timecode": "0:09 - 0:14",
-                    "visual_action": "Cut 7: Side-profile tracking shot. Long nightshirt hem covering pockets cuts to tailored hem ending cleanly at mid-zipper.",
-                    "audio_script": "Rule 3: The untucked hem. Stop at mid-zipper — never covering your back pockets.",
-                    "on_screen_text": "3. MID-ZIPPER HEMLINE"
+                    "timecode": "0:11 - 0:16",
+                    "visual_action": "Standing-to-sitting check: model walks toward camera, sits down for 5 seconds, stands back up showing honest linen-blazer drape.",
+                    "audio_script": "Check 3: Sit and stand test — light creasing relaxes smoothly while holding sharp torso shape.",
+                    "on_screen_text": "3. REAL SIT & STAND DRAPE TEST"
                 },
                 {
                     "scene": 5,
-                    "timecode": "0:14 - 0:22",
-                    "visual_action": "Cut 8: Movement & daylight weave check. Model walks briskly past concrete architecture, showing breathable torso drape.",
-                    "audio_script": "100% European flax breathes cleanly and holds a sharp architectural drape through a 12-hour workday.",
-                    "on_screen_text": "Model 6'1\" | 39\" Chest | Size 40 (L)"
+                    "timecode": "0:16 - 0:22",
+                    "visual_action": "Show dual sizing: Slim model (5'11\", 38\" chest, Size 38) alongside Athletic model (6'1\", 42\" chest, Size 42) in the blazer look.",
+                    "audio_script": "Shown here in Slim Size 38 and Athletic Size 42 for workday, flight, and evening cocktails.",
+                    "on_screen_text": "Slim 5'11\" (Size 38) | Athletic 6'1\" (Size 42)"
                 },
                 {
                     "scene": 6,
                     "timecode": "0:22 - 0:28",
-                    "visual_action": "Cut 9: Climax walking shot in afternoon light. Model layers Unstructured Navy Blazer (₹7,995) over the Oatmeal shirt (₹4,295).",
-                    "audio_script": "Comment 'STYLE' below and we'll DM you the Oatmeal shirt link, blazer pairing, and fit chart.",
-                    "on_screen_text": "COMMENT 'STYLE' FOR LINK & SIZING"
+                    "visual_action": "Evening outfit frame in Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) + Chinos (₹3,995) + prompt card.",
+                    "audio_script": "Comment 'STYLE' below and we'll DM you both product links and our size chart.",
+                    "on_screen_text": "COMMENT 'STYLE' FOR LINKS & SIZING"
                 },
             ],
             "caption_copy": (
-                "Linen that holds its shape — not pyjamas.\n"
-                "The European Flax Micro-Collar Shirt in Oatmeal (₹4,295).\n\n"
-                "3 fit rules to check before you buy:\n"
-                "1. Shoulder seam sits cleanly on the bone (zero droop).\n"
-                "2. Collar uses fused interlining to stand upright without curling.\n"
-                "3. Untucked hem stops at mid-zipper (never covering back pockets).\n\n"
-                "Layered here under our Unstructured Navy Blazer (₹7,995).\n"
-                "Model: 6'1\" | 39\" chest | Wearing Size 40 (L).\n\n"
-                "Comment 'STYLE' and we'll DM you the product link, size chart & nearest store (150+ nationwide).\n\n"
-                "#rarerabbit #microcollarlinen #unstructuredblazer #tailoredmenswear"
+                "One Navy blazer for December workdays, flights, and cocktail evenings.\n"
+                "Unstructured Blazer in Navy (₹7,995) + European Flax Micro-Collar Shirt in Oatmeal (₹4,295).\n\n"
+                "3 fit & layering checks to save before you pack:\n"
+                "1. Shoulder seam sits squarely on the bone (zero sag).\n"
+                "2. Fused micro-collar stays upright under the lapel without a tie.\n"
+                "3. Mid-zipper shirt hem layers cleanly under the jacket.\n\n"
+                "Sizing shown: Slim 5'11\" (38\" chest, Size 38) | Athletic 6'1\" (42\" chest, Size 42).\n\n"
+                "Comment 'STYLE' and we'll DM you the direct links, sizing chart & nearest store.\n\n"
+                "#rarerabbit #unstructuredblazer #menswearindia #capsulewardrobe"
             ),
-            "alt_text_seo": "Side-by-side comparison and daylight walking clip showing the Oatmeal micro-collar linen shirt (₹4,295) layered under a Navy unstructured blazer (₹7,995) by Rare Rabbit.",
+            "alt_text_seo": "Side-by-side fit contrast and standing-to-sitting drape check featuring the Rare Rabbit Unstructured Navy Blazer (₹7,995) layered over the Oatmeal Micro-Collar Shirt (₹4,295) on slim and athletic builds.",
             "cta_keyword": "STYLE",
             "pre_flight_checks": [
-                "Verify Oatmeal Micro-Collar Shirt (₹4,295) & Navy Unstructured Blazer (₹7,995) price and live stock on thehouseofrare.com.",
-                "If Thursday Dec 3 (07:30 AM IST) shoot/edit isn't ready, publish Thursday 07:30 PM IST or Saturday Dec 5 (10:30 AM IST).",
-                "Log 48h results (Save rate >=2%, DM 'STYLE' count, UTM link clicks, 3s hold) against next week's alternate time slot.",
+                "Social Coordinator confirms live Shopify price & active sizes (38–44) for Navy Blazer (₹7,995) & Oatmeal Shirt (₹4,295).",
+                "Confirm filming in open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST — avoid harsh 14:00 sun).",
+                "Log 48h Save Rate (>= 2.5%), DM 'STYLE' replies (>= 60), and tracked link clicks (>= 200) against alternate 07:30 PM IST slot.",
             ],
             "dm_automation_spec": {
                 "trigger_word": "STYLE",
                 "instant_response": (
-                    "Here is the direct link to the European Flax Micro-Collar Shirt in Oatmeal (₹4,295):\n\n"
-                    "🔗 Shop the Shirt (₹4,295): https://thehouseofrare.com/collections/linen-shirts?utm_source=instagram&utm_medium=reels&utm_campaign=fit_mistakes_style\n"
-                    "🧥 Layered Navy Blazer (₹7,995): https://thehouseofrare.com/collections/blazers?utm_source=instagram&utm_medium=reels&utm_campaign=fit_mistakes_style\n"
-                    "📏 Size Reference: Model is 6'1\" (39\" chest) wearing Size 40 (L).\n"
-                    "📍 Find 150+ Stores: https://thehouseofrare.com/pages/stores\n\n"
-                    "Reply here anytime if you want help picking your size!"
+                    "Here are the December travel & cocktail layering links:\n\n"
+                    "🧥 Unstructured Navy Blazer (₹7,995): https://thehouseofrare.com/collections/blazers?utm_source=instagram&utm_medium=reels&utm_campaign=travel_capsule_style\n"
+                    "👔 Oatmeal Micro-Collar Shirt (₹4,295): https://thehouseofrare.com/collections/linen-shirts?utm_source=instagram&utm_medium=reels&utm_campaign=travel_capsule_style\n"
+                    "📏 Dual-Build Sizing: Slim 5'11\" (38\" chest) wears Size 38 | Athletic 6'1\" (42\" chest) wears Size 42.\n"
+                    "📍 Find Stores: https://thehouseofrare.com/pages/stores\n\n"
+                    "Reply anytime if you'd like help choosing your size!"
                 )
             },
             "story_support_plan": {
-                "frame_1": "5s crop of the collar comparison + Poll Sticker: 'Does your linen collar flop? [Yes / Sorted]'",
-                "frame_2": "High-res still layered under the blazer + Link Sticker: 'Shop The Look (₹4,295) -> thehouseofrare.com/collections/linen-shirts'",
+                "frame_1": "5s clip of blazer over shirt collar + Poll Sticker: 'Packing for Dec travel or cocktail night? [Travel / Cocktail]'",
+                "frame_2": "Product frame in open shade + Link Sticker: 'Shop Navy Blazer (₹7,995) -> thehouseofrare.com/collections/blazers'",
             },
             "success_metrics_48h": {
-                "save_rate_target": ">= 2.0%",
-                "dm_keyword_replies_target": ">= 75 DM conversations",
-                "link_clicks_target": ">= 250 tracked visits",
-                "hold_rate_3s": ">= 55%",
+                "save_rate_target": ">= 2.5% (beat 2.02% baseline)",
+                "dm_keyword_replies_target": ">= 60 DM conversations",
+                "link_clicks_target": ">= 200 tracked visits",
+                "hold_rate_3s": "55–65% range (assumption)",
             }
         }
 
         content_calendar = [
-            {"day": "Day 1 (Thu, Dec 3)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "The 3-Minute Fit Fix", "pillar": "Styling & Lookbooks", "hook": "3 fit mistakes men make with linen shirts (and the mid-zipper hem rule).", "caption": "Linen that holds its shape — not pyjamas. Oatmeal Micro-Collar Shirt (₹4,295)...", "cta": "Comment 'STYLE' for link & size chart.", "status": "Draft (Ready to Queue)"},
+            {"day": "Day 1 (Thu, Dec 3)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "The 72-Hour Travel Capsule", "pillar": "Capsule & Layering", "hook": "1 Navy Blazer (₹7,995), 3 December settings: workday, flight & cocktail dinner.", "caption": "One Navy blazer for December workdays, flights, and cocktail evenings...", "cta": "Comment 'STYLE' for links & dual-build sizing.", "status": "Draft (Ready to Queue)"},
             {"day": "Day 2 (Fri, Dec 4)", "scheduled_time": "07:30 PM IST", "format": "Stories", "ip_title": "Interactive Sizing Concierge", "pillar": "Community & Poll", "hook": "Quick Poll: Unstructured blazer in Navy or Olive for evening wear?", "caption": "Vote below + tap the link sticker to shop both colors.", "cta": "Vote in Story Poll + Tap Link Sticker", "status": "Draft (Ready to Queue)"},
             {"day": "Day 3 (Sat, Dec 5)", "scheduled_time": "10:30 AM IST", "format": "Carousels", "ip_title": "Under The Macro Lens", "pillar": "Fabric & Craftsmanship", "hook": "4 construction details in long-staple European flax weave (vs standard plain weave).", "caption": "Open-shade weave inspection: mother-of-pearl buttons, fused collars & clean seams...", "cta": "Save this guide + Comment 'STYLE' for SKUs.", "status": "Draft (Ready to Queue)"},
             {"day": "Day 4 (Sun, Dec 6)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "ip_title": "The 72-Hour Travel Capsule", "pillar": "Capsule Wardrobe", "hook": "The 4-piece travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.", "caption": "Pack lighter without sacrificing tailoring precision. Breakdown on slides 2–5...", "cta": "Comment 'STYLE' for the 4-piece SKU list.", "status": "Draft (Ready to Queue)"},
@@ -1788,12 +1827,17 @@ def build_cmo_performance_intelligence(
             "ER (Engagement Rate) = Total interactions (likes + comments + saves + shares) / Followers (public ER uses likes + comments only) • "
             "ER by Reach = Total interactions / Unique accounts reached • "
             "Save Rate = Bookmarks / Reach (a common signal of buyer interest) • "
-            "Model Est. = Directional estimate where sample size or live sales tracking is unavailable • "
-            "Hook = Opening 1.5 seconds of visual or caption text designed to stop scrolling • "
+            "Hold Rate = Share of viewers still watching after 3 seconds • "
+            "Hook = Opening 1–2 seconds of visual or caption text designed to stop scrolling • "
+            "CTA (Call to Action) = Direct viewer step such as 'Comment STYLE' • "
+            "Assumption / Model Est. = Estimate where sample size or live sales tracking is unavailable • "
+            "Content Series = Repeatable show format (e.g., 72-Hour Travel Capsule) • "
             "Capsule = Small curated set of matching pieces styled across multiple outfits • "
             "Drape = How fabric hangs and moves across shoulders and torso • "
             "SKU = Specific product item/style (Stock Keeping Unit) • "
-            "Cost-per-wear = Item price divided by the number of times it is worn • "
+            "Cost-per-wear = Item price divided by the number of times worn • "
+            "Conversion Tracking (CAPI) = Server link tracking purchases from Instagram ads • "
+            "ROAS = Return on ad spend (sales divided by ad spend) • "
             "Lookalike = Meta Ads audience targeting new users who resemble existing buyers • "
             "Ad Boosting = Running paid Meta ads behind proven organic posts."
         ),

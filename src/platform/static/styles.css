@@ -262,7 +262,7 @@ body {
 
 /* LAYOUTS */
 .cmd-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: start; }
-.split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.split-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .studio-grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
 .stack { display: grid; gap: 18px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -273,6 +273,8 @@ body {
   border-radius: var(--radius);
   padding: 20px;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
 .card-title { font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; color: var(--ink); }
