@@ -1692,7 +1692,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card-title">7. 14-Day Content Calendar &amp; Attribution Loop (3 Feed Posts/Week + Stories)</div>
     <div class="warn-box" style="margin-bottom:10px;">Notice: Matches a realistic <strong>3.0 feed posts/week</strong> cadence (6 feed posts + 4 quick Stories across 14 days). Blazer (₹7,995) is capped at 2 posts (Days 1 &amp; 8), Travel Capsule holds Sundays (Days 4 &amp; 11), and posting hours are test assumptions until Instagram Insights connects.</div>
     <table>
-      <thead><tr><th>Day &amp; Slot</th><th>Format &amp; Tier</th><th>Series &amp; Pillar</th><th>Hook</th><th>Distinct CTA &amp; UTM</th><th>48h Goal</th><th>Result vs Target &rarr; Action</th><th>Status</th></tr></thead>
+      <thead><tr><th>Day &amp; Slot</th><th>Format &amp; Tier</th><th>Series &amp; Content Type</th><th>Hook</th><th>Distinct CTA &amp; UTM</th><th>48h Goal</th><th>Result vs Target &rarr; Action</th><th>Status</th></tr></thead>
       <tbody>${cal14Rows}</tbody>
     </table>
   </div>
@@ -1701,10 +1701,12 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card-title">8. Posting Timing, Stories &amp; Ad Boosting Plan</div>
     <div class="split-2-print">
       <div>
-        <div style="font-weight:600;margin-bottom:6px;">Timing Windows &amp; Split-Test Plan (IST):</div>
+        <div style="font-weight:600;margin-bottom:6px;">Posting Timing Gate (20-Post Minimum):</div>
         <div style="font-size:12.5px;color:#334155;line-height:1.65;">
-          ${bpw.length ? bpw.map((w) => `&bull; <strong>${escapeHtml(w.day)}</strong> (${escapeHtml(w.slot)} IST): ${w.avg_er_pct}% sample ER`).join("<br>") : "&bull; Morning vs Evening IST test slots"}
-          <div style="margin-top:6px;color:#92400e;font-size:12px;"><em>Note: 8 posts are too few to lock one peak hour. Check Instagram Insights &rarr; Most Active Times and test 07:30 AM IST vs 07:30 PM IST over 2 weeks.</em></div>
+          ${bpw.length && (ms.feed_post_count || 0) >= 20
+            ? bpw.map((w) => `&bull; <strong>${escapeHtml(w.day)}</strong> (${escapeHtml(w.slot)} IST): ${w.avg_er_pct}% sample ER`).join("<br>")
+            : `<div style="color:#92400e;">${escapeHtml(ms.timing_note || `Timing leaderboard is hidden until 20+ real feed posts are audited (currently ${ms.feed_post_count || 0} feed posts). Single-post timing buckets distort averages. Check Instagram Insights → Most Active Times instead.`)}</div>`
+          }
         </div>
       </div>
       <div>
@@ -1812,7 +1814,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="section-divider">Part 3: Directional Peer &amp; Account-Tier Benchmarks</div>
 
   <div class="card">
-    <div class="card-title">13. Peer Comparison &amp; Format Benchmarks (500K–1M+ Accounts)</div>
+    <div class="card-title">13. Peer Comparison &amp; Format Benchmarks (Menswear Peers — Simulated Unless Live API)</div>
     <div class="warn-box">
       <strong>Sample Context:</strong> ${escapeHtml(cb.opportunity_gap || "Directional peer comparison across 3–6 recent posts per account.")}
     </div>
@@ -2367,16 +2369,23 @@ function renderInstagramReport(audit) {
       </div>
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Best Time to Post Heatmap (ER% by Day &amp; 4h IST Window)</div>
-          <span class="pill-mode">Tentative (8-Post Sample): ${(ms.best_posting_windows || []).slice(0, 2).map((w) => `${w.day} ${w.slot} IST`).join(" • ") || "Test 07:30 AM vs 07:30 PM IST"}</span>
+          <div class="card-title">Posting Timing &amp; Best-Hour Heatmap (20-Post Gate)</div>
+          <span class="pill-mode">${(ms.feed_post_count || 0) >= 20 && heatmap.length ? "20+ Post Window" : `Hidden (${ms.feed_post_count || 0} Feed Posts < 20)`}</span>
         </div>
-        <div class="muted-xs" style="margin-bottom:8px;">Check Instagram Insights &rarr; Most Active Times and split-test 07:30 AM IST vs 07:30 PM IST across 2 weeks.</div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Day</th>${slotsOrder.map((s) => `<th>${s}</th>`).join("")}</tr></thead>
-            <tbody>${heatRowsHtml}</tbody>
-          </table>
-        </div>
+        ${(ms.feed_post_count || 0) >= 20 && heatmap.length ? `
+          <div class="muted-xs" style="margin-bottom:8px;">Check Instagram Insights &rarr; Most Active Times alongside this 20+ post breakdown.</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Day</th>${slotsOrder.map((s) => `<th>${s}</th>`).join("")}</tr></thead>
+              <tbody>${heatRowsHtml}</tbody>
+            </table>
+          </div>
+        ` : `
+          <div style="padding:10px 12px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.82rem;line-height:1.5;">
+            <strong>Timing Heatmap Omitted Until 20+ Feed Posts Are Audited:</strong>
+            ${escapeHtml(ms.timing_note || `Only ${ms.feed_post_count || 0} feed posts are in this sample. Weekday/hour ER% cells backed by 1 post swing unpredictably and cannot prove best posting hours. Check Instagram Insights → Most Active Times directly.`)}
+          </div>
+        `}
       </div>
     </div>
 
@@ -2754,11 +2763,11 @@ function renderInstagramReport(audit) {
           <span class="pill-mode">${calStatusSummary}</span>
         </div>
         <div class="muted-xs" style="margin-bottom:8px;padding:7px 10px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
-          <strong>Plan Guardrails Applied:</strong> Navy Blazer (₹7,995) capped at 2 posts (Days 1 &amp; 5) &bull; Travel Capsule runs Sundays only (5 pieces, 8 looks) &bull; 4 Stories added for direct link clicks &bull; Distinct per-post DM keywords &amp; UTMs isolate each post's sales.
+          <strong>Plan Guardrails Applied:</strong> Realistic <strong>3.0 feed posts/week</strong> cadence (6 feed posts + 4 quick Stories across 14 days) &bull; Navy Blazer (₹7,995) capped at 2 posts (Days 1 &amp; 8) &bull; Travel Capsule runs Sundays only (5 pieces, 8 looks) &bull; Distinct per-post DM keywords &amp; UTMs isolate each post's sales.
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Day &amp; Slot</th><th>Format &amp; ${termTip("Tier", "Tier A = Zero-Shoot ready; Tier B = Production required")}</th><th>${termTip("Series", "Repeatable show format")} &amp; ${termTip("Pillar", "Broader topic theme")}</th><th>Hook</th><th>Distinct ${termTip("CTA", "Per-post DM trigger + UTM tracking link")}</th><th>48h Goal</th><th>Result vs Target &rarr; Action</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Day &amp; Slot</th><th>Format &amp; ${termTip("Tier", "Tier A = Zero-Shoot ready; Tier B = Production required")}</th><th>${termTip("Series", "Repeatable show format")} &amp; Content Type</th><th>Hook</th><th>Distinct ${termTip("CTA", "Per-post DM trigger + UTM tracking link")}</th><th>48h Goal</th><th>Result vs Target &rarr; Action</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>${cal14Rows || `<tr><td colspan="9" class="muted-sm">No calendar generated.</td></tr>`}</tbody>
           </table>
         </div>

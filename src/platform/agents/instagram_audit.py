@@ -278,11 +278,18 @@ class InstagramAuditAgent:
 
         if any(k in ql for k in ("time", "when", "day", "hour", "schedule", "heatmap")):
             windows = ms.get("best_posting_windows") or []
-            top_win = ", ".join(f"{w['day']} ({w['slot']} IST, {w['avg_er_pct']}% ER)" for w in windows) or "Insufficient timestamps"
-            ans = (
-                f"[Source: Overview -> Best Time to Post Heatmap] On this directional {ms.get('feed_post_count', 0)}-post sample for **@{audit['handle']}**, "
-                f"slots with highest sample ER are **{top_win}** (~{ms.get('posts_per_week', 0)} posts/wk). Note: 6 feed posts cannot prove a reliable peak hour — test 07:30 AM IST vs 07:30 PM IST."
-            )
+            if windows:
+                top_win = ", ".join(f"{w['day']} ({w['slot']} IST, {w['avg_er_pct']}% ER)" for w in windows)
+                ans = (
+                    f"[Source: Overview -> Posting Timing] Across {ms.get('feed_post_count', 0)} feed posts for **@{audit['handle']}**, "
+                    f"top windows are **{top_win}** (~{ms.get('posts_per_week', 0)} posts/wk)."
+                )
+            else:
+                ans = (
+                    f"[Source: Overview -> Posting Timing] Timing windows are intentionally hidden because only "
+                    f"**{ms.get('feed_post_count', 0)} feed posts** are audited (< 20-post minimum needed to avoid 1-post slot distortion). "
+                    f"Use Instagram Insights -> Most Active Times and split-test 07:30 AM vs 07:30 PM IST."
+                )
         elif any(k in ql for k in ("hashtag", "seo", "keyword", "tag")):
             tags = (ms.get("hashtag_leaderboard") or [])[:5]
             tag_str = ", ".join(f"{t['tag']} ({t['avg_er_pct']}% ER, {t['uses']} use{'s' if t['uses'] != 1 else ''}, {t['verdict']})" for t in tags) or "No hashtags detected"
@@ -836,9 +843,19 @@ class InstagramAuditAgent:
                 s["tier"] = "Needs Optimization"
 
     def _build_best_time_heatmap(self, analyses: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        feed_only = [p for p in analyses if p.get("media_type") != "STORIES"]
+        if len(feed_only) < 20:
+            # Return neutral empty 7x6 grid and zero ranked slots until 20+ feed posts are audited
+            empty_cells = [
+                {"day": day, "slot": slot_label, "timezone": "IST", "posts": 0, "avg_er_pct": 0.0}
+                for day in DAYS_ORDER
+                for slot_label, _, _ in TIME_SLOTS
+            ]
+            return empty_cells, []
+
         ist_tz = timezone(timedelta(hours=5, minutes=30))
         buckets: Dict[Tuple[str, str], List[float]] = {}
-        for p in analyses:
+        for p in feed_only:
             ts = p.get("timestamp") or ""
             if not ts:
                 continue
@@ -1028,6 +1045,12 @@ class InstagramAuditAgent:
             "best_posting_days": list(dict.fromkeys(w["day"] for w in best_windows)),
             "best_posting_windows": best_windows,
             "heatmap": heatmap_cells,
+            "timing_insufficient_sample": len(feed_posts) < 20,
+            "timing_note": (
+                f"Hidden until 20+ real feed posts are audited (currently {len(feed_posts)} feed posts). Single-post timing cells are unreliable noise."
+                if len(feed_posts) < 20
+                else ""
+            ),
             "hashtag_leaderboard": hashtag_board,
             "timeline": timeline,
             "top_posts": sorted(analyses, key=lambda x: x["weighted_score"], reverse=True)[:3],
@@ -1057,7 +1080,7 @@ class InstagramAuditAgent:
                     targets.append(slug)
         if not targets:
             if any(k in own_h for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing", "snitch")):
-                targets = ["snitch_co_in", "vanheusenind", "allensollyindia", "jackjonesindia", "marksandspencerindia"]
+                targets = ["snitch.co.in", "vanheusenind", "allensollyindia", "jackjonesindia", "marksandspencerindia"]
             else:
                 targets = ["category_leader_a", "challenger_brand_b"]
 
@@ -1071,7 +1094,7 @@ class InstagramAuditAgent:
                 c_source = s["data_source"]
             else:
                 cp, cposts, _ = self._build_workspace_benchmark_posts(ch, internal_ctx)
-                c_source = "Indian Fashion Peer Benchmark" if any(k in own_h for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing")) else "Peer Comparative Benchmark"
+                c_source = "Simulated Peer Template (No Live API)"
 
             c_fol = max(1, int(cp.get("followers_count") or 2000))
             analyzed_c = [self._analyze_single_post(p, i, c_fol, internal_ctx, pillar_rules) for i, p in enumerate(cposts)]
@@ -1116,13 +1139,13 @@ class InstagramAuditAgent:
             pub_cmp = ""
         if closest and abs(own_public_er - closest.get("avg_public_er_pct", closest["avg_er_pct"])) <= 0.35:
             gap_msg = (
-                f"Roughly tied with closest menswear peer @{closest['handle']} ({pub_cmp}); "
-                f"peer average is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER). Directional sample ({sample_rng} posts per peer)."
+                f"Simulated sample check: roughly tied with peer template @{closest['handle']} ({pub_cmp}); "
+                f"peer average is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER) across {sample_rng} template posts per peer. Connect Meta Business Discovery API to verify live handles & follower counts."
             )
         elif closest and "snitch" in closest["handle"].lower():
             gap_msg = (
-                f"Against @{closest['handle']}, {pub_cmp}; "
-                f"peer average across the {len(comp_rows)} accounts is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER) on a directional sample ({sample_rng} posts per peer)."
+                f"Simulated sample check against @{closest['handle']}: {pub_cmp}; "
+                f"peer average across the {len(comp_rows)} templates is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER). Connect Meta Business Discovery API to verify live accounts."
             )
         elif er_delta >= 0:
             gap_msg = f"Directional sample ({own_public_er:.2f}% public ER / {own_er}% total Est. ER vs {peer_avg_er}% peer avg across {sample_rng} posts per peer); validate with full 90-day Meta tracking."
@@ -1306,14 +1329,13 @@ class InstagramAuditAgent:
             suggested_bio = (
                 f"Option 1 (Brand Authority & Precision Tailoring):\n"
                 f"{brand} | The House of Rare\n"
-                f"Defined by understated luxury, precision tailoring & European linens.\n"
-                f"📍 150+ stores across India | New Season Drop Live\n"
-                f"Shop the collection ↓\n"
+                f"Defined by understated luxury, precision tailoring & natural-fiber menswear.\n"
+                f"Tailored Linens, Blazers & Shirts • Explore Stores & Online ↓\n"
                 f"{target_link}\n\n"
                 f"Option 2 (Direct Conversion & Concierge Styling):\n"
-                f"{brand} • Contemporary Luxury Menswear\n"
-                f"Architectural silhouettes & breathable Italian-flax fabrics.\n"
-                f"DM 'FIT' for direct product links & sizing chart\n"
+                f"{brand} • Contemporary Menswear\n"
+                f"Tailored silhouettes & breathable natural-fiber fabrics.\n"
+                f"DM 'RARELINEN' for direct /products/ links & sizing chart\n"
                 f"Explore new arrivals ↓\n"
                 f"{target_link}"
             )
@@ -1473,7 +1495,7 @@ class InstagramAuditAgent:
                 {
                     "priority": "P1",
                     "area": "Convert Pre-Pause Wedding Season with Evening Bundle vs. Snitch",
-                    "why_evidence": f"Public ER ({pub_er:.2f}%) ties @snitch_co_in ({cb_pub_str}) while selling tailored menswear; Dec 3–13 is the peak wedding/cocktail window before the mid-Dec pause.",
+                    "why_evidence": f"Sample Public ER ({pub_er:.2f}%) tracks peer template @snitch.co.in ({cb_pub_str}) while selling tailored menswear; Dec 3–13 is the peak wedding/cocktail window before the mid-Dec pause.",
                     "metric_target": f"Public ER vs Snitch: {pub_er:.2f}% -> >= 4.6%; Dec Evening Bundle orders: 0 -> >= 3 tracked orders",
                     "owner": "Merchandising Lead + Agent",
                     "by_when": "Dec 5 – Dec 13",
@@ -1850,7 +1872,7 @@ class InstagramAuditAgent:
             "",
             "## 3. Format, Stories & Best Timing (IST)",
             f"- **Stories Retention (Small Sample):** {metrics_summary['stories_summary']['count']} Stories | Avg Completion: {metrics_summary['stories_summary']['avg_completion_pct']}% (Target: >75%) | Replies: {metrics_summary['stories_summary']['total_replies']}",
-            "- **Tentative Sample Windows (IST):** " + (", ".join(f"{w['day']} {w['slot']} IST ({w['avg_er_pct']}% ER)" for w in metrics_summary.get("best_posting_windows", [])) or "N/A") + " *(check Instagram Insights to confirm)*",
+            "- **Posting Timing (IST):** " + (", ".join(f"{w['day']} {w['slot']} IST ({w['avg_er_pct']}% ER)" for w in metrics_summary.get("best_posting_windows", [])) or (metrics_summary.get("timing_note") or "Hidden until 20+ real feed posts are audited — check Instagram Insights -> Most Active Times")),
             "",
             "| Format | Sample Value | Benchmark |",
             "|---|---|---|",
