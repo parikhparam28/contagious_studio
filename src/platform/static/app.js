@@ -1162,6 +1162,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const nextBrief = cmo.suggestive_next_post_plan || {};
     const cal14 = cmo.content_calendar_14_day || [];
     const paidPerf = cmo.paid_performance_marketing || {};
+    const bVoice = cmo.brand_voice || {};
+    const convBases = cmo.conversion_baselines || [];
+    const approvalRules = cmo.agent_approval_rules || {};
 
     const srcLabel = cleanDataSource(a.data_source);
     const isEstHtml = sc.is_estimated_sample ?? (a.data_source === "brand_intelligence_benchmark");
@@ -1231,8 +1234,18 @@ document.addEventListener("DOMContentLoaded", () => {
       `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="badge badge-opt">${escapeHtml(p.underperformance_pct)}</span></td><td>${escapeHtml(p.friction_point)}</td><td>${escapeHtml(p.strategic_action)}</td></tr>`
     ).join("");
 
-    const catalogRows = (prod.full_catalog_apparel || []).map((c) =>
-      `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${escapeHtml(c.hero_sku)}</td><td><strong>${escapeHtml(c.price_range)}</strong></td></tr>`
+    const catalogRows = (prod.full_catalog_apparel || []).map((c) => {
+      const skuHtml = c.product_url ? `<a href="${escapeHtml(c.product_url)}" target="_blank" style="color:var(--accent);text-decoration:none;">${escapeHtml(c.hero_sku)}</a>` : escapeHtml(c.hero_sku);
+      const specs = [c.colors ? `Colors: ${c.colors}` : "", c.sizes ? `Sizes: ${c.sizes}` : "", c.care_instructions ? `Care: ${c.care_instructions}` : ""].filter(Boolean).join(" • ");
+      return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(specs)}</div>` : ""}</td><td>${escapeHtml(c.fiber_and_origin || "-")}</td><td><strong>${escapeHtml(c.price_range)}</strong><div style="font-size:10.5px;color:#64748b;">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • Checked: ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
+    }).join("");
+
+    const claimsRows = (prod.claims_and_services_register || []).map((r) =>
+      `<tr><td>${escapeHtml(r.claim)}</td><td><span class="badge badge-opt">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.owner_to_confirm)}</td><td>${escapeHtml(r.last_checked)}</td></tr>`
+    ).join("");
+
+    const eventsRows = (stp.events_calendar || []).map((e) =>
+      `<tr><td><strong>${escapeHtml(e.event)}</strong><div style="font-size:11px;color:#64748b;">${escapeHtml(e.dates)}</div></td><td>${escapeHtml(e.buying_trigger)}</td><td>${escapeHtml(e.content_angle)}</td><td>${escapeHtml(e.approval_required)}</td></tr>`
     ).join("");
 
     const patternWinRows = (patterns.algorithmic_winning_patterns || []).map((p) =>
@@ -1248,7 +1261,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
 
     const desireRows = (desires || []).map((d) =>
-      `<tr><td><strong>${escapeHtml(d.element)}</strong></td><td>${escapeHtml(d.why_buyers_demand_it)}</td><td><code>${escapeHtml(d.execution_spec)}</code></td></tr>`
+      `<tr><td><span class="badge ${d.requirement_tier && d.requirement_tier.includes("Every Post") ? "badge-winner" : "badge-format"}">${escapeHtml(d.requirement_tier || "By Format")}</span></td><td><strong>${escapeHtml(d.element)}</strong></td><td>${escapeHtml(d.why_buyers_demand_it)}</td><td><code>${escapeHtml(d.execution_spec)}</code></td></tr>`
     ).join("");
 
     const storyboardRows = (nextBrief.storyboard || []).map((s) =>
@@ -1544,9 +1557,9 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">5. What Buyers Need to See in Every Post</div>
+    <div class="card-title">5. What Buyers Need to See (Must-Haves vs. Format Extras)</div>
     <table>
-      <thead><tr><th>Proof Element</th><th>Why Buyers Need It</th><th>Production Spec</th></tr></thead>
+      <thead><tr><th>Requirement Tier</th><th>Proof Element</th><th>Why Buyers Need It</th><th>Production Spec</th></tr></thead>
       <tbody>${desireRows}</tbody>
     </table>
   </div>
@@ -1649,42 +1662,62 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">11. Complete Apparel Catalogue (₹ INR), Services &amp; Off-Limits Guardrails</div>
-    ${catalogRows ? `<table><thead><tr><th>Category</th><th>Hero Item</th><th>Retail Price Range (₹)</th></tr></thead><tbody>${catalogRows}</tbody></table>` : `<div style="color:var(--muted);">No catalogue configured.</div>`}
+    <div class="card-title">11. Product &amp; Wardrobe Catalogue (₹ INR), Store &amp; Online Services, Verified Register &amp; Guardrails</div>
+    ${catalogRows ? `<table><thead><tr><th>Category</th><th>Hero Item, Links &amp; Care</th><th>Fibre &amp; Origin</th><th>Price (₹) &amp; Stock</th></tr></thead><tbody>${catalogRows}</tbody></table>` : `<div style="color:var(--muted);">No catalogue configured.</div>`}
+    ${claimsRows ? `<div style="margin-top:14px;"><div style="font-weight:600;margin-bottom:6px;">Services &amp; Fabric Claims Register (Confirm Before Automated Publishing):</div><table><thead><tr><th>Claim</th><th>Status</th><th>Owner to Confirm</th><th>Last Checked</th></tr></thead><tbody>${claimsRows}</tbody></table></div>` : ""}
     <div class="split-2-print" style="margin-top:14px;">
       <div>
-        <div style="font-weight:600;margin-bottom:6px;color:#059669;">Brand Services &amp; Retail Footprint:</div>
-        ${(prod.brand_services || []).map((s) => `<div style="margin-bottom:4px;">&bull; ${escapeHtml(s)}</div>`).join("") || "<div>&bull; Omnichannel store network &amp; sizing assistance.</div>"}
+        <div style="font-weight:600;margin-bottom:6px;color:#059669;">Store and Online Services (Pending Register Confirmation):</div>
+        ${(prod.brand_services || []).map((s) => `<div style="margin-bottom:4px;">&bull; ${escapeHtml(s)}</div>`).join("") || "<div>&bull; Store network &amp; online sizing assistance.</div>"}
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:6px;color:#dc2626;">Off-Limits (Never Post or Claim):</div>
-        ${(prod.off_limits_items || []).map((s) => `<div style="margin-bottom:4px;">&bull; ${escapeHtml(s)}</div>`).join("") || "<div>&bull; No discount spamming or off-brand claims.</div>"}
+        <div style="font-weight:600;margin-bottom:6px;color:#dc2626;">Off-Limits &amp; Approval Rules (Never Auto-Post):</div>
+        ${(prod.off_limits_items || []).map((s) => `<div style="margin-bottom:4px;">&bull; ${escapeHtml(s)}</div>`).join("") || "<div>&bull; No unapproved discount shouting or off-brand claims.</div>"}
       </div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">12. Market Positioning, Customer Segments &amp; Ideal Buyer</div>
+    <div class="card-title">12. Market Positioning, Occasion Segments, Events &amp; Ideal Buyer</div>
     <div class="split-2-print" style="margin-bottom:12px;">
       <div>
-        <div><strong>Core Positioning:</strong> ${escapeHtml(pos.brand_white_space || "")}</div>
-        <div style="margin-top:6px;"><strong>Primary Goal:</strong> ${escapeHtml(pos.monopoly_wedge || pos.strategic_focus || "")}</div>
+        <div><strong>Gap in the Market:</strong> ${escapeHtml(pos.brand_white_space || "")}</div>
+        <div style="margin-top:6px;"><strong>Cross-Shopped Competitors:</strong> ${escapeHtml(pos.competitor_landscape || "")}</div>
+        <div style="margin-top:6px;"><strong>Measurable Objective:</strong> ${escapeHtml(pos.monopoly_wedge || pos.strategic_focus || "")}</div>
       </div>
       <div>
-        <div><strong>Target Buyer:</strong> ${escapeHtml(icp.persona_name || "")} (${escapeHtml(icp.demographics || "")})</div>
-        <div style="margin-top:4px;"><strong>Income:</strong> ${escapeHtml(icp.income_level || "")}</div>
-        <div style="margin-top:4px;color:#dc2626;"><strong>Top Objections to Solve:</strong> ${escapeHtml(Array.isArray(icp.core_objections) ? icp.core_objections.join("; ") : (icp.core_objections || ""))}</div>
+        <div><strong>Target Buyer:</strong> ${escapeHtml(icp.persona_name || "")} &bull; ${escapeHtml(icp.demographics || "")}</div>
+        <div style="margin-top:4px;"><strong>Income (Unverified Hypothesis):</strong> ${escapeHtml(icp.income_level || "")}</div>
+        <div style="margin-top:4px;color:#dc2626;"><strong>Objections &rarr; Proof Posts:</strong> ${escapeHtml(Array.isArray(icp.core_objections) ? icp.core_objections.join(" | ") : (icp.core_objections || ""))}</div>
       </div>
     </div>
     <table>
-      <thead><tr><th>Customer Segment</th><th>Profile</th><th>Wardrobe Need</th></tr></thead>
+      <thead><tr><th>Occasion Segment</th><th>Audience &amp; Timing</th><th>Hero Products &amp; Assigned Format</th></tr></thead>
       <tbody>${stpRows}</tbody>
     </table>
+    ${eventsRows ? `<div style="margin-top:12px;"><div style="font-weight:600;margin-bottom:6px;">2026–2027 Key Events &amp; Sale Calendar:</div><table><thead><tr><th>Event &amp; Dates</th><th>Buying Trigger</th><th>Planned Content</th><th>Approval Gate</th></tr></thead><tbody>${eventsRows}</tbody></table></div>` : ""}
     <div class="callout-box" style="margin-top:10px;">
-      <strong>Targeting &amp; Positioning Note:</strong> ${escapeHtml(stp.targeting || "")}<br>
+      <strong>Targeting Caveat:</strong> ${escapeHtml(stp.targeting || "")}<br>
       <em>&ldquo;${escapeHtml(stp.positioning_statement || "")}&rdquo;</em>
     </div>
   </div>
+
+  ${bVoice.language_policy || convBases.length ? `
+  <div class="card">
+    <div class="card-title">12b. Agent Operating Brief: Brand Voice, Conversion Baselines &amp; Approval Rules</div>
+    ${bVoice.language_policy ? `<div class="split-2-print" style="margin-bottom:12px;">
+      <div>
+        <div><strong>Tone:</strong> ${escapeHtml((bVoice.tone_words || []).join(", "))} &bull; <strong>Language:</strong> ${escapeHtml(bVoice.language_policy || "")}</div>
+        <div style="margin-top:4px;"><strong>Emoji Policy:</strong> ${escapeHtml(bVoice.emoji_rule || "")}</div>
+        <div style="margin-top:6px;"><strong>Good Caption Example:</strong><pre class="bio-box">${escapeHtml(bVoice.good_caption_example || "")}</pre></div>
+      </div>
+      <div>
+        <div><strong>Avoid Caption Style:</strong><pre class="bio-box" style="background:#fef2f2;border-color:#fecaca;">${escapeHtml(bVoice.bad_caption_example || "")}</pre></div>
+        ${(approvalRules.human_approval_required || []).length ? `<div style="margin-top:6px;"><strong>Human Sign-Off Required Before Publishing:</strong>${approvalRules.human_approval_required.map((r) => `<div style="font-size:12px;">&bull; ${escapeHtml(r)}</div>`).join("")}</div>` : ""}
+      </div>
+    </div>` : ""}
+    ${convBases.length ? `<table><thead><tr><th>Conversion Metric</th><th>Current Baseline</th><th>Q1 2027 Target</th></tr></thead><tbody>${convBases.map((m) => `<tr><td><strong>${escapeHtml(m.metric)}</strong></td><td>${escapeHtml(m.current_baseline)}</td><td><strong>${escapeHtml(m.target_q1_2027)}</strong></td></tr>`).join("")}</tbody></table>` : ""}
+  </div>` : ""}
 
   <div class="section-divider">Part 3: Directional Peer &amp; Account-Tier Benchmarks</div>
 
@@ -1706,11 +1739,15 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="card" style="background:#f8fafc;">
     <div class="card-title" style="font-size:14px;">Plain-English Glossary</div>
     <div style="font-size:12px;color:#475569;line-height:1.65;">
-      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers &bull;
-      <strong>ER by Reach:</strong> Interactions divided by how many unique accounts reached &bull;
-      <strong>Save Rate:</strong> Bookmarks divided by reach (shopping intent signal) &bull;
-      <strong>Hook:</strong> Opening 1.5 seconds of visual/text designed to stop scrolling &bull;
+      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers (public ER uses likes + comments only) &bull;
+      <strong>ER by Reach:</strong> Total interactions divided by unique accounts reached &bull;
+      <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
       <strong>Model Est.:</strong> Directional estimate where live sample or purchase telemetry is unavailable &bull;
+      <strong>Hook:</strong> Opening 1.5 seconds of visual or caption text designed to stop scrolling &bull;
+      <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
+      <strong>Drape:</strong> How fabric hangs and moves across shoulders and torso &bull;
+      <strong>SKU:</strong> Specific product item/style &bull;
+      <strong>Cost-per-wear:</strong> Item price divided by the number of times worn &bull;
       <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
       <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
     </div>
@@ -1932,6 +1969,9 @@ function renderInstagramReport(audit) {
   const nextBrief = cmo.suggestive_next_post_plan || {};
   const cal14 = cmo.content_calendar_14_day || [];
   const paidPerf = cmo.paid_performance_marketing || {};
+  const bVoice = cmo.brand_voice || {};
+  const convBases = cmo.conversion_baselines || [];
+  const approvalRules = cmo.agent_approval_rules || {};
 
   if (pill) pill.textContent = `${cleanDataSource(audit.data_source)} • ${audit.post_count}-item sample`;
 
@@ -2060,8 +2100,18 @@ function renderInstagramReport(audit) {
     `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(p.underperformance_pct)}</span></td><td>${escapeHtml(p.friction_point)}</td><td>${escapeHtml(p.strategic_action)}</td></tr>`
   ).join("");
 
-  const catalogUiRows = (prod.full_catalog_apparel || []).map((c) =>
-    `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${escapeHtml(c.hero_sku)}</td><td><strong>${escapeHtml(c.price_range)}</strong></td></tr>`
+  const catalogUiRows = (prod.full_catalog_apparel || []).map((c) => {
+    const skuHtml = c.product_url ? `<a href="${escapeHtml(c.product_url)}" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600;">${escapeHtml(c.hero_sku)}</a>` : `<strong>${escapeHtml(c.hero_sku)}</strong>`;
+    const specs = [c.colors ? `Colors: ${c.colors}` : "", c.sizes ? `Sizes: ${c.sizes}` : "", c.care_instructions ? `Care: ${c.care_instructions}` : ""].filter(Boolean).join(" • ");
+    return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div class="muted-xs" style="margin-top:2px;">${escapeHtml(specs)}</div>` : ""}</td><td><span class="muted-xs">${escapeHtml(c.fiber_and_origin || "-")}</span></td><td><strong>${escapeHtml(c.price_range)}</strong><div class="muted-xs">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
+  }).join("");
+
+  const claimsUiRows = (prod.claims_and_services_register || []).map((r) =>
+    `<tr><td>${escapeHtml(r.claim)}</td><td><span class="pill-mode" style="background:#fef3c7;color:#92400e;">${escapeHtml(r.status)}</span></td><td class="muted-xs">${escapeHtml(r.owner_to_confirm)}</td><td class="muted-xs">${escapeHtml(r.last_checked)}</td></tr>`
+  ).join("");
+
+  const eventsUiRows = (stp.events_calendar || []).map((e) =>
+    `<tr><td><strong>${escapeHtml(e.event)}</strong><div class="muted-xs">${escapeHtml(e.dates)}</div></td><td class="muted-xs">${escapeHtml(e.buying_trigger)}</td><td class="muted-xs">${escapeHtml(e.content_angle)}</td><td class="muted-xs">${escapeHtml(e.approval_required)}</td></tr>`
   ).join("");
 
   // Content Strategy
@@ -2091,13 +2141,14 @@ function renderInstagramReport(audit) {
 
   // Trends
   const trendRows = (trends || []).map((t) =>
-    `<div class="row-item"><strong>${escapeHtml(t.trend_title)}</strong><div class="muted-sm" style="margin-top:2px;"><strong>Behavioral Shift:</strong> ${escapeHtml(t.consumer_behavior)}</div><div class="muted-xs" style="margin-top:2px;color:var(--accent,#059669);"><strong>Growth Opportunity:</strong> ${escapeHtml(t.growth_opportunity)}</div></div>`
+    `<div class="row-item"><strong>${escapeHtml(t.trend_title)}</strong><div class="muted-sm" style="margin-top:2px;"><strong>Observation / Hypothesis:</strong> ${escapeHtml(t.consumer_behavior)}</div><div class="muted-xs" style="margin-top:2px;color:var(--accent,#059669);"><strong>Suggested Action:</strong> ${escapeHtml(t.growth_opportunity)}</div></div>`
   ).join("");
 
   // Customer Desires
-  const desireRows = (desires || []).map((d) =>
-    `<tr><td><strong>${escapeHtml(d.element)}</strong></td><td>${escapeHtml(d.why_buyers_demand_it)}</td><td><code>${escapeHtml(d.execution_spec)}</code></td></tr>`
-  ).join("");
+  const desireRows = (desires || []).map((d) => {
+    const isReq = (d.requirement_tier || "").includes("Every Post");
+    return `<tr><td><span class="pill-mode" style="${isReq ? "background:#dcfce7;color:#166534;" : ""}">${escapeHtml(d.requirement_tier || "By Format")}</span></td><td><strong>${escapeHtml(d.element)}</strong></td><td>${escapeHtml(d.why_buyers_demand_it)}</td><td><code>${escapeHtml(d.execution_spec)}</code></td></tr>`;
+  }).join("");
 
   // STP
   const stpRows = ((stp.segmentation) || []).map((s) =>
@@ -2197,35 +2248,38 @@ function renderInstagramReport(audit) {
     <div class="ig-panel" data-ig-panel="strategy" style="display:none;gap:18px;">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Fixed Brand Brief: Complete Apparel Catalogue (₹ INR), Services &amp; Guardrails</div>
+          <div class="card-title">Fixed Brand Brief: Product &amp; Wardrobe Catalogue (₹ INR), Services &amp; Guardrails</div>
           <span class="pill-mode">Quarterly Reference</span>
         </div>
-        ${catalogUiRows ? `<div class="table-wrap"><table><thead><tr><th>Category</th><th>Hero Item</th><th>Retail Price Range (₹)</th></tr></thead><tbody>${catalogUiRows}</tbody></table></div>` : `<div class="muted-sm">No catalogue table for this brand.</div>`}
+        ${catalogUiRows ? `<div class="table-wrap"><table><thead><tr><th>Category</th><th>Hero Item, Links &amp; Care</th><th>Fibre &amp; Origin</th><th>Price (₹) &amp; Stock</th></tr></thead><tbody>${catalogUiRows}</tbody></table></div>` : `<div class="muted-sm">No catalogue table for this brand.</div>`}
+        ${claimsUiRows ? `<div style="margin-top:14px;"><div style="font-weight:700;font-size:0.84rem;margin-bottom:6px;">Services &amp; Fabric Claims Register (Confirm Before Auto-Publishing)</div><div class="table-wrap"><table><thead><tr><th>Claim</th><th>Status</th><th>Owner to Confirm</th><th>Last Checked</th></tr></thead><tbody>${claimsUiRows}</tbody></table></div></div>` : ""}
         <div class="split-2" style="margin-top:12px;">
           <div>
-            <div style="font-weight:700;font-size:0.84rem;margin-bottom:4px;color:#059669;">Omnichannel Services</div>
-            ${(prod.brand_services || []).map((s) => `<div class="muted-sm">&bull; ${escapeHtml(s)}</div>`).join("") || `<div class="muted-sm">&bull; 150+ stores &amp; sizing support.</div>`}
+            <div style="font-weight:700;font-size:0.84rem;margin-bottom:4px;color:#059669;">Store and Online Services (Pending Confirmation)</div>
+            ${(prod.brand_services || []).map((s) => `<div class="muted-sm">&bull; ${escapeHtml(s)}</div>`).join("") || `<div class="muted-sm">&bull; Store network &amp; online sizing support.</div>`}
           </div>
           <div>
-            <div style="font-weight:700;font-size:0.84rem;margin-bottom:4px;color:#b91c1c;">Off-Limits (Never Post or Claim)</div>
-            ${(prod.off_limits_items || []).map((s) => `<div class="muted-sm">&bull; ${escapeHtml(s)}</div>`).join("") || `<div class="muted-sm">&bull; No discount shouting or off-brand fabrics.</div>`}
+            <div style="font-weight:700;font-size:0.84rem;margin-bottom:4px;color:#b91c1c;">Off-Limits &amp; Approval Rules (Never Auto-Post)</div>
+            ${(prod.off_limits_items || []).map((s) => `<div class="muted-sm">&bull; ${escapeHtml(s)}</div>`).join("") || `<div class="muted-sm">&bull; No unapproved discount shouting or off-brand claims.</div>`}
           </div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Customer Segments &amp; Positioning</div>
-          <span class="pill-mode">${escapeHtml(stp.targeting?.primary_target || "Core Buyers")}</span>
+          <div class="card-title">Occasion Segments, Events Calendar &amp; Positioning</div>
+          <span class="pill-mode">${escapeHtml(stp.targeting_summary || (typeof stp.targeting === "string" ? "Occasion-Led Buyers" : stp.targeting?.primary_target) || "Core Buyers")}</span>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Segment</th><th>Audience Profile</th><th>Wardrobe &amp; Lifestyle Need</th></tr></thead>
+            <thead><tr><th>Occasion Segment</th><th>Audience &amp; Timing</th><th>Hero Products &amp; Assigned Format</th></tr></thead>
             <tbody>${stpRows || `<tr><td colspan="3" class="muted-sm">No segmentation generated.</td></tr>`}</tbody>
           </table>
         </div>
+        ${eventsUiRows ? `<div style="margin-top:12px;"><div style="font-weight:700;font-size:0.84rem;margin-bottom:6px;">2026–2027 Seasonal &amp; Sale Events Input</div><div class="table-wrap"><table><thead><tr><th>Event &amp; Dates</th><th>Buying Trigger</th><th>Planned Content</th><th>Approval Gate</th></tr></thead><tbody>${eventsUiRows}</tbody></table></div></div>` : ""}
         <div style="margin-top:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
-          <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Positioning Statement</div>
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Positioning &amp; Audience Caveat</div>
+          ${typeof stp.targeting === "string" ? `<div class="muted-xs" style="margin-bottom:4px;"><strong>Exclusion Rule:</strong> ${escapeHtml(stp.targeting)}</div>` : ""}
           <div style="font-size:0.88rem;color:var(--ink);line-height:1.6;">${escapeHtml(stp.positioning_statement || "")}</div>
         </div>
       </div>
@@ -2234,28 +2288,28 @@ function renderInstagramReport(audit) {
         <div class="card form-col">
           <div class="card-head">
             <div class="card-title">Target Buyer Profile</div>
-            <span class="pill-mode">${escapeHtml(icp.persona_name || "Primary Buyer")}</span>
+            <span class="pill-mode">${escapeHtml(icp.persona_name || "Composite Persona")}</span>
           </div>
-          <div class="row-item"><strong>Demographics:</strong> ${escapeHtml(icp.demographics || "")} &bull; <strong>Income:</strong> ${escapeHtml(icp.income_level || "")}</div>
+          <div class="row-item"><strong>Demographics:</strong> ${escapeHtml(icp.demographics || "")} &bull; <strong>Income (Unverified Hypothesis):</strong> ${escapeHtml(icp.income_level || "")}</div>
           <div class="row-item"><strong>Target Roles:</strong> ${toList(icp.roles).map((r) => `<span class="pill-mode">${escapeHtml(r)}</span>`).join(" ") || `<span class="muted-sm">Urban Professionals</span>`}</div>
           <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">What They Value</div>
           ${toList(icp.psychographics).map((p) => `<div class="muted-sm">&bull; ${escapeHtml(p)}</div>`).join("") || `<div class="muted-sm">&bull; Values precision and understated luxury.</div>`}
           <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Buying Triggers</div>
           ${toList(icp.buying_triggers).map((b) => `<div class="muted-sm">&bull; ${escapeHtml(b)}</div>`).join("") || `<div class="muted-sm">&bull; Key presentation and networking milestones.</div>`}
-          <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Top Objections to Solve</div>
-          ${toList(icp.core_objections).map((o) => `<div class="muted-sm" style="color:#b91c1c;">&bull; ${escapeHtml(o)}</div>`).join("") || `<div class="muted-sm" style="color:#b91c1c;">&bull; Sizing accuracy and long-term durability.</div>`}
+          <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Objections Mapped to Proof Posts</div>
+          ${toList(icp.core_objections).map((o) => `<div class="muted-sm" style="color:#b91c1c;">&bull; ${escapeHtml(o)}</div>`).join("") || `<div class="muted-sm" style="color:#b91c1c;">&bull; Sizing accuracy and care proof.</div>`}
         </div>
 
         <div class="card form-col">
-          <div class="card-title">Brand Positioning &amp; Market Gap</div>
+          <div class="card-title">Brand Positioning &amp; Gap in the Market</div>
           <div class="row-item"><strong>Current Market Perception:</strong><div class="muted-sm">${escapeHtml(pos.current_perception || "")}</div></div>
-          <div class="row-item"><strong>Competitor Landscape:</strong><div class="muted-sm">${escapeHtml(pos.competitor_landscape || "")}</div></div>
+          <div class="row-item"><strong>Cross-Shopped Competitors:</strong><div class="muted-sm">${escapeHtml(pos.competitor_landscape || "")}</div></div>
           <div class="row-item" style="border-left:3px solid var(--accent,#059669);padding-left:10px;">
-            <strong>Market White-Space:</strong>
+            <strong>Gap in the Market:</strong>
             <div class="muted-sm">${escapeHtml(pos.brand_white_space || "")}</div>
           </div>
           <div class="row-item" style="background:#fafafa;">
-            <strong>Core Strategic Goal:</strong>
+            <strong>Measurable Objective:</strong>
             <div class="muted-sm" style="font-weight:600;color:var(--ink);">${escapeHtml(pos.monopoly_wedge || pos.strategic_focus || "")}</div>
           </div>
         </div>
@@ -2263,19 +2317,49 @@ function renderInstagramReport(audit) {
 
       <div class="split-2">
         <div class="card form-col">
-          <div class="card-title">Macro Market &amp; Cultural Trends</div>
-          <div class="list-col">${trendRows || `<div class="muted-sm">No trend data.</div>`}</div>
+          <div class="card-title">Market &amp; Cultural Trends (Hypotheses &amp; Workflows)</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">${trendRows || `<div class="muted-sm">No trend data.</div>`}</div>
         </div>
         <div class="card form-col">
-          <div class="card-title">What Buyers Need to See in Every Post</div>
+          <div class="card-title">What Buyers Need to See (Must-Haves vs. Format Extras)</div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Visual Element</th><th>Why Buyers Demand It</th><th>Execution Spec</th></tr></thead>
-              <tbody>${desireRows || `<tr><td colspan="3" class="muted-sm">No desire elements found.</td></tr>`}</tbody>
+              <thead><tr><th>Requirement Tier</th><th>Visual Element</th><th>Why Buyers Demand It</th><th>Execution Spec</th></tr></thead>
+              <tbody>${desireRows || `<tr><td colspan="4" class="muted-sm">No desire elements found.</td></tr>`}</tbody>
             </table>
           </div>
         </div>
       </div>
+
+      ${bVoice.language_policy || convBases.length ? `
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">Agent Operating Brief: Brand Voice, Conversion Baselines &amp; Approval Gates</div>
+        ${bVoice.language_policy ? `<div class="split-2" style="margin-bottom:12px;">
+          <div class="form-col">
+            <div class="row-item"><strong>Tone:</strong> ${escapeHtml((bVoice.tone_words || []).join(", "))} &bull; <strong>Language:</strong> ${escapeHtml(bVoice.language_policy || "")}</div>
+            <div class="row-item"><strong>Emoji Rule:</strong> ${escapeHtml(bVoice.emoji_rule || "")}</div>
+            <div class="row-item" style="background:#f0fdf4;border-color:#bbf7d0;">
+              <strong>Good Caption Example:</strong>
+              <pre style="margin:4px 0 0 0;white-space:pre-wrap;font-size:0.78rem;font-family:inherit;">${escapeHtml(bVoice.good_caption_example || "")}</pre>
+            </div>
+            <div class="row-item" style="background:#fef2f2;border-color:#fecaca;">
+              <strong>Avoid Caption Style:</strong>
+              <pre style="margin:4px 0 0 0;white-space:pre-wrap;font-size:0.78rem;font-family:inherit;">${escapeHtml(bVoice.bad_caption_example || "")}</pre>
+            </div>
+          </div>
+          <div class="form-col">
+            <div class="row-item" style="background:#f8fafc;">
+              <strong>Autonomous (Pre-Approved SKUs):</strong>
+              ${(approvalRules.autonomous_allowed || []).map((r) => `<div class="muted-xs" style="margin-top:3px;">&bull; ${escapeHtml(r)}</div>`).join("")}
+            </div>
+            <div class="row-item" style="background:#fffbeb;border-color:#fde68a;">
+              <strong>Human Sign-Off Required Before Publishing:</strong>
+              ${(approvalRules.human_approval_required || []).map((r) => `<div class="muted-xs" style="margin-top:3px;">&bull; ${escapeHtml(r)}</div>`).join("")}
+            </div>
+          </div>
+        </div>` : ""}
+        ${convBases.length ? `<div class="table-wrap"><table><thead><tr><th>Conversion Metric</th><th>Current Baseline</th><th>Q1 2027 Target</th></tr></thead><tbody>${convBases.map((m) => `<tr><td><strong>${escapeHtml(m.metric)}</strong></td><td class="muted-xs">${escapeHtml(m.current_baseline)}</td><td><strong>${escapeHtml(m.target_q1_2027)}</strong></td></tr>`).join("")}</tbody></table></div>` : ""}
+      </div>` : ""}
     </div>
 
     <!-- TAB 3: KEYWORDS & PRODUCTS -->
@@ -2578,10 +2662,15 @@ function renderInstagramReport(audit) {
     <!-- PLAIN-ENGLISH MARKETING GLOSSARY -->
     <div style="margin-top:16px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.8rem;color:var(--muted);line-height:1.6;">
       <strong>Plain-English Marketing Glossary:</strong>
-      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers &bull;
-      <strong>Save Rate:</strong> Bookmarks divided by reach (shopping intent signal) &bull;
-      <strong>Hook:</strong> Opening 1.5 seconds of visual/text designed to stop scrolling &bull;
+      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers (public ER uses likes + comments only) &bull;
+      <strong>ER by Reach:</strong> Total interactions divided by unique accounts reached &bull;
+      <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
       <strong>Model Est.:</strong> Directional estimate where live sample or purchase telemetry is unavailable &bull;
+      <strong>Hook:</strong> Opening 1.5 seconds of visual or caption text designed to stop scrolling &bull;
+      <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
+      <strong>Drape:</strong> How fabric hangs and moves across shoulders and torso &bull;
+      <strong>SKU:</strong> Specific product item/style &bull;
+      <strong>Cost-per-wear:</strong> Item price divided by the number of times worn &bull;
       <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
       <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
     </div>
