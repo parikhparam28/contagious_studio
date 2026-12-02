@@ -162,11 +162,15 @@ class InstagramAuditAgent:
 
         overall_score = self._compute_overall_score(profile_audit, metrics_summary, internal_alignment)
         is_est_source = data_source == "brand_intelligence_benchmark"
+        low_r = max(10, overall_score - 6)
+        high_r = min(99, overall_score + 6)
         recommendations["scorecard"] = {
             "overall_score": overall_score,
-            "grade": "B (Prelim. Est.)" if is_est_source and overall_score >= 70 else ("A" if overall_score >= 85 else ("B" if overall_score >= 70 else ("C" if overall_score >= 55 else "D"))),
+            "score_display": f"{low_r}–{high_r}" if is_est_source else f"{overall_score}/100",
+            "grade": "Playbook Mode (Unverified Range)" if is_est_source else ("A" if overall_score >= 85 else ("B" if overall_score >= 70 else ("C" if overall_score >= 55 else "D"))),
             "is_estimated_sample": is_est_source,
-            "score_formula": "22% Bio + 34% Engagement + 24% Hook/CTA + 20% Workspace Sync" + (" (insufficient live data for official grade)" if is_est_source else ""),
+            "score_formula": "30% Bio Conversion + 40% Content Engagement + 30% Hook/CTA" + (" (Playbook est. range until Meta API connects)" if is_est_source else ""),
+            "score_change_note": f"Bio includes -15 root-link penalty ({profile_audit['bio_score']}/100); Internal Workspace Sync ({internal_alignment['alignment_score']}/100) is tracked separately from IG Score.",
             "profile_conversion_score": profile_audit["bio_score"],
             "content_engagement_score": metrics_summary["engagement_score"],
             "hook_cta_score": metrics_summary["hook_cta_score"],
@@ -663,7 +667,7 @@ class InstagramAuditAgent:
             if post["media_type"] == "IMAGE" and weighted_score < 120:
                 notes.append("Static image underperformed—turn into a 5-slide Carousel or 35s Reel.")
             if post["media_type"] == "REELS" and duration_sec and duration_sec > 75:
-                notes.append("Reel >75s; tighten to Socialinsider's 30-60s peak reach window.")
+                notes.append("Reel >75s; tighten to the 30-60s peak reach window.")
 
         mtype = post.get("media_type", "IMAGE")
         if mtype == "STORIES":
@@ -1684,7 +1688,8 @@ class InstagramAuditAgent:
         ]
 
     def _compute_overall_score(self, profile_audit: Dict[str, Any], metrics_summary: Dict[str, Any], internal_alignment: Dict[str, Any]) -> int:
-        raw = profile_audit["bio_score"] * 0.22 + metrics_summary["engagement_score"] * 0.34 + metrics_summary["hook_cta_score"] * 0.24 + internal_alignment["alignment_score"] * 0.20
+        # Pure Instagram performance score (Bio 30% + Engagement 40% + Hook/CTA 30%); Internal Sync reported separately
+        raw = profile_audit["bio_score"] * 0.30 + metrics_summary["engagement_score"] * 0.40 + metrics_summary["hook_cta_score"] * 0.30
         return max(10, min(100, int(round(raw))))
 
     def _render_markdown_report(
@@ -1705,7 +1710,7 @@ class InstagramAuditAgent:
     ) -> str:
         cb = metrics_summary.get("competitor_benchmark") or {}
         brand_label = profile.get("name") or profile["username"]
-        src_clean = "Estimated Account Benchmark (No Live API)" if data_source == "brand_intelligence_benchmark" else data_source
+        src_clean = "Playbook Mode — Connect Instagram API (8-Item Est.)" if data_source == "brand_intelligence_benchmark" else data_source
         best_fmt_clean = metrics_summary.get("best_format_display") or clean_format_name(metrics_summary["best_format"])
         est_sfx = " (Est.)" if data_source == "brand_intelligence_benchmark" else ""
         lines = [

@@ -164,6 +164,11 @@ body {
   color: var(--surface);
   border-color: var(--ink);
 }
+.term-tip {
+  border-bottom: 1px dotted var(--muted);
+  cursor: help;
+  text-decoration: none;
+}
 
 .nav-group { display: flex; flex-direction: column; gap: 3px; }
 .nav-label {

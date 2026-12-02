@@ -34,6 +34,10 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+function termTip(label, defText) {
+  return `<abbr class="term-tip" title="${escapeHtml(defText)}">${escapeHtml(label)}</abbr>`;
+}
+
 function toList(val) {
   if (!val) return [];
   if (Array.isArray(val)) return val.map((s) => String(s).trim()).filter(Boolean);
@@ -1294,9 +1298,12 @@ document.addEventListener("DOMContentLoaded", () => {
       `<tr><td><strong>Scene ${s.scene} (${escapeHtml(s.timecode)})</strong></td><td>${escapeHtml(s.visual_action)}</td><td>&ldquo;${escapeHtml(s.audio_script)}&rdquo;</td><td><code>${escapeHtml(s.on_screen_text)}</code></td></tr>`
     ).join("");
 
-    const cal14Rows = (cal14 || []).map((c) =>
-      `<tr><td><strong>${escapeHtml(c.day)}</strong><br><span style="color:var(--muted);font-size:11px;">${escapeHtml(c.scheduled_time)}</span></td><td><span class="badge badge-format">${escapeHtml(cleanFormatName(c.format))}</span></td><td><strong>${escapeHtml(c.ip_title || c.pillar)}</strong></td><td>${escapeHtml(c.hook)}</td><td><code>${escapeHtml(c.cta)}</code></td><td><span class="badge badge-solid">${escapeHtml(c.status || "Draft (Ready to Queue)")}</span></td></tr>`
-    ).join("");
+    const cal14Rows = (cal14 || []).map((c) => {
+      const seriesTxt = c.series || c.ip_title || "-";
+      const pillarTxt = c.pillar || "-";
+      const tierTxt = c.tier || "Planned";
+      return `<tr><td><strong>${escapeHtml(c.day)}</strong><br><span style="color:var(--muted);font-size:11px;">${escapeHtml(c.scheduled_time)} (Test Slot)</span></td><td><span class="badge badge-format">${escapeHtml(cleanFormatName(c.format))}</span><div style="font-size:10.5px;color:#475569;margin-top:2px;">${escapeHtml(tierTxt)}</div></td><td><strong>${escapeHtml(seriesTxt)}</strong><div style="font-size:11px;color:#64748b;">Pillar: ${escapeHtml(pillarTxt)}</div></td><td>${escapeHtml(c.hook)}</td><td><code>${escapeHtml(c.cta)}</code></td><td style="font-size:11.5px;">${escapeHtml(c.goal_target || "Save / Link CTR target")}</td><td style="font-size:11px;color:#475569;">${escapeHtml(c.result_vs_target || "Log 48h -> Repeat / Boost / Drop")}</td><td><span class="badge badge-solid">${escapeHtml(c.status || "Pending")}</span></td></tr>`;
+    }).join("");
 
     const stpRows = (stp.segmentation || []).map((s) =>
       `<tr><td><strong>${escapeHtml(s.segment)}</strong></td><td>${escapeHtml(s.profile)}</td><td>${escapeHtml(s.wardrobe_need)}</td></tr>`
@@ -1470,14 +1477,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Overall Score</div>
-      <div class="kpi-val">${sc.overall_score || a.overall_score}/100${estBadge}</div>
-      <div class="kpi-sub">Grade ${escapeHtml(sc.grade || "B")} &bull; Bio ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100</div>
+      <div class="kpi-label">Public ER (Observed)</div>
+      <div class="kpi-val">${ms.avg_public_er_pct ?? 0}%</div>
+      <div class="kpi-sub">Total Est. ER: ${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Avg ER (Followers)</div>
-      <div class="kpi-val">${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
-      <div class="kpi-sub">Public likes+comments: ${ms.avg_public_er_pct ?? 0}%</div>
+      <div class="kpi-label">IG Score Range</div>
+      <div class="kpi-val">${escapeHtml(sc.score_display || (sc.overall_score || a.overall_score) + "/100")}${estBadge}</div>
+      <div class="kpi-sub">${escapeHtml(sc.grade || "Playbook Mode")} &bull; Setup Sync: ${sc.internal_data_alignment_score ?? 0}/100</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">ER by Reach</div>
@@ -1487,7 +1494,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="kpi-card">
       <div class="kpi-label">Save Rate</div>
       <div class="kpi-val">${ms.avg_save_rate_pct || 0}%${estBadge}</div>
-      <div class="kpi-sub">${isEstHtml ? "Estimated bookmarks / reach" : "Bookmarks / reach (intent)"}</div>
+      <div class="kpi-sub">${isEstHtml ? "Estimated bookmarks / reach" : "Bookmarks / reach (interest signal)"}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Share Rate</div>
@@ -1496,7 +1503,7 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Top Format</div>
-      <div class="kpi-val" style="font-size:19px;">${escapeHtml(bestFmtClean)}</div>
+      <div class="kpi-val" style="font-size:17px;">${escapeHtml(bestFmtClean)}</div>
       <div class="kpi-sub">Feed post ER comparison</div>
     </div>
   </div>
@@ -1658,9 +1665,10 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">7. 14-Day Content Calendar (IST — Aligned with Series Cadence)</div>
+    <div class="card-title">7. 14-Day Content Calendar &amp; Attribution Loop (IST — Test Slot Assumptions)</div>
+    <div class="warn-box" style="margin-bottom:10px;">Notice: Blazer (₹7,995) is capped at 2 posts (Days 1 &amp; 5), Travel Capsule holds Sundays (Days 4 &amp; 11), and posting hours are unverified assumptions until Instagram Insights connects.</div>
     <table>
-      <thead><tr><th>Day &amp; Time (IST)</th><th>Format</th><th>Series / Pillar</th><th>Hook</th><th>CTA Keyword</th><th>Queue Status</th></tr></thead>
+      <thead><tr><th>Day &amp; Slot</th><th>Format &amp; Tier</th><th>Series &amp; Pillar</th><th>Hook</th><th>Distinct CTA &amp; UTM</th><th>48h Goal</th><th>Result vs Target &rarr; Action</th><th>Status</th></tr></thead>
       <tbody>${cal14Rows}</tbody>
     </table>
   </div>
@@ -1932,7 +1940,11 @@ async function igQuickBoostWinner(hookText) {
   }
 }
 
-window.igSchedulePostFromCalendar = async function (btn, day, time, format, title, hook, caption, cta) {
+window.igSchedulePostFromCalendar = async function (btn, day, time, format, title, hook, caption, cta, requiresApproval) {
+  if (requiresApproval) {
+    const ok = window.confirm(`Human approval check: Queue ${format} for ${day} (${time})?\n\nVerify live product price, stock, and direct /products/ link before publishing.`);
+    if (!ok) return;
+  }
   try {
     if (btn) {
       btn.disabled = true;
@@ -1958,7 +1970,7 @@ window.igSchedulePostFromCalendar = async function (btn, day, time, format, titl
   } catch (err) {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = "Schedule Post";
+      btn.textContent = requiresApproval ? "Approve & Schedule" : "Schedule Post";
     }
     showToast("Failed to schedule: " + err.message);
   }
@@ -2036,26 +2048,28 @@ function renderInstagramReport(audit) {
   const convBases = cmo.conversion_baselines || [];
   const approvalRules = cmo.agent_approval_rules || {};
 
-  if (pill) pill.textContent = `${cleanDataSource(audit.data_source)} • ${audit.post_count}-item sample`;
-
   const isEst = sc.is_estimated_sample ?? (audit.data_source === "brand_intelligence_benchmark");
   const estBadge = isEst ? ' <span style="font-size:0.65rem;background:#fef3c7;color:#92400e;padding:2px 5px;border-radius:4px;font-weight:700;vertical-align:middle;">Est.</span>' : "";
   const estSuffix = isEst ? " (Est.)" : "";
   const bestFormatLabel = ms.best_format_display || cleanFormatName(ms.best_format || "REELS");
 
+  if (pill) pill.textContent = isEst ? `Playbook Mode (No Live API) • ${audit.post_count}-item sample` : `${cleanDataSource(audit.data_source)} • ${audit.post_count}-item sample`;
+
   execEl.innerHTML = `
+    ${isEst ? `<div style="margin-bottom:8px;padding:7px 10px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.78rem;"><strong>Playbook Mode (Educated Estimates):</strong> Saves, shares, reach, hourly peaks &amp; attribution are unverified until you connect the Instagram Graph API above.</div>` : ""}
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;color:var(--ink);">
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
-        <div class="muted-xs">Score</div>
-        <strong style="font-size:1.15rem;color:var(--ink);">${sc.overall_score ?? audit.overall_score}/100 (${escapeHtml(sc.grade || "-")})${estBadge}</strong>
+        <div class="muted-xs">${termTip("Public ER (Observed)", "(Likes + Comments) divided by Followers — verified public counts")}</div>
+        <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_public_er_pct ?? 0}%</strong>
+        <div class="muted-xs" style="margin-top:2px;">${termTip("Est. Total ER", "(Likes + Comments + Est. Saves + Est. Shares) / Followers")}: ${ms.avg_engagement_rate_pct ?? 0}%</div>
       </div>
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
-        <div class="muted-xs">ER (Followers)</div>
-        <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_engagement_rate_pct ?? 0}%${estBadge}</strong>
-        <div class="muted-xs" style="margin-top:2px;">Public: ${ms.avg_public_er_pct ?? 0}%</div>
+        <div class="muted-xs">${termTip("IG Score", "30% Bio + 40% Engagement + 30% Hook/CTA; Internal Sync reported separately")}</div>
+        <strong style="font-size:1.08rem;color:var(--ink);">${escapeHtml(sc.score_display || ((sc.overall_score ?? audit.overall_score) + "/100"))}${estBadge}</strong>
+        <div class="muted-xs" style="margin-top:2px;">${escapeHtml(sc.grade || "-")}</div>
       </div>
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
-        <div class="muted-xs">Save Rate</div>
+        <div class="muted-xs">${termTip("Save Rate", "Bookmarks divided by reach — a common signal of buyer interest")}</div>
         <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_save_rate_pct ?? 0}%${estBadge}</strong>
       </div>
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;min-width:0;overflow-wrap:anywhere;">
@@ -2064,8 +2078,8 @@ function renderInstagramReport(audit) {
       </div>
     </div>
     <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
-    <div class="muted-xs">Public ER (likes+comments): ${ms.avg_public_er_pct ?? 0}% &bull; ER by Reach${estSuffix}: ${ms.avg_er_by_reach_pct ?? 0}% &bull; Share Rate${estSuffix}: ${ms.avg_share_rate_pct ?? 0}% &bull; Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Internal Sync: ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
-    ${sc.score_formula ? `<div class="muted-xs" style="margin-top:4px;">Score weights: ${escapeHtml(sc.score_formula)}</div>` : ""}
+    <div class="muted-xs">ER by Reach${estSuffix}: ${ms.avg_er_by_reach_pct ?? 0}% &bull; Share Rate${estSuffix}: ${ms.avg_share_rate_pct ?? 0}% &bull; IG Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Internal Setup Sync (non-IG): ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
+    ${sc.score_formula ? `<div class="muted-xs" style="margin-top:4px;">IG Score weights: ${escapeHtml(sc.score_formula)}${sc.score_change_note ? " &bull; " + escapeHtml(sc.score_change_note) : ""}</div>` : ""}
   `;
 
   // Timeline
@@ -2221,29 +2235,52 @@ function renderInstagramReport(audit) {
     `<tr><td><strong>${escapeHtml(s.segment)}</strong></td><td>${escapeHtml(s.profile)}</td><td>${escapeHtml(s.wardrobe_need)}</td></tr>`
   ).join("");
 
-  // 14-Day Calendar Rows with 1-Click Post Scheduler Button
+  // 14-Day Calendar Rows with Gated Status Counts & Post-Level Goal / Attribution Loop
+  let calReadyCnt = 0;
+  let calProdCnt = 0;
+  let calBlockedCnt = 0;
   const cal14Rows = (cal14 || []).map((c) => {
     const dayStr = escapeHtml(c.day || "");
-    const timeStr = escapeHtml(c.scheduled_time || "14:00 UTC");
+    const timeStr = escapeHtml(c.scheduled_time || "07:30 AM IST");
     const fmtStr = escapeHtml(c.format || "REELS");
-    const titleStr = escapeHtml(c.ip_title || c.pillar || "Branded Post");
+    const seriesStr = escapeHtml(c.series || c.ip_title || "-");
+    const pillarStr = escapeHtml(c.pillar || "-");
+    const tierStr = escapeHtml(c.tier || "Planned");
+    const skuStr = escapeHtml(c.hero_sku || "");
     const hookStr = escapeHtml(c.hook || "");
     const capStr = escapeHtml(c.caption || "");
     const ctaStr = escapeHtml(c.cta || "");
+    const goalStr = escapeHtml(c.goal_target || "Save Rate / Link CTR");
+    const resultStr = escapeHtml(c.result_vs_target || "Log 48h -> Repeat / Boost / Drop");
+    const statusStr = escapeHtml(c.status || "Needs Production");
+    const hasPlaceholder = /\[(Placeholder|Verify)/i.test(c.hook || "") || /blocked/i.test(statusStr);
+    const canSchedule = (c.can_schedule !== undefined ? Boolean(c.can_schedule) : !hasPlaceholder) && !hasPlaceholder;
+    const requiresApproval = Boolean(c.requires_approval);
+
+    if (hasPlaceholder) calBlockedCnt += 1;
+    else if (canSchedule) calReadyCnt += 1;
+    else calProdCnt += 1;
+
+    const statusStyle = hasPlaceholder
+      ? "background:#fee2e2;color:#991b1b;"
+      : (canSchedule ? (requiresApproval ? "background:#fef3c7;color:#92400e;" : "background:#dcfce7;color:#166534;") : "background:#f4f4f5;color:#52525b;");
+    const actionBtn = canSchedule
+      ? `<button type="button" class="btn-mini primary" onclick="igSchedulePostFromCalendar(this, '${dayStr.replace(/'/g, "\\'")}', '${timeStr.replace(/'/g, "\\'")}', '${fmtStr.replace(/'/g, "\\'")}', '${seriesStr.replace(/'/g, "\\'")}', '${hookStr.replace(/'/g, "\\'")}', '${capStr.replace(/'/g, "\\'")}', '${ctaStr.replace(/'/g, "\\'")}', ${requiresApproval ? "true" : "false"})">${requiresApproval ? "Approve & Schedule" : "Schedule Post"}</button>`
+      : `<button type="button" class="btn-mini" disabled style="opacity:0.55;cursor:not-allowed;" title="${hasPlaceholder ? "Blocked until consent & photo release are uploaded" : "Requires footage, assets, or live Shopify stock check"}">${hasPlaceholder ? "Blocked" : "Needs Shoot / Stock"}</button>`;
+
     return `<tr>
-      <td><strong>${dayStr}</strong><br><span class="muted-xs">${timeStr}</span></td>
-      <td><span class="pill-mode">${fmtStr}</span></td>
-      <td><strong>${titleStr}</strong></td>
-      <td style="max-width:240px;font-size:0.8rem;">${hookStr}</td>
-      <td style="max-width:180px;font-size:0.8rem;"><code>${ctaStr}</code></td>
-      <td><span class="pill-mode">${escapeHtml(c.status || "Scheduled")}</span></td>
-      <td>
-        <button type="button" class="btn-mini primary" onclick="igSchedulePostFromCalendar(this, '${dayStr.replace(/'/g, "\\'")}', '${timeStr.replace(/'/g, "\\'")}', '${fmtStr.replace(/'/g, "\\'")}', '${titleStr.replace(/'/g, "\\'")}', '${hookStr.replace(/'/g, "\\'")}', '${capStr.replace(/'/g, "\\'")}', '${ctaStr.replace(/'/g, "\\'")}')">
-          Schedule Post
-        </button>
-      </td>
+      <td><strong>${dayStr}</strong><br><span class="muted-xs">${timeStr} (Test)</span></td>
+      <td><span class="pill-mode">${fmtStr}</span><div class="muted-xs" style="margin-top:3px;">${tierStr}</div></td>
+      <td><strong>${seriesStr}</strong><div class="muted-xs">Pillar: ${pillarStr}</div>${skuStr ? `<div class="muted-xs">${skuStr}</div>` : ""}</td>
+      <td style="max-width:220px;font-size:0.8rem;">${hookStr}</td>
+      <td style="max-width:170px;font-size:0.78rem;"><code>${ctaStr}</code></td>
+      <td style="max-width:170px;font-size:0.78rem;">${goalStr}</td>
+      <td style="max-width:160px;font-size:0.76rem;color:var(--muted);">${resultStr}</td>
+      <td><span class="pill-mode" style="${statusStyle}">${statusStr}</span></td>
+      <td>${actionBtn}</td>
     </tr>`;
   }).join("");
+  const calStatusSummary = `${calReadyCnt} Ready / Approval &bull; ${calProdCnt} Needs Production &bull; ${calBlockedCnt} Blocked`;
 
   // Storyboard rows
   const storyboardRows = (nextBrief.storyboard || []).map((s) =>
@@ -2655,20 +2692,23 @@ function renderInstagramReport(audit) {
       </details>
     </div>
 
-    <!-- TAB 6: 14-DAY CONTENT CALENDAR & 1-CLICK POST SCHEDULER -->
+    <!-- TAB 6: 14-DAY CONTENT CALENDAR & GATED POST SCHEDULER -->
     <div class="ig-panel" data-ig-panel="calendar" style="display:none;gap:18px;">
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">14-Day Content Calendar &amp; 1-Click Post Scheduler (IST)</div>
-            <div class="muted-xs" style="margin-top:2px;">Click <strong>Schedule Post</strong> to move any ready draft into the publishing queue.</div>
+            <div class="card-title">14-Day Content Calendar &amp; Attribution Loop (IST)</div>
+            <div class="muted-xs" style="margin-top:2px;">${termTip("Tier A / Zero Shoot", "Carousel or Story built from existing stills (enabled with approval)")} rows can be scheduled now; ${termTip("Tier B", "Requires shoot, studio assets, or stock sync")} and consent-blocked rows are disabled until unlocked. Posting hours (07:30 / 10:30 / 19:30 IST) are test assumptions until Meta Insights connects.</div>
           </div>
-          <span class="pill-mode">14 Drafts Ready</span>
+          <span class="pill-mode">${calStatusSummary}</span>
+        </div>
+        <div class="muted-xs" style="margin-bottom:8px;padding:7px 10px;border:1px solid #e4e4e7;border-radius:8px;background:#fafafa;">
+          <strong>Plan Guardrails Applied:</strong> Navy Blazer (₹7,995) capped at 2 posts (Days 1 &amp; 5) &bull; Travel Capsule runs Sundays only (5 pieces, 8 looks) &bull; 4 Stories added for direct link clicks &bull; Distinct per-post DM keywords &amp; UTMs isolate each post's sales.
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Day &amp; Time</th><th>Format</th><th>IP Title / Pillar</th><th>Headline Hook</th><th>CTA</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>${cal14Rows || `<tr><td colspan="7" class="muted-sm">No calendar generated.</td></tr>`}</tbody>
+            <thead><tr><th>Day &amp; Slot</th><th>Format &amp; ${termTip("Tier", "Tier A = Zero-Shoot ready; Tier B = Production required")}</th><th>${termTip("Series", "Repeatable show format")} &amp; ${termTip("Pillar", "Broader topic theme")}</th><th>Hook</th><th>Distinct ${termTip("CTA", "Per-post DM trigger + UTM tracking link")}</th><th>48h Goal</th><th>Result vs Target &rarr; Action</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>${cal14Rows || `<tr><td colspan="9" class="muted-sm">No calendar generated.</td></tr>`}</tbody>
           </table>
         </div>
       </div>
@@ -2687,20 +2727,20 @@ function renderInstagramReport(audit) {
             <strong style="font-size:1.05rem;">${escapeHtml(paidPerf.daily_test_budget || "₹3,000 – ₹5,500/day")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Scaling ER Threshold</div>
-            <strong style="font-size:1.1rem;">&ge; 4.5% ER</strong>
+            <div class="muted-xs">Scaling Threshold</div>
+            <strong style="font-size:1.1rem;">&ge; 2.8% ${termTip("Save Rate", "Bookmarks / reach")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Target ROAS</div>
-            <strong style="font-size:1.1rem;">${paidPerf.target_roas || "3.8x - 4.5x"}</strong>
+            <div class="muted-xs">${termTip("Target ROAS", "Return on Ad Spend (Attributed Revenue / Ad Spend)")}</div>
+            <strong style="font-size:1.1rem;">${paidPerf.target_roas || "3.6x - 5.2x"}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
             <div class="muted-xs">Fatigue Threshold</div>
-            <strong style="font-size:1.1rem;">${paidPerf.fatigue_threshold || "14 - 21 days"}</strong>
+            <strong style="font-size:1.1rem;">${paidPerf.fatigue_threshold || "Freq > 2.5"}</strong>
           </div>
         </div>
-        <div class="row-item"><strong>Ad Boosting Criteria:</strong> ${escapeHtml(paidPerf.whitelisting_criteria || "")}</div>
-        <div class="row-item"><strong>Targeting Audiences:</strong> ${escapeHtml(paidPerf.targeting_audiences || "")}</div>
+        <div class="row-item"><strong>Ad Boosting Rule:</strong> ${escapeHtml(paidPerf.whitelisting_criteria || "")}</div>
+        <div class="row-item"><strong>Targeting Audiences (${termTip("CAPI", "Meta Conversions API tracking site orders")}):</strong> ${escapeHtml(paidPerf.targeting_audiences || "")}</div>
       </div>
 
       <div class="split-2">
@@ -2735,7 +2775,7 @@ function renderInstagramReport(audit) {
         </div>
       </div>
       <div class="card">
-        <div class="card-title" style="margin-bottom:10px;">Your Format ER% vs Socialinsider Instagram Benchmarks</div>
+        <div class="card-title" style="margin-bottom:10px;">Your Format ER% vs Peer-Tier Benchmarks (Playbook Mode)</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Format</th><th>Your Avg ER%</th><th>Industry ER%</th><th>Delta</th><th>Strategic Benchmark Guidance</th></tr></thead>
@@ -2766,25 +2806,18 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- PLAIN-ENGLISH MARKETING GLOSSARY -->
-    <div style="margin-top:16px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.8rem;color:var(--muted);line-height:1.6;">
-      <strong>Plain-English Marketing Glossary:</strong>
-      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers (public ER uses likes + comments only) &bull;
-      <strong>ER by Reach:</strong> Total interactions divided by unique accounts reached &bull;
-      <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
-      <strong>Hold Rate:</strong> Share of viewers still watching after 3 seconds &bull;
-      <strong>Hook:</strong> Opening 1–2 seconds of visual or caption text designed to stop scrolling &bull;
-      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment FIT' &bull;
-      <strong>Assumption / Model Est.:</strong> Estimate where sample or live purchase telemetry is unavailable &bull;
-      <strong>Content Series:</strong> Repeatable show format (e.g., 72-Hour Travel Capsule) &bull;
-      <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
-      <strong>Drape:</strong> How fabric hangs and moves across shoulders and torso &bull;
-      <strong>SKU:</strong> Specific product item/style &bull;
-      <strong>Cost-per-wear:</strong> Item price divided by the number of times worn &bull;
-      <strong>Conversion Tracking (CAPI):</strong> Server link tracking sales from Instagram ads &bull;
-      <strong>ROAS:</strong> Return on ad spend (sales divided by ad spend) &bull;
-      <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
-      <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
+    <!-- COMPACT TERM REFERENCE (INLINE HOVER TOOLTIPS ON TERMS ABOVE) -->
+    <div style="margin-top:16px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.78rem;color:var(--muted);line-height:1.55;">
+      <strong>Quick Term Reference (hover dotted terms in cards for details):</strong>
+      <strong>Public ER:</strong> (Likes + Comments) / Followers &bull;
+      <strong>Save Rate:</strong> Bookmarks / Reach &bull;
+      <strong>Hold Rate:</strong> % watching past 3s &bull;
+      <strong>Tier A / Zero Shoot:</strong> Carousel or Story using existing stills (approved before queue) &bull;
+      <strong>Tier B:</strong> Shoot or stock check needed &bull;
+      <strong>Series vs Pillar:</strong> Repeatable show vs broad topic &bull;
+      <strong>SKU:</strong> Product style &bull;
+      <strong>UTM:</strong> Per-post sales link tag &bull;
+      <strong>ROAS / CAPI:</strong> Ad return &amp; server conversion tracking.
     </div>
   `;
   switchIgSubTab(activeIgSubTab);

@@ -98,7 +98,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "analyze_instagram_page",
-        "description": "Run a Socialinsider-grade Instagram page, Stories, competitor benchmarking, hashtag SEO, heatmap, and internal Contagious telemetry audit.",
+        "description": "Run Playbook Mode or Live Instagram page, Stories, competitor benchmarking, hashtag SEO, heatmap, and internal Contagious telemetry audit.",
         "inputSchema": {
             "type": "object",
             "properties": {

@@ -1244,7 +1244,7 @@ def build_cmo_performance_intelligence(
             "on_screen_text": "Headline in top 35%; Dual heights (5'8\" Size 38 & 6'1\" Size 42) above bottom 20%",
             "color_aesthetic": "Open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST); navy, oatmeal, charcoal neutrals",
             "thumbnail_cover": "Oatmeal shirt layered under Navy blazer (matching Scene 1 at 0:00): '1 BLAZER, 3 DEC SETTINGS — 3 FIT CHECKS'",
-            "cta_architecture": "Single promise everywhere: \"Comment 'FIT' for direct product links & sizing chart\"",
+            "cta_architecture": "Single distinctive keyword + per-post UTM: \"Comment 'RARELINEN' for direct product links & sizing chart\"",
         }
 
         pattern_intel = {
@@ -1292,10 +1292,10 @@ def build_cmo_performance_intelligence(
         }
 
         working_ips = [
-            {"ip_title": "The 72-Hour Travel Capsule (Next Pick — Seasonal Fit)", "source_label": "From your posts", "series_premise": "Show 4 winter & cocktail pieces (blazer, shirt, chino, polo) packing into one cabin bag for December trips.", "target_er_pct": "8% – 9% ER range", "recommended_cadence": "Active Weekly Slot #1 (Sun / Thu)", "first_episode_concept": "Featured Next Post: 1 Navy Blazer (₹7,995) styled for workday, winter flight & Dec cocktail dinner."},
-            {"ip_title": "The 3-Minute Fit Fix", "source_label": "From your posts", "series_premise": "Show 1 clear fit fix (shoulder seam, collar structure, mid-zipper hem, sleeve cuff) on Slim vs Athletic builds.", "target_er_pct": "7.5% – 9% ER range", "recommended_cadence": "Active Weekly Slot #2 (Thu)", "first_episode_concept": "Winter collar & blazer cuff fit rules (featuring standing-to-sitting test)."},
-            {"ip_title": "Under The Macro Lens", "source_label": "From your posts", "series_premise": "Open-shade close-up of weave texture, mother-of-pearl buttons, collar interlining & cold-wash care.", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Bi-weekly Rotation (Sat)", "first_episode_concept": "Close-up weave & steam-care guide for wool-linen blazers & cotton shirts."},
-            {"ip_title": "Real Men of Rare", "source_label": "Industry assumption", "series_premise": "Profiles of verified customers in their daily uniform (requires signed consent before filming).", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Monthly Feature (Tue)", "first_episode_concept": "[Placeholder — confirm real customer name & written consent before scheduling]."},
+            {"ip_title": "The 3-Minute Fit Fix (Immediate Day 1 Series)", "source_label": "From your posts", "series_premise": "Show 1 clear fit fix (shoulder seam, collar structure, hem clearance) on 5'8\" vs 6'1\" builds.", "target_er_pct": "7.5% – 9% ER range", "recommended_cadence": "Thursdays (07:30 AM IST test slot)", "first_episode_concept": "Dec 3 Carousel (Zero Shoot): 1 Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) layering & fit check."},
+            {"ip_title": "The 72-Hour Travel Capsule", "source_label": "From your posts", "series_premise": "Show 5 winter & travel pieces packing into one cabin bag for 8 boardroom-to-dinner looks.", "target_er_pct": "8% – 9% ER range", "recommended_cadence": "Sundays Only (07:30 PM IST test slot)", "first_episode_concept": "Dec 6 Carousel: 5-piece cabin capsule for 8 winter travel & cocktail outfits."},
+            {"ip_title": "Under The Macro Lens", "source_label": "From your posts", "series_premise": "Open-shade close-up of weave texture, mother-of-pearl buttons, collar interlining & cold-wash care.", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Saturdays (10:30 AM IST test slot)", "first_episode_concept": "Dec 5 Reel: Open-shade oatmeal linen weave + honest 5s sit & stand check."},
+            {"ip_title": "Real Men of Rare", "source_label": "Industry assumption", "series_premise": "Profiles of verified customers in their daily uniform (strictly gated on written consent).", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Bi-weekly Tuesdays (Blocked until consent)", "first_episode_concept": "Awaiting confirmed customer story & written release before opening Queue button."},
         ]
 
         market_trends = [
@@ -1368,20 +1368,20 @@ def build_cmo_performance_intelligence(
             "tone_words": ["Calm", "Tailored", "Matter-of-fact", "Zero hype"],
             "language_policy": "Clean English only (avoid forced Hinglish slang unless part of an approved campaign).",
             "emoji_rule": "Maximum 1–2 functional emojis per caption (e.g., 📍 or 🔗); never exclamation streaks or hype emojis (🔥🚀💯).",
-            "good_caption_example": "Linen that holds its collar.\nEuropean Flax Micro-Collar Shirt in Oatmeal — ₹4,295.\nRegular: 5'8\" (38\" chest) wears Size 38 | Tall: 6'1\" (42\" chest) wears Size 42.\nComment 'FIT' for direct product links & sizing chart.",
+            "good_caption_example": "Linen that holds its collar.\nEuropean Flax Micro-Collar Shirt in Oatmeal — ₹4,295.\nRegular: 5'8\" (38\" chest) wears Size 38 | Tall: 6'1\" (42\" chest) wears Size 42.\nComment 'RARELINEN' for direct product links & sizing chart.",
             "bad_caption_example": "OMG!! NEW DROP LIVE NOW 🔥🔥 Must-have piece at insane quality — better than mass-market cotton!! Grab yours before it's gone forever!! #ootd #mensfashion",
         }
 
         conversion_baselines = [
             {"metric": "Monthly Tracked IG Link Clicks", "current_baseline": "To Confirm (Connect GA4 + Bio/DM UTMs)", "target_q1_2027": "350+ / month"},
-            {"metric": "DM 'FIT'-to-Order Conversion Rate", "current_baseline": "To Confirm (Connect ManyChat + Shopify)", "target_q1_2027": ">= 4.0%"},
+            {"metric": "DM 'RARELINEN'-to-Order Conversion Rate", "current_baseline": "To Confirm (Connect ManyChat + Shopify)", "target_q1_2027": ">= 4.0%"},
             {"metric": "IG-Attributed Store Visits", "current_baseline": "To Confirm (Connect POS store code / UTM)", "target_q1_2027": "Target TBC with Retail Ops"},
         ]
 
         agent_approval_rules = {
             "autonomous_allowed": [
-                "Draft & publish Tier A 5-slide carousels using pre-verified product URLs, catalog prices, and dual-height overlays",
-                "Auto-reply to 'FIT' DM triggers with verified /products/ URLs, dual-height size chart, and store finder",
+                "Draft Tier A (Zero-Shoot) 5-slide carousels using pre-verified product URLs, catalog prices, and dual-height overlays",
+                "Auto-reply to distinctive triggers (e.g. 'RARELINEN') with per-post UTM /products/ URLs & dual-height sizing chart",
                 "Apply clean hashtags (3–5 specific tags) and descriptive alt text",
             ],
             "human_approval_required": [
@@ -1440,8 +1440,8 @@ def build_cmo_performance_intelligence(
                 "timecode": "0:23 - 0:30",
                 "duration_sec": 7,
                 "visual_action": "Hold checklist card over full Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) look.",
-                "audio_script": "Save this check and comment FIT for direct product links and sizing chart.",
-                "on_screen_text": "SAVE THIS + COMMENT 'FIT'"
+                "audio_script": "Save this check and comment RARELINEN for direct product links and sizing chart.",
+                "on_screen_text": "SAVE THIS + COMMENT 'RARELINEN'"
             },
         ]
         _total_words = sum(len(s["audio_script"].split()) for s in _reel_storyboard)
@@ -1456,7 +1456,7 @@ def build_cmo_performance_intelligence(
             "2. Structured collar stays upright under unlined blazer lapels.\n"
             "3. Passes a 5-second sit test — natural linen creases relax smoothly.\n\n"
             "Two heights shown: 5'8\" Regular (38\" chest, Size 38) & 6'1\" Athletic (42\" chest, Size 42).\n\n"
-            "Comment 'FIT' for direct product links & sizing chart.\n\n"
+            "Comment 'RARELINEN' for direct product links & sizing chart.\n\n"
             "#rarerabbit #unstructuredblazer #menswearindia #capsulewardrobe"
         )
         _unverified_claims_used = [
@@ -1493,49 +1493,49 @@ def build_cmo_performance_intelligence(
         ]
 
         next_post_plan = {
-            "selected_episode": "The 72-Hour Travel Capsule — Ep. 1 (Winter Travel & Cocktail Layering)",
+            "selected_episode": "The 3-Minute Fit Fix (Dec 3 Tier A Carousel) -> Macro Lens (Dec 5 Tier B Reel)",
             "title": "1 Navy Blazer, 3 December Settings — 3 Fit Checks",
-            "why_this_post": "67% of your audited feed posts miss a clear CTA, your Save Rate (2.02%) lags your 3.29% sample best, and Reels ≈ Carousels at ~8.2% Est. ER — pairing a side-by-side blazer fit hook with a saveable 3-rule checklist directly targets both leaks.",
-            "target_segment": "Occasion 2 & 3: December Wedding/Cocktail Guests & Winter Business Travellers (Men 25–42 est.)",
+            "why_this_post": "67% of your audited feed posts miss a clear CTA, your Save Rate (2.02%) lags your 3.29% sample best, and Reels ≈ Carousels at ~8.2% Est. ER — pairing a dual-height blazer fit hook with a saveable 3-rule checklist directly targets both leaks.",
+            "target_segment": "Occasion 1 & 2: Workday & December Cocktail Guests (Men 25–42 est.)",
             "product_featured": "Unstructured Blazer in Navy (₹7,995) + Micro-Collar Shirt in Oatmeal (₹4,295)",
             "target_customer_occasion": "December business travellers & cocktail guests needing warm, sharp layering (5'8\" & 6'1\" builds)",
-            "format": "Tier A: Auto-Publish 5-Slide Carousel (Thu Dec 3) | Tier B: Creator Shoot 30s Reel (Sat Dec 5)",
-            "pillar": "Capsule Wardrobe & Occasion Layering",
+            "format": "Tier A: Zero-Shoot 5-Slide Carousel (Thu Dec 3, Needs Approval) | Tier B: Creator Shoot 30s Reel (Sat Dec 5)",
+            "pillar": "Fit & Layering",
             "hook_summary": "0:00–0:02 (First 1–2s): Side-by-side contrast showing sloppy shirt fit vs tailored Navy blazer over Oatmeal shirt — no logo intro.",
             "body_summary": "3 numbered checks (shoulder seam on bone, upright collar under lapel, honest 5s sit test) + 5'8\" (Size 38) & 6'1\" (Size 42) sizing.",
             "visual_direction": "Open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST); blazer appears from frame 1 (0:00); include sit-and-stand check.",
-            "post_time_slot": "Tier A Carousel: Thu Dec 3 (07:30 AM IST) | Tier B Reel: Sat Dec 5 (10:30 AM IST). Note: swapping topic + time confounds A/B tests — treat timing as directional.",
-            "avoid_list": "Logo intro, single static photo, collection-page DM links, commercial music, '12-hour wrinkle-free' or unverified '150+ stores' claims.",
-            "success_target": "Beat 2.02% Save Rate baseline (>= 2.8% Save Rate) + >= 60 DM 'FIT' conversations, >= 3.5% Add-to-Cart rate & >= 1.5% UTM Order conversion in 48h.",
-            "boost_trigger": "Auto-boost with ₹3,500/day for 5 days (targeting 90-day site visitors + lookalikes) if 48h Save Rate >= 2.8%, DM 'FIT' >= 60, and UTM link conversion >= 1.5%; pause if frequency > 2.5.",
-            "pinned_comment": "Height reference: Model 1 is 5'8\" (38\" chest, Size 38) | Model 2 is 6'1\" (42\" chest, Size 42). Comment FIT and we'll DM your direct product links & height chart.",
+            "post_time_slot": "Tier A Carousel: Thu Dec 3 (07:30 AM IST — Needs Human Approval) | Tier B Reel: Sat Dec 5 (10:30 AM IST). Note: Times are test assumptions until Meta Insights connects.",
+            "avoid_list": "Logo intro, single static photo, generic words ('FIT'/'STYLE'), collection-page links, commercial music, '12-hour wrinkle-free' or unverified '150+ stores' claims.",
+            "success_target": "Beat 2.02% Save Rate baseline (>= 2.8% Save Rate) + >= 60 DM 'RARELINEN' conversations, >= 3.5% Add-to-Cart rate & >= 1.5% UTM Order conversion in 48h.",
+            "boost_trigger": "Auto-boost with ₹3,500/day for 5 days (targeting 90-day site visitors + lookalikes) if 48h Save Rate >= 2.8%, DM 'RARELINEN' >= 60, and UTM link conversion >= 1.5%; pause if frequency > 2.5.",
+            "pinned_comment": "Height reference: Model 1 is 5'8\" (38\" chest, Size 38) | Model 2 is 6'1\" (42\" chest, Size 42). Comment RARELINEN and we'll DM your direct product links & height chart.",
             "carousel_auto_publish_tier": {
-                "tier_label": "Tier A — Agent Can Auto-Publish Now (Existing Product Stills, Zero Shoot Needed)",
-                "scheduled_slot": "Thu Dec 3 (07:30 AM IST)",
+                "tier_label": "Tier A — Zero-Shoot Carousel (Requires 1-Click Human Approval Before Dec 3 07:30 AM)",
+                "scheduled_slot": "Thu Dec 3 (07:30 AM IST — <12h Approval Gate)",
                 "slides": [
                     {"slide": 1, "headline": "1 Blazer, 3 December Settings — 3 Fit Checks", "visual": "Side-by-side product still: Unstructured Navy Blazer (₹7,995) over Oatmeal Shirt (₹4,295)."},
                     {"slide": 2, "headline": "Check 1: Shoulder Seam Sits on the Bone", "visual": "Clean shoulder line diagram showing tailored vs drooping seam."},
                     {"slide": 3, "headline": "Check 2: Structured Collar Stays Upright Under Lapels", "visual": "Window-light collar close-up showing blazer layering for cocktail/office settings."},
                     {"slide": 4, "headline": "Check 3: Dual-Height & Hem Reference (5'8\" vs 6'1\")", "visual": "Height overlay: 5'8\" Size 38 Regular | 6'1\" Size 42 Athletic + honest crease/care note."},
-                    {"slide": 5, "headline": "Save This Checklist + Comment 'FIT'", "visual": "Summary checklist card: Save before packing -> Comment FIT for direct product links & sizing chart."},
+                    {"slide": 5, "headline": "Save This Checklist + Comment 'RARELINEN'", "visual": "Summary checklist card: Save before packing -> Comment RARELINEN for direct product links & sizing chart."},
                 ],
             },
-            "creator_shoot_tier_label": "Tier B — Creator Shoot Shot List (Requires 2 Models + Open-Shade Shoot -> Auto-Scheduled Sat Dec 5, 10:30 AM IST)",
-            "target_objective": "Raise Save Rate above 2.02% (>= 2.8%) and drive tracked /products/ conversions from DM 'FIT' clicks",
+            "creator_shoot_tier_label": "Tier B — Creator Shoot Shot List (Sat Dec 5, 10:30 AM IST — 60h Lead Time)",
+            "target_objective": "Raise Save Rate above 2.02% (>= 2.8%) and isolate /products/ order conversions via post-specific UTM",
             "pacing_spec": f"{_total_words} spoken words across {_total_sec}s ({_wps} words/sec <= 2.8 limit); Navy Blazer featured from 0:00.",
             "hook_scene": "0:00–0:02: Side-by-side contrast — sagging collar vs tailored Navy Blazer (₹7,995) layered over Oatmeal Shirt (₹4,295). No logo screen.",
             "storyboard": _reel_storyboard,
             "caption_copy": _caption_draft,
             "alt_text_seo": "Dual-height layering guide (5'8\" Size 38 and 6'1\" Size 42) featuring Unstructured Navy Blazer (₹7,995) over Oatmeal Micro-Collar Shirt (₹4,295) with 3 fit checks.",
-            "cta_keyword": "FIT",
+            "cta_keyword": "RARELINEN",
             "pre_flight_gates": _pre_flight_gates,
             "pre_flight_checks": [f"[{g['status']}] {g['gate']}: {g['detail']}" for g in _pre_flight_gates],
             "dm_automation_spec": {
-                "trigger_word": "FIT",
+                "trigger_word": "RARELINEN",
                 "instant_response": (
                     "Here are your direct product links & dual-height fit guide:\n\n"
-                    f"🧥 Unstructured Navy Blazer (₹7,995): {_hero_blazer_url}?utm_source=instagram&utm_medium=dm&utm_campaign=dec_travel_fit\n"
-                    f"👔 Oatmeal Micro-Collar Shirt (₹4,295): {_hero_shirt_url}?utm_source=instagram&utm_medium=dm&utm_campaign=dec_travel_fit\n"
+                    f"🧥 Unstructured Navy Blazer (₹7,995): {_hero_blazer_url}?utm_source=instagram&utm_medium=dm&utm_campaign=day1_dec3_rarelinen\n"
+                    f"👔 Oatmeal Micro-Collar Shirt (₹4,295): {_hero_shirt_url}?utm_source=instagram&utm_medium=dm&utm_campaign=day1_dec3_rarelinen\n"
                     "📏 Height & Sizing Reference:\n"
                     "• 5'6\"–5'9\" (38\" chest): Size 38 Regular (mid-zipper hem clearance)\n"
                     "• 5'10\"–6'2\" (42\" chest): Size 42 (check sleeve pitch & length in chart)\n"
@@ -1545,11 +1545,11 @@ def build_cmo_performance_intelligence(
             },
             "story_support_plan": {
                 "frame_1": "5s collar & blazer clip + Poll Sticker: 'Packing for Dec travel or cocktail evening? [Travel / Cocktail]'",
-                "frame_2": f"Checklist graphic + direct Link Sticker: 'Shop Navy Blazer (₹7,995)' -> {_hero_blazer_url}",
+                "frame_2": f"Checklist graphic + direct Link Sticker: 'Shop Navy Blazer (₹7,995)' -> {_hero_blazer_url}?utm_campaign=day1_story",
             },
             "success_metrics_48h": {
                 "save_rate_target": ">= 2.8% (beats 2.02% baseline)",
-                "dm_keyword_replies_target": ">= 60 DM 'FIT' conversations",
+                "dm_keyword_replies_target": ">= 60 DM 'RARELINEN' conversations",
                 "link_clicks_target": ">= 200 tracked /products/ clicks",
                 "add_to_cart_rate_target": ">= 3.5% of UTM link clicks",
                 "order_conversion_target": ">= 1.5% UTM order conversion (>= 3 tracked orders)",
@@ -1558,20 +1558,20 @@ def build_cmo_performance_intelligence(
         }
 
         content_calendar = [
-            {"day": "Day 1 (Thu, Dec 3)", "scheduled_time": "07:30 AM IST", "format": "Carousels (Auto-Ready)", "ip_title": "The 72-Hour Travel Capsule (Tier A)", "pillar": "Capsule & Layering", "hook": "1 Navy Blazer, 3 December settings — 3 fit checks (5-slide saveable deck).", "caption": "Save this before packing for December travel and cocktail evenings...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Auto-Publish Ready (Zero Shoot)"},
-            {"day": "Day 2 (Fri, Dec 4)", "scheduled_time": "07:30 PM IST", "format": "Stories", "ip_title": "Interactive Sizing Concierge", "pillar": "Community & Poll", "hook": "Quick Poll: Unstructured blazer in Navy or Charcoal for evening wear?", "caption": "Vote below + tap the direct product link sticker.", "cta": "Vote in Story Poll + Tap Product Link Sticker", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 3 (Sat, Dec 5)", "scheduled_time": "10:30 AM IST", "format": "Reels (Creator Shoot)", "ip_title": "The 72-Hour Travel Capsule (Tier B)", "pillar": "Capsule & Layering", "hook": "1 Navy Blazer (₹7,995), 3 December settings — honest 5s sit & dual-height fit check.", "caption": "Lead-time verified (60h shoot & edit window). Compare 5'8\" vs 6'1\" builds...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Scheduled After Shoot (60h Lead Time)"},
-            {"day": "Day 4 (Sun, Dec 6)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "ip_title": "The 72-Hour Travel Capsule", "pillar": "Capsule Wardrobe", "hook": "The 4-piece travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.", "caption": "Pack lighter without sacrificing tailoring precision. Breakdown on slides 2–5...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 5 (Mon, Dec 7)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "Cocktail & Wedding Evenings", "pillar": "Occasion Tailoring", "hook": "December wedding & cocktail dress code: Silk-merino polo + Navy Blazer (₹7,995).", "caption": "Beat the mid-December wedding peak before the Dec 16 pause: clean evening tailoring + loafers...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 6 (Tue, Dec 8)", "scheduled_time": "07:30 PM IST", "format": "Reels", "ip_title": "Real Men of Rare", "pillar": "Customer Proof & Community", "hook": "Daily uniform spotlight: [Placeholder — confirm real customer name & written consent before filming].", "caption": "How verified customers style breathable tailored pieces across slim & athletic builds...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Needs Written Talent Consent"},
-            {"day": "Day 7 (Wed, Dec 9)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "The 1-Item 4-Looks Series", "pillar": "Capsule Wardrobe", "hook": "1 Unstructured Navy Blazer (₹7,995), 4 settings: desk, flight, cocktail dinner, weekend.", "caption": "Stretch your cost-per-wear across four occasions using one breathable jacket...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 8 (Thu, Dec 10)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "The 3-Minute Fit Fix", "pillar": "Styling & Lookbooks", "hook": "Standing-to-sitting crease check + 5'8\" vs 6'1\" hem clearance guide.", "caption": "Honest 5-second sit check + dual-build sizing guide (Size 38 Regular vs Size 42 Athletic)...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 9 (Fri, Dec 11)", "scheduled_time": "07:30 PM IST", "format": "Stories", "ip_title": "Interactive Sizing Concierge", "pillar": "Product Drop Spotlight", "hook": "Wedding weekend stock check: Oatmeal shirt & Slate pleated trousers in sizes 38–44.", "caption": "Verified live Shopify stock + participating stores nationwide.", "cta": "Tap Link Sticker to check live size availability.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 10 (Sat, Dec 12)", "scheduled_time": "10:30 AM IST", "format": "Carousels", "ip_title": "Under The Macro Lens", "pillar": "Fabric & Craftsmanship", "hook": "Linen & Wool-Blend Care Guide: cold wash, steam & keeping collar structure.", "caption": "Answers shape-retention & dry-cleaning questions without harsh ironing...", "cta": "Save this guide + Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 11 (Sun, Dec 13)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "ip_title": "The 72-Hour Travel Capsule", "pillar": "Lookbooks & Styling", "hook": "Winter Layering Guide: Wearing linen-cotton shirts under fine-gauge merino knits.", "caption": "Master transitional weather without bulky outerwear...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 12 (Mon, Dec 14)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "Styling & Fit Essentials", "pillar": "Styling & Lookbooks", "hook": "The 3 footwear pairs that elevate an unstructured suit (sneakers vs loafers).", "caption": "Pick the right shoe for the setting without overthinking your morning routine...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 13 (Tue, Dec 15)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "ip_title": "Real Men of Rare", "pillar": "Customer Proof & Community", "hook": "4 ways to style the Wool-Blend Overshirt from office to dinner [Verify customer release].", "caption": "Wardrobe rotations in Oatmeal, Charcoal, and Olive...", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Needs Written Talent Consent"},
-            {"day": "Day 14 (Wed, Dec 16)", "scheduled_time": "07:30 AM IST", "format": "Carousels", "ip_title": "Monochromatic Editorial", "pillar": "Lookbooks & Styling", "hook": "Ecru and Slate: Clean proportions with zero visible chest logos.", "caption": "Understated proportions online & in participating stores (confirm store count).", "cta": "Comment 'FIT' for direct product links & sizing chart.", "status": "Draft (Ready to Queue)"},
+            {"day": "Day 1 (Thu, Dec 3)", "scheduled_time": "07:30 AM IST", "format": "Carousels", "series": "The 3-Minute Fit Fix", "pillar": "Fit & Layering", "tier": "Tier A (Zero Shoot)", "hero_sku": "Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295)", "hook": "1 Navy Blazer, 3 December settings — 3 layering & fit checks.", "caption": "Save this before packing. Unstructured Navy Blazer layered cleanly over Oatmeal Shirt...", "cta": "Comment 'RARELINEN' (UTM: day1_dec3)", "goal_target": "Save Rate >= 2.8% • >= 60 DMs • >= 1.5% orders", "result_vs_target": "Pending Approval -> Log 48h -> Repeat / Boost / Drop", "status": "Needs 1-Click Approval (<12h)", "can_schedule": True, "requires_approval": True},
+            {"day": "Day 2 (Fri, Dec 4)", "scheduled_time": "07:30 PM IST", "format": "Stories", "series": "Stories Pulse", "pillar": "Drop & Sizing Poll", "tier": "Stories (Zero Shoot)", "hero_sku": "Fine-Gauge Silk-Blend Polo (₹3,995)", "hook": "Poll: Crisp Oatmeal shirt or Silk-Merino Polo under an evening jacket?", "caption": "Vote + tap direct /products/ link sticker (verify Shopify stock).", "cta": "Poll + Link Sticker (UTM: day2_dec4)", "goal_target": "Link Sticker CTR >= 2.5% • >= 20 replies", "result_vs_target": "Pending Publish -> Log 24h -> Repeat / Drop", "status": "Ready (Zero Shoot)", "can_schedule": True, "requires_approval": False},
+            {"day": "Day 3 (Sat, Dec 5)", "scheduled_time": "10:30 AM IST", "format": "Reels", "series": "Under The Macro Lens", "pillar": "Craft & Crease Proof", "tier": "Tier B (Needs Shoot)", "hero_sku": "Oatmeal Micro-Collar Shirt (₹4,295)", "hook": "Open-shade weave inspection + honest 5-second sit & stand linen test.", "caption": "Real linen creases slightly and recovers cleanly in motion — shown in window light.", "cta": "Comment 'RARECRAFT' (UTM: day3_dec5)", "goal_target": "3s Hold 55–65% • Save Rate >= 2.5%", "result_vs_target": "Needs 60h Shoot -> Log 48h -> Boost / Drop", "status": "Needs Production (Shoot Required)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 4 (Sun, Dec 6)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "series": "The 72-Hour Travel Capsule", "pillar": "Capsule Wardrobe", "tier": "Tier B (Needs Stills/Stock)", "hero_sku": "5-Piece Capsule (Cotton Shirt, Chino, Polo, Overshirt, Belt)", "hook": "The 5-piece executive travel capsule: 1 cabin bag, 8 boardroom-to-dinner looks.", "caption": "Matches 5-piece franchise rule cleanly across cotton dress shirt, chinos, knitwear & accessories.", "cta": "Comment 'RARECAPSULE' (UTM: day4_dec6)", "goal_target": "Save Rate >= 3.0% • Multi-SKU clicks", "result_vs_target": "Verify 5 SKUs In-Stock -> Log 48h -> Repeat / Drop", "status": "Needs Production (Stock Check)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 5 (Mon, Dec 7)", "scheduled_time": "07:30 AM IST", "format": "Reels", "series": "Cocktail & Wedding Prep", "pillar": "Occasion Tailoring", "tier": "Tier B (Needs Shoot)", "hero_sku": "Navy Blazer (₹7,995 #2 Cap) + Silk-Merino Polo (₹3,995)", "hook": "Before the mid-December wedding pause: silk-merino knitwear under a Navy blazer.", "caption": "Peak early-December cocktail styling before Dec 16 pause (final Blazer feature in 14-day cap).", "cta": "Comment 'RAREEVENING' (UTM: day5_dec7)", "goal_target": "3s Hold >= 58% • >= 50 DM clicks", "result_vs_target": "Needs Shoot -> Log 48h -> Boost / Drop", "status": "Needs Production (Shoot Required)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 6 (Tue, Dec 8)", "scheduled_time": "07:30 PM IST", "format": "Stories", "series": "Real Men of Rare", "pillar": "Customer Proof", "tier": "Stories (Consent Gate)", "hero_sku": "Verified Customer Look (SKU TBC)", "hook": "Verified buyer spotlight — held until customer release & look selection are approved.", "caption": "Real customer fit story with signed permission and height reference.", "cta": "Link Sticker + DM 'RAREPROOF' (UTM: day6_dec8)", "goal_target": "Completion >= 75% • Link CTR >= 2.5%", "result_vs_target": "Blocked on Consent -> Unlock Before Queue", "status": "Blocked (Consent Required)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 7 (Wed, Dec 9)", "scheduled_time": "07:30 AM IST", "format": "Reels", "series": "The 3-Minute Fit Fix", "pillar": "Outerwear Layering", "tier": "Tier B (Needs Shoot)", "hero_sku": "Matte Suede Jacket (₹8,995) — New SKU Test", "hook": "3 winter jacket proportions: shoulder seam, sleeve cuff & mid-hip length.", "caption": "Broadens testing beyond blazers onto untested Outerwear SKU (confirm Shopify stock).", "cta": "Comment 'RAREJACKET' (UTM: day7_dec9)", "goal_target": "Test New SKU Pull • Save Rate >= 2.3%", "result_vs_target": "Needs Shoot & Stock -> Log 48h -> Keep / Drop", "status": "Needs Production (Shoot / Stock)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 8 (Thu, Dec 10)", "scheduled_time": "07:30 AM IST", "format": "Reels", "series": "The 3-Minute Fit Fix", "pillar": "Fit & Layering", "tier": "Tier B (Needs Shoot)", "hero_sku": "Long-Staple Cotton Dress Shirt (₹3,695)", "hook": "Office fit check: 5'8\" vs 6'1\" cuff allowance & collar stand in long-staple cotton.", "caption": "Replaces generic workwear claims with dual-height sizing proof (confirm mill cert).", "cta": "Comment 'RARECOTTON' (UTM: day8_dec10)", "goal_target": "3s Hold >= 60% • >= 180 /products/ clicks", "result_vs_target": "Needs Shoot -> Log 48h -> Repeat / Drop", "status": "Needs Production (Shoot Required)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 9 (Fri, Dec 11)", "scheduled_time": "07:30 PM IST", "format": "Stories", "series": "Stories Pulse", "pillar": "Drop & Stock Check", "tier": "Stories (Zero Shoot)", "hero_sku": "Pleated Tapered Chino (₹3,995)", "hook": "Weekend size check: Slate & Sand pleated chinos verified live in sizes 30–36.", "caption": "Direct link sticker to chino product page + size chart (stock checked pre-post).", "cta": "Tap Link Sticker (UTM: day9_dec11)", "goal_target": "Link Sticker CTR >= 3.0% • Cart Adds >= 10", "result_vs_target": "Verify Stock Dec 11 -> Log 24h -> Repeat / Drop", "status": "Ready (Zero Shoot — Verify Stock)", "can_schedule": True, "requires_approval": False},
+            {"day": "Day 10 (Sat, Dec 12)", "scheduled_time": "10:30 AM IST", "format": "Carousels", "series": "Under The Macro Lens", "pillar": "Craft & Care", "tier": "Tier B (Needs Assets)", "hero_sku": "Wool-Blend Overshirt & Knitwear Care", "hook": "Cold-wash, steam & wooden-hanger storage guide for merino & linen weaves.", "caption": "Solves buyer dry-cleaning & shrinkage objections cleanly without overclaiming.", "cta": "Save Care Guide + Comment 'RARECARE' (UTM: day10_dec12)", "goal_target": "Save Rate >= 3.2% (objection solver)", "result_vs_target": "Needs Studio Cards -> Log 48h -> Repeat / Drop", "status": "Needs Production (Creative)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 11 (Sun, Dec 13)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "series": "The 72-Hour Travel Capsule", "pillar": "Capsule Wardrobe", "tier": "Tier B (Needs Assets)", "hero_sku": "Brushed Silk-Blend Polo + Double-Weave Overshirt (₹5,995)", "hook": "Weekend getaway kit: pairing warm overshirts over brushed polos (5 pieces, 8 looks).", "caption": "Spaced cleanly 7 days after Day 4 Travel Capsule; highlights overshirt + knitwear depth.", "cta": "Comment 'RAREWOOL' (UTM: day11_dec13)", "goal_target": "Save Rate >= 2.8% • Overshirt clicks", "result_vs_target": "Needs Shoot/Assets -> Log 48h -> Keep / Drop", "status": "Needs Production (Assets / Stock)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 12 (Mon, Dec 14)", "scheduled_time": "07:30 AM IST", "format": "Reels", "series": "Under The Macro Lens", "pillar": "Footwear & Proportions", "tier": "Tier B (Needs Shoot)", "hero_sku": "Handcrafted Leather Penny Loafer (₹6,995) + Chinos", "hook": "Trouser break geometry: no-break vs half-break over full-grain leather loafers.", "caption": "Direct visual demonstration for tapered chinos paired with footwear (confirm stock UK 7–11).", "cta": "Comment 'RARESHOE' (UTM: day12_dec14)", "goal_target": "3s Hold >= 58% • Footwear clicks >= 120", "result_vs_target": "Needs Shoot & Stock -> Log 48h -> Keep / Drop", "status": "Needs Production (Shoot / Stock)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 13 (Tue, Dec 15)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "series": "Real Men of Rare", "pillar": "Customer Proof", "tier": "Tier B (Consent Gate)", "hero_sku": "Knitted & Wool-Blend Overshirt (₹5,995)", "hook": "Customer daily rotation — held until signed participant quote & photos arrive.", "caption": "Real wardrobe stories spotlighting natural textures across office & evening wear.", "cta": "Comment 'RAREPROOF2' (UTM: day13_dec15)", "goal_target": "Save Rate >= 2.4% • >= 40 DM replies", "result_vs_target": "Blocked on Consent -> Unlock Before Queue", "status": "Blocked (Consent Required)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 14 (Wed, Dec 16)", "scheduled_time": "07:30 AM IST", "format": "Stories", "series": "Stories Pulse", "pillar": "Accessories & Gift Prep", "tier": "Stories (Zero Shoot)", "hero_sku": "Leather Belt & Silk-Linen Pocket Square (₹2,495)", "hook": "Direct shopping finish: Leather belts & silk-linen squares restocked pre-EOSS.", "caption": "Two-frame finish driving direct clicks on high-margin accessories.", "cta": "Tap Link Sticker (UTM: day14_dec16)", "goal_target": "Link Sticker CTR >= 2.8% • Add-On AOV Lift", "result_vs_target": "Pending Publish -> Log 24h -> Feed Next Sprint", "status": "Ready (Zero Shoot)", "can_schedule": True, "requires_approval": False},
         ]
 
         paid_performance = {
@@ -1888,21 +1888,14 @@ def build_cmo_performance_intelligence(
         "content_calendar_14_day": content_calendar,
         "paid_performance_marketing": paid_performance,
         "plain_english_glossary": (
-            "ER (Engagement Rate) = Total interactions (likes + comments + saves + shares) / Followers (public ER uses likes + comments only) • "
-            "ER by Reach = Total interactions / Unique accounts reached • "
+            "Public ER = (Likes + Comments) / Followers (observed public engagement) • "
+            "Total Est. ER = (Likes + Comments + Est. Saves + Est. Shares) / Followers • "
             "Save Rate = Bookmarks / Reach (a common signal of buyer interest) • "
             "Hold Rate = Share of viewers still watching after 3 seconds • "
-            "Hook = Opening 1–2 seconds of visual or caption text designed to stop scrolling • "
-            "CTA (Call to Action) = Direct viewer step such as 'Comment FIT' • "
-            "Assumption / Model Est. = Estimate where sample size or live sales tracking is unavailable • "
-            "Content Series = Repeatable show format (e.g., 72-Hour Travel Capsule) • "
-            "Capsule = Small curated set of matching pieces styled across multiple outfits • "
-            "Drape = How fabric hangs and moves across shoulders and torso • "
-            "SKU = Specific product item/style (Stock Keeping Unit) • "
-            "Cost-per-wear = Item price divided by the number of times worn • "
-            "Conversion Tracking (CAPI) = Server link tracking purchases from Instagram ads • "
-            "ROAS = Return on ad spend (sales divided by ad spend) • "
-            "Lookalike = Meta Ads audience targeting new users who resemble existing buyers • "
-            "Ad Boosting = Running paid Meta ads behind proven organic posts."
+            "Tier A / Zero Shoot = Carousel or Story built from existing stills (ready for approval) • "
+            "Tier B / Creator Shoot = Video or Carousel needing filming or studio assets • "
+            "Series vs Pillar = Series is the repeatable show format; Pillar is the broader topic category • "
+            "UTM Tracking = Tagged destination link isolating sales from one post • "
+            "SKU = Specific product item/style • ROAS = Return on ad spend • CAPI = Server conversion tracking."
         ),
     }
