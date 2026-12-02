@@ -1248,10 +1248,10 @@ def build_cmo_performance_intelligence(
                     "product_url": "https://thehouseofrare.com/collections/accessories",
                     "colors": "Espresso, Cognac, Ivory/Navy",
                     "sizes": "32 – 38 / One Size",
-                    "fiber_and_origin": "100% Full-Grain Leather / 100% Natural Silk-Linen",
+                    "fiber_and_origin": "100% Full-Grain Leather / 100% Natural Silk-Linen (Verify tannery & mill cert.)",
                     "care_instructions": "Store flat away from moisture",
-                    "stock_status": "Live Shopify check required",
-                    "price_verified_date": "2026-12-02 (Verify before publish)",
+                    "stock_status": "No live Shopify sync (Verify URL & stock before post)",
+                    "price_verified_date": "Unverified Template (Verify in Shopify)",
                 },
             ],
             "brand_services": [
@@ -1286,7 +1286,7 @@ def build_cmo_performance_intelligence(
         content_strategy = {
             "recommended_pillars": [
                 {"pillar": "Fit Math & Styling Teardowns", "target_share_pct": 30, "format": "9:16 Reels & Carousels", "execution_formula": "Highlight 1 common fit mistake (shoulder seam, collar droop, hem length) and show the sharp cut fix."},
-                {"pillar": "Product Drops, Restocks & Social Proof", "target_share_pct": 20, "format": "Reels, Carousels & Stories", "execution_formula": "Direct selling pillar: new capsule drops, size restocks across 150+ stores, and verified customer reviews."},
+                {"pillar": "Product Drops, Restocks & Social Proof", "target_share_pct": 20, "format": "Reels, Carousels & Stories", "execution_formula": "Direct selling focus: new capsule drops, verified in-stock size restocks, and signed customer reviews."},
                 {"pillar": "Capsule Wardrobe Math (4-Piece Sets)", "target_share_pct": 20, "format": "Carousels & 9:16 Reels", "execution_formula": "Best capsule post (#4 = 9.00% ER) was a Carousel — rotate both formats showing 1 hero blazer across 4+ looks."},
                 {"pillar": "Fabric & Craftsmanship Details", "target_share_pct": 15, "format": "Reels & 4:5 Carousels (No static stills)", "execution_formula": "Post #6 macro static image scored lowest (2.12% ER) — deliver weave/button proof inside motion Reels or Carousels."},
                 {"pillar": "Real Customer & Founder Profiles", "target_share_pct": 15, "format": "Reels & Carousels", "execution_formula": "Spotlight real customers, founders, or architects with verified permission and written release only (no invented names)."},
@@ -1294,20 +1294,77 @@ def build_cmo_performance_intelligence(
             "content_to_eliminate": [
                 "Static single-image grid posts (Post #3 editorial = 2.57% ER, Post #6 macro = 2.12% ER — lowest reach in 8-item sample; convert stills into Carousels or short Reels).",
                 "Broad generic hashtags (#ootd) and filler slogans ('New drop live now', 'Must-have piece') that add zero search or buyer utility.",
-                "Posts missing explicit DM/shop CTA (67% of audited feed posts missed a direct conversion step).",
+                "Posts missing explicit DM/shop CTA (67% of audited feed posts missed a direct conversion step in full-caption scan).",
             ],
         }
 
+        _hero_blazer_url = "https://thehouseofrare.com/products/unstructured-navy-wool-linen-blazer"
+        _hero_shirt_url = "https://thehouseofrare.com/products/european-flax-micro-collar-shirt-oatmeal"
+        _reel_storyboard = [
+            {
+                "scene": 1,
+                "timecode": "0:00 - 0:02",
+                "duration_sec": 2,
+                "visual_action": "Open straight on side-by-side contrast: baggy collar vs Navy blazer layered cleanly over Oatmeal shirt. No logo intro.",
+                "audio_script": "Three blazer fit checks first.",
+                "on_screen_text": "1 BLAZER: 3 FIT CHECKS (Top 35%)"
+            },
+            {
+                "scene": 2,
+                "timecode": "0:02 - 0:06",
+                "duration_sec": 4,
+                "visual_action": "Close shoulder shot: drooping sleeve seam vs tailored blazer seam resting square on the shoulder bone.",
+                "audio_script": "Check one: shoulder seams sit square.",
+                "on_screen_text": "1. SHOULDER SEAM ON THE BONE"
+            },
+            {
+                "scene": 3,
+                "timecode": "0:06 - 0:11",
+                "duration_sec": 5,
+                "visual_action": "Collar detail in window light: fused micro-collar standing upright beneath the Navy blazer lapel.",
+                "audio_script": "Check two: structured collars stay upright under navy lapels.",
+                "on_screen_text": "2. COLLAR STANDS UPRIGHT"
+            },
+            {
+                "scene": 4,
+                "timecode": "0:11 - 0:17",
+                "duration_sec": 6,
+                "visual_action": "Standing-to-sitting check (Tier B creator shoot only): model walks forward, sits for 5 seconds, stands back up showing honest natural drape.",
+                "audio_script": "Check three: sit five seconds, stand up — light creases relax cleanly.",
+                "on_screen_text": "3. HONEST SIT & STAND CHECK"
+            },
+            {
+                "scene": 5,
+                "timecode": "0:17 - 0:23",
+                "duration_sec": 6,
+                "visual_action": "Hold verified product-page chest & shoulder measurement graphic over natural daylight full-body fit frame.",
+                "audio_script": "Check your exact chest and shoulder width against our Shopify size guide.",
+                "on_screen_text": "MATCH CHEST & SHOULDER SIZE CHART"
+            },
+            {
+                "scene": 6,
+                "timecode": "0:23 - 0:30",
+                "duration_sec": 7,
+                "visual_action": "Hold checklist card over full Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) look.",
+                "audio_script": "Save this check and comment RARELINEN for direct product links and size chart.",
+                "on_screen_text": "SAVE THIS + COMMENT 'RARELINEN'"
+            },
+        ]
+        _total_words = sum(len(s["audio_script"].split()) for s in _reel_storyboard)
+        _total_sec = sum(s["duration_sec"] for s in _reel_storyboard)
+        _wps = round(_total_words / max(1, _total_sec), 2)
+        _over_paced = [s["scene"] for s in _reel_storyboard if (len(s["audio_script"].split()) / max(1, s["duration_sec"])) > 2.8]
+
         next_post_anatomy = {
-            "format": "Dual Output: Auto-Publish 5-Slide Carousel (Dec 3) + Creator Shoot 30s Reel (Sat Dec 5)",
-            "aspect_ratio": "1080 x 1350 px (4:5 Carousel) | 1080 x 1920 px (9:16 Reel)",
-            "hook_duration": "0:00 – 0:02 (First 1–2 seconds): fit contrast frame — no logo intro",
-            "pacing": "Timed voiceover <= 2.6 words/sec across 6 scenes (66 spoken words / 30s)",
-            "audio_strategy": "Original voiceover + Instagram Business Royalty-Free Sound Collection (zero commercial tracks)",
-            "on_screen_text": "Headline in top 35%; Dual heights (5'8\" Size 38 & 6'1\" Size 42) above bottom 20%",
-            "color_aesthetic": "Open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST); navy, oatmeal, charcoal neutrals",
-            "thumbnail_cover": "Oatmeal shirt layered under Navy blazer (matching Scene 1 at 0:00): '1 BLAZER, 3 DEC SETTINGS — 3 FIT CHECKS'",
-            "cta_architecture": "Single distinctive keyword + per-post UTM: \"Comment 'RARELINEN' for direct product links & sizing chart\"",
+            "format": "Today Dec 3: Zero-Shoot 5-Slide Carousel (4:5) | Sat Dec 5 Shoot: 30s Reel (9:16)",
+            "aspect_ratio": "1080 x 1350 px (Dec 3 Carousel) | 1080 x 1920 px (Dec 5 Reel)",
+            "hook_duration": "Slide 1 / 0:00–0:02: Clear fit-check headline & blazer-over-shirt contrast — no logo screen",
+            "pacing": f"Dec 5 Reel script: {_total_words} spoken words / {_total_sec}s = {_wps} w/s (<= 2.8 words/sec limit)",
+            "audio_strategy": "Dec 3 Carousel: Silent readable slides | Dec 5 Reel: Original voiceover + IG Business Royalty-Free Audio",
+            "on_screen_text": "Top 35% headline safe zone; legible garment measurement overlay above bottom 20%",
+            "color_aesthetic": "Existing studio product stills for Dec 3 Carousel; open shade or soft window light (Dec 5 shoot)",
+            "thumbnail_cover": "Navy Blazer over Oatmeal Shirt PDP still: '1 BLAZER: 3 FIT CHECKS BEFORE YOU BUY'",
+            "cta_architecture": "IG Shopping Product Tags + single keyword: \"Comment 'RARELINEN' for direct product links & size chart\"",
         }
 
         pattern_intel = {
@@ -1336,8 +1393,8 @@ def build_cmo_performance_intelligence(
                 {
                     "failure_name": "Missing keyword CTA (biggest sales leak)",
                     "source_label": "From your posts",
-                    "drop_off_metric": "67% of your feed posts had no conversion prompt (From your posts)",
-                    "remediation": "End every post with one distinctive keyword ('Comment FIT') wired to auto-DM product links & size chart.",
+                    "drop_off_metric": "67% of audited feed captions lacked a conversion prompt (full-caption scan)",
+                    "remediation": "End every post with IG Product Tags + a post-specific keyword (e.g. 'RARELINEN' on Dec 3) wired to direct /products/ DM links.",
                 },
                 {
                     "failure_name": "Single static product photo",
@@ -1355,7 +1412,7 @@ def build_cmo_performance_intelligence(
         }
 
         working_ips = [
-            {"ip_title": "The 3-Minute Fit Fix (Immediate Day 1 Series)", "source_label": "From your posts", "series_premise": "Show 1 clear fit fix (shoulder seam, collar structure, hem clearance) on 5'8\" vs 6'1\" builds.", "target_er_pct": "7.5% – 9% ER range", "recommended_cadence": "Thursdays (07:30 AM IST test slot)", "first_episode_concept": "Dec 3 Carousel (Zero Shoot): 1 Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) layering & fit check."},
+            {"ip_title": "The 3-Minute Fit Fix (Immediate Day 1 Series)", "source_label": "From your posts", "series_premise": "Show 3 clear fit checks (shoulder seam, collar structure, verified size chart) on every tailoring piece.", "target_er_pct": "7.5% – 9% ER range", "recommended_cadence": "Thursdays (07:30 AM IST test slot)", "first_episode_concept": "Dec 3 Carousel (Zero Shoot): 1 Navy Blazer (₹7,995) — 3 Fit Checks Before You Buy (Shoulder, Collar & Size Guide)."},
             {"ip_title": "The 72-Hour Travel Capsule", "source_label": "From your posts", "series_premise": "Show 5 winter & travel pieces packing into one cabin bag for 8 boardroom-to-dinner looks.", "target_er_pct": "8% – 9% ER range", "recommended_cadence": "Sundays Only (07:30 PM IST test slot)", "first_episode_concept": "Dec 6 Carousel: 5-piece cabin capsule for 8 winter travel & cocktail outfits."},
             {"ip_title": "Under The Macro Lens", "source_label": "From your posts", "series_premise": "Open-shade close-up of weave texture, mother-of-pearl buttons, collar interlining & cold-wash care.", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Saturdays (10:30 AM IST test slot)", "first_episode_concept": "Dec 5 Reel: Open-shade oatmeal linen weave + honest 5s sit & stand check."},
             {"ip_title": "Real Men of Rare", "source_label": "Industry assumption", "series_premise": "Profiles of verified customers in their daily uniform (strictly gated on written consent).", "target_er_pct": "7% – 8% ER range", "recommended_cadence": "Bi-weekly Tuesdays (Blocked until consent)", "first_episode_concept": "Awaiting confirmed customer story & written release before opening Queue button."},
@@ -1364,14 +1421,14 @@ def build_cmo_performance_intelligence(
         market_trends = [
             {"trend_title": "Quiet Contemporary Tailoring (Hypothesis)", "consumer_behavior": "Hypothesis (unverified): Indian urban buyers increasingly choose clean unbranded silhouettes and breathable natural weaves over loud chest logos.", "growth_opportunity": "Show close-up collar interlining and clean shoulder construction without attacking competitors."},
             {"trend_title": "Cost-Per-Wear Thinking (Hypothesis)", "consumer_behavior": "Hypothesis (unverified): Buyers weigh ₹4,295–₹7,995 spend by counting how many settings (workday, cocktail evening, travel) one piece covers.", "growth_opportunity": "Demonstrate multi-occasion styling (shirt solo vs layered under Navy blazer) in Reels & Carousels."},
-            {"trend_title": "Direct Message (DM) Shopping", "consumer_behavior": "Comment-to-DM replies deliver direct product links and sizing guidance inside chat without forcing viewers back to the bio link.", "growth_opportunity": "Standardize one distinctive keyword ('FIT' — avoids false triggers on 'love the style') wired to direct /products/ links and dual-height sizing."},
+            {"trend_title": "Direct Message (DM) Shopping", "consumer_behavior": "Comment-to-DM replies deliver direct product links and size-chart guidance inside chat without forcing viewers back to the bio link.", "growth_opportunity": "Assign one distinctive keyword per post (e.g. 'RARELINEN' for Dec 3) wired to direct /products/ links + official Shopify size chart."},
         ]
 
         brand_positioning = {
-            "current_perception": "Contemporary menswear known for clean tailoring aesthetics, retail store network, and linen essentials.",
-            "competitor_landscape": "Cross-shopped against Indian premium formalwear & smart-casual labels (Louis Philippe Luxure, Blackberrys Casuale, Brooks Brothers India, Raymond Contemporary) and Massimo Dutti — distinct from budget graphic-tee benchmarks (Souled Store/Bewakoof/Snitch).",
-            "brand_white_space": "Accessible Contemporary Quiet Luxury: ready-to-wear architectural cuts in breathable natural fibers priced ₹2,995–₹11,995, backed by flagship alterations (confirm participating stores).",
-            "monopoly_wedge": "Measurable Objective: Drive 350+ tracked Instagram link clicks, 60+ DM 'FIT' conversations, and [X] tracked orders / [Y] store visits per month by Q1 2027 (baselines TBC from Meta Insights & GA4).",
+            "current_perception": "Contemporary menswear known for clean tailoring aesthetics, retail presence, and natural-fiber shirts/blazers.",
+            "competitor_landscape": "Cross-shopped against Indian smart-casual & menswear peers (Van Heusen, Allen Solly, Jack & Jones, Marks & Spencer India, Snitch) — distinct from budget graphic-tee brands.",
+            "brand_white_space": "Accessible Contemporary Quiet Luxury: ready-to-wear architectural cuts in natural fibers priced ₹2,995–₹11,995 (confirm store services & mill certs in register).",
+            "monopoly_wedge": "Measurable Objective: First capture verified baselines in Meta Insights & Shopify GA4, then grow tracked IG link clicks, 'RARELINEN' DM conversations, and attributed Shopify orders per month by Q1 2027.",
         }
 
         icp_profile = {
@@ -1455,72 +1512,15 @@ def build_cmo_performance_intelligence(
             ],
         }
 
-        _hero_blazer_url = "https://thehouseofrare.com/products/unstructured-navy-wool-linen-blazer"
-        _hero_shirt_url = "https://thehouseofrare.com/products/european-flax-micro-collar-shirt-oatmeal"
-        _reel_storyboard = [
-            {
-                "scene": 1,
-                "timecode": "0:00 - 0:02",
-                "duration_sec": 2,
-                "visual_action": "Open straight on side-by-side contrast: baggy collar vs Navy blazer layered cleanly over Oatmeal shirt. No logo intro.",
-                "audio_script": "December layering done right.",
-                "on_screen_text": "1 BLAZER, 3 DEC SETTINGS (Top 35%)"
-            },
-            {
-                "scene": 2,
-                "timecode": "0:02 - 0:06",
-                "duration_sec": 4,
-                "visual_action": "Close shoulder shot: drooping sleeve seam vs tailored blazer seam resting square on the shoulder bone.",
-                "audio_script": "Check one: shoulder seams sit square.",
-                "on_screen_text": "1. SHOULDER SEAM ON THE BONE"
-            },
-            {
-                "scene": 3,
-                "timecode": "0:06 - 0:11",
-                "duration_sec": 5,
-                "visual_action": "Collar detail in window light: fused micro-collar standing upright beneath the Navy blazer lapel.",
-                "audio_script": "Check two: structured collars stay upright under navy lapels.",
-                "on_screen_text": "2. COLLAR STANDS UPRIGHT"
-            },
-            {
-                "scene": 4,
-                "timecode": "0:11 - 0:17",
-                "duration_sec": 6,
-                "visual_action": "Standing-to-sitting check: model walks forward, sits for 5 seconds, stands back up showing honest natural drape.",
-                "audio_script": "Check three: sit five seconds, stand up — light creases relax cleanly.",
-                "on_screen_text": "3. HONEST SIT & STAND CHECK"
-            },
-            {
-                "scene": 5,
-                "timecode": "0:17 - 0:23",
-                "duration_sec": 6,
-                "visual_action": "Show two heights side by side: 5'8\" model (38\" chest, Size 38) next to 6'1\" model (42\" chest, Size 42).",
-                "audio_script": "Shown on 5'8\" Size 38 and 6'1\" Size 42 side by side.",
-                "on_screen_text": "5'8\" (Size 38) | 6'1\" (Size 42)"
-            },
-            {
-                "scene": 6,
-                "timecode": "0:23 - 0:30",
-                "duration_sec": 7,
-                "visual_action": "Hold checklist card over full Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) look.",
-                "audio_script": "Save this check and comment RARELINEN for direct product links and sizing chart.",
-                "on_screen_text": "SAVE THIS + COMMENT 'RARELINEN'"
-            },
-        ]
-        _total_words = sum(len(s["audio_script"].split()) for s in _reel_storyboard)
-        _total_sec = sum(s["duration_sec"] for s in _reel_storyboard)
-        _wps = round(_total_words / max(1, _total_sec), 2)
-        _over_paced = [s["scene"] for s in _reel_storyboard if (len(s["audio_script"].split()) / max(1, s["duration_sec"])) > 3.0]
         _caption_draft = (
-            "Save this before packing for December travel and cocktail evenings.\n"
-            "Unstructured Blazer in Navy (₹7,995) + Micro-Collar Shirt in Oatmeal (₹4,295).\n\n"
-            "3 layering & fit checks:\n"
-            "1. Shoulder seam sits squarely on the bone (zero sag).\n"
-            "2. Structured collar stays upright under unlined blazer lapels.\n"
-            "3. Passes a 5-second sit test — natural linen creases relax smoothly.\n\n"
-            "Two heights shown: 5'8\" Regular (38\" chest, Size 38) & 6'1\" Athletic (42\" chest, Size 42).\n\n"
-            "Comment 'RARELINEN' for direct product links & sizing chart.\n\n"
-            "#rarerabbit #unstructuredblazer #menswearindia #capsulewardrobe"
+            "Save these 3 blazer fit checks before ordering online.\n"
+            "Unstructured Blazer in Navy (₹7,995) layered over Micro-Collar Shirt in Oatmeal (₹4,295).\n\n"
+            "3 checks from our official sizing & tailoring guide:\n"
+            "1. Shoulder seam sits squarely on the shoulder bone (no droop).\n"
+            "2. Structured shirt collar stays upright beneath unlined blazer lapels.\n"
+            "3. Match your flat chest & shoulder width to the Shopify size chart (sizes 38–44 — confirm in-stock before publish).\n\n"
+            "Tap the Instagram Product Tags or comment 'RARELINEN' for direct product links & the official size chart.\n\n"
+            "#rarerabbit #unstructuredblazer #menswearindia #tailoringguide"
         )
         _unverified_claims_used = [
             c["claim"] for c in product_intel.get("claims_and_services_register", [])
@@ -1529,90 +1529,90 @@ def build_cmo_performance_intelligence(
         _direct_url_ok = all("/products/" in u for u in (_hero_blazer_url, _hero_shirt_url))
         _pre_flight_gates = [
             {
-                "gate": "1. Script Speech Pacing",
-                "status": "PASS" if (not _over_paced and _wps <= 2.8) else "BLOCKED",
-                "detail": f"{_total_words} spoken words / {_total_sec}s = {_wps} words/sec (target <= 2.8 w/s; zero rushed scenes).",
+                "gate": "1. Tier B Script Pacing (Static Word Check)",
+                "status": "PASS (Static Word Count)" if (not _over_paced and _wps <= 2.8) else "BLOCKED",
+                "detail": f"Dec 5 Reel script: {_total_words} spoken words / {_total_sec}s = {_wps} words/sec (<= 2.8 w/s target; zero rushed scenes).",
             },
             {
                 "gate": "2. Production Lead Time",
-                "status": "PASS (Tier A) | AUTO-DEFERRED (Tier B)",
-                "detail": "Tier A Carousel needs 0h shoot -> ready Thu Dec 3 (07:30 AM IST). Tier B 6-scene Reel needs ~48–60h shoot/edit -> auto-scheduled Sat Dec 5 (10:30 AM IST).",
+                "status": "READY (Dec 3 Carousel) | DEFERRED (Dec 5 Reel)",
+                "detail": "Dec 3 Carousel uses existing studio PDP stills + size-chart graphic (0h shoot, needs 1-click approval). Dec 5 6-scene Reel (with 5s sit crease test) requires ~48–60h daylight shoot.",
             },
             {
-                "gate": "3. Direct Product-Page Links",
-                "status": "VERIFY LIVE SLUG" if _direct_url_ok else "BLOCKED",
-                "detail": f"DM links use /products/ paths ({_hero_blazer_url.split('/')[-1]}, {_hero_shirt_url.split('/')[-1]}); verify HTTP 200 & live stock in Shopify before publishing.",
+                "gate": "3. Shopify Product URLs & Stock Sync",
+                "status": "NEEDS VERIFICATION (No Live Shopify Check)",
+                "detail": f"URLs use /products/ template slugs ({_hero_blazer_url.split('/')[-1]}, {_hero_shirt_url.split('/')[-1]}), NOT live-checked against Shopify yet. Human must verify HTTP 200, live prices, and in-stock sizes before posting.",
             },
             {
-                "gate": "4. Claims & Inventory Register",
-                "status": "PASS (No Unverified Claims)" if not _unverified_claims_used else "BLOCKED",
-                "detail": "Pulls prices/SKUs from catalog; excludes unconfirmed '150+ stores' & '12-hour wrinkle-free' copy. Confirm live sizes 38–44 in Shopify before post.",
+                "gate": "4. Fabric, Mill & Store Claims",
+                "status": "NEEDS VERIFICATION (Pending Claims Register)" if not _unverified_claims_used else "BLOCKED",
+                "detail": "Copy avoids unverified '150+ stores' & 'wrinkle-free' claims, but European flax / wool-linen mill certificates and care specs remain unverified until confirmed in Shopify.",
             },
             {
-                "gate": "5. Business Music Licensing",
-                "status": "PASS",
-                "detail": "Locked single choice: Original voiceover + Instagram Business Royalty-Free Sound Collection (avoids restricted commercial audio).",
+                "gate": "5. Business Audio Licensing (Dec 5 Reel)",
+                "status": "PASS (Static Rule Locked)",
+                "detail": "Dec 3 Carousel is silent; Dec 5 Reel locks original voiceover + Instagram Business Royalty-Free Sound Collection (no restricted commercial music).",
             },
         ]
 
         next_post_plan = {
-            "selected_episode": "The 3-Minute Fit Fix (Dec 3 Tier A Carousel) -> Macro Lens (Dec 5 Tier B Reel)",
-            "title": "1 Navy Blazer, 3 December Settings — 3 Fit Checks",
+            "selected_episode": "The 3-Minute Fit Fix — Dec 3 Zero-Shoot Carousel (Follow-up Dec 5 Reel)",
+            "title": "1 Navy Blazer: 3 Fit Checks Before You Buy",
             "owner_card": {
-                "post_this": "Tier A (Today, Dec 3, 7:30 AM IST): 5-slide studio carousel showing 1 Unstructured Navy Blazer (₹7,995) over the Oatmeal Shirt (₹4,295) on 5'8\" and 6'1\" builds + Reply 'RARELINEN' for direct product links. Tier B (Sat Dec 5): 30s daylight Reel version.",
-                "why": "Educational styling & capsule carousels outperform static product photos in the sample (9.0% vs 2.1–2.6%), and 4 of 6 sample posts lack any shopping prompt.",
-                "expected_result": "Target >= 2.8% saves (beating 2.02% sample baseline), >= 60 DM 'RARELINEN' conversations, and >= 3 tracked orders within 48 hours.",
-                "what_we_need_from_you": "1) Check live Shopify sizes 38–44 for Navy Blazer & Oatmeal Shirt, 2) Verify mill certificate if claiming 100% European flax, 3) Click Approve on the Dec 3 Carousel (no shoot needed) & book creator daylight shoot for Dec 5.",
+                "post_this": "Today (Thu Dec 3, 7:30 AM IST): 5-slide Zero-Shoot Carousel ('1 Navy Blazer: 3 Fit Checks Before You Buy') using existing studio stills of Unstructured Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) + official Shopify size chart. Reply 'RARELINEN' for direct product links.",
+                "why": "Educational styling & fit carousels lead saves in the sample (3.09%–3.29% vs 2.02% avg), and 4 of 6 sample posts miss a clear shopping CTA.",
+                "expected_result": "Target >= 2.8% saves (beating 2.02% sample baseline), >= 60 DM 'RARELINEN' replies, and >= 3 tracked Shopify orders within 48 hours.",
+                "what_we_need_from_you": "1) Verify exact live Shopify product URLs, ₹7,995 / ₹4,295 pricing & in-stock sizes, 2) Upload/confirm official size chart measurements for Slide 4, 3) Click Approve for Dec 3 Carousel (no shoot needed; Dec 5 Reel adds the live sit test).",
             },
-            "product_tags": "Tag Unstructured Blazer in Navy (₹7,995) and Micro-Collar Shirt in Oatmeal (₹4,295) via Instagram Shopping Product Tags on slide 1 & slide 5 (so buyers can tap straight to checkout without leaving the post).",
-            "goal_metric": "Maximize Saves & DMs -> Prove with Save Rate >= 2.8% + >= 60 DM 'RARELINEN' orders (>= 1.5% tracked link order rate)",
-            "why_this_post": "4 of 6 feed posts miss a clear CTA, Save Rate (2.02%) is your top intent clue vs 3.29% sample best, and Travel/Fit Carousels lead engagement (8.2%–9.0%).",
-            "target_segment": "Occasion 1 & 2: Workday & December Cocktail Guests (Men 25–42 est.)",
+            "product_tags": "Tag Unstructured Blazer in Navy (₹7,995) and Micro-Collar Shirt in Oatmeal (₹4,295) via Instagram Shopping Product Tags on Slide 1 & Slide 5 (confirm live Shopify catalog links first).",
+            "goal_metric": "Maximize Saves & DMs -> Target Save Rate >= 2.8% + >= 60 DM 'RARELINEN' replies (>= 1.5% tracked link order rate)",
+            "why_this_post": "4 of 6 feed posts miss a clear CTA, Save Rate (2.02%) is your top intent clue vs 3.29% sample best, and educational Carousels perform at 7.3%–9.0% ER without waiting on a shoot.",
+            "target_segment": "Occasion 1 & 2: Workday & Early-December Cocktail Guests (Men 25–42 est.)",
             "product_featured": "Unstructured Blazer in Navy (₹7,995) + Micro-Collar Shirt in Oatmeal (₹4,295)",
-            "target_customer_occasion": "Working men who travel or attend December cocktail evenings (shown on 5'8\" & 6'1\" builds)",
-            "format": "Tier A: Zero-Shoot 5-Slide Carousel (Thu Dec 3, Needs Approval) | Tier B: Creator Shoot 30s Reel (Sat Dec 5)",
+            "target_customer_occasion": "Men shopping smart-casual blazers & shirts online who worry about shoulder droop, collar sag, or sizing accuracy.",
+            "format": "Today Dec 3: Zero-Shoot 5-Slide Carousel (Studio Stills + Size Chart) | Sat Dec 5: 30s Daylight Shoot Reel (adds live sit-and-stand crease test)",
             "pillar": "Education & Styling",
-            "hook_summary": "Option 1: '1 Navy Blazer, 3 December Settings — 3 Fit Checks' | Option 2: 'Save this 3-point blazer layering checklist before your next trip' | Option 3 (Video): Slouchy vs tailored collar contrast at 0:00.",
-            "proof_element": "Window-light collar interlining close-up + honest 5-second sit & stand crease test + dual-height (5'8\" vs 6'1\") fit specs.",
-            "body_summary": "3 numbered checks (shoulder seam on bone, upright collar under lapel, honest 5s sit test) + 5'8\" (Size 38) & 6'1\" (Size 42) sizing.",
-            "visual_direction": "Open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST); blazer appears from frame 1 (0:00); include sit-and-stand check.",
-            "post_time_slot": "Tier A Carousel: Thu Dec 3 (07:30 AM IST — Needs Human Approval) | Tier B Reel: Sat Dec 5 (10:30 AM IST). Note: Times are test assumptions until Meta Insights connects.",
-            "avoid_list": "Logo intro, single static photo, generic words ('FIT'/'STYLE'), collection-page links, commercial music, '12-hour wrinkle-free' or unverified '150+ stores' claims.",
+            "hook_summary": "Option 1 (Recommended): '1 Navy Blazer: 3 Fit Checks Before You Buy' | Option 2: 'Save this 3-point blazer & collar fit guide before ordering' | Option 3 (Dec 5 Reel): Side-by-side collar sag vs crisp lapel.",
+            "proof_element": "Dec 3 Carousel: Studio shoulder-seam diagram + collar close-up still + official Shopify size-chart slide (Dec 5 Reel adds live 5s sit & stand crease recovery shot).",
+            "body_summary": "3 checks matching the title: 1) Shoulder seam sits on bone, 2) Collar stays upright under lapel, 3) Exact chest/shoulder measurements from official Shopify size chart.",
+            "visual_direction": "Dec 3 Carousel: Clean existing studio stills + crisp diagram labels. Dec 5 Reel: Open shade / window light (08:30–10:30 AM IST) with live sit-and-stand crease check.",
+            "post_time_slot": "Dec 3 Zero-Shoot Carousel: Thu Dec 3 (07:30 AM IST — Needs Human Approval) | Dec 5 Shoot Reel: Sat Dec 5 (10:30 AM IST). Note: Slots are test assumptions until Meta Insights connects.",
+            "avoid_list": "Logo intro, single static photo, unverified '150+ stores' or 'wrinkle-free' claims, guessed height-to-size brackets, commercial music, collection-page links.",
             "success_target": "Beat 2.02% Save Rate baseline (>= 2.8% Save Rate) + >= 60 DM 'RARELINEN' conversations, >= 3.5% Add-to-Cart rate & >= 1.5% UTM Order conversion in 48h.",
-            "boost_trigger": "ONLY after P0 Meta Insights & Pixel/CAPI verify live: test ₹500–₹1,000/day for 3–5 days (₹2,500–₹5,000 cap) if 48h post finishes top 20% (>= 2.8% Save Rate & >= 55% 3s Hold); stop if ROAS < 2.5x or frequency > 2.2.",
-            "pinned_comment": "Height reference: Model 1 is 5'8\" (38\" chest, Size 38) | Model 2 is 6'1\" (42\" chest, Size 42). Comment RARELINEN and we'll DM your direct product links & height chart.",
+            "boost_trigger": "ONLY after P0 Meta Insights & Pixel/CAPI verify active: test ₹500–₹1,000/day for 3–5 days (₹2,500–₹5,000 cap) if 48h post finishes top 20% (>= 2.8% Save Rate & >= 55% 3s Hold); stop below your break-even ROAS floor (compute from margin & AOV) or if frequency > 2.2.",
+            "pinned_comment": "Official Chest & Shoulder Fit Chart linked in our DM! Comment 'RARELINEN' for direct product links & exact measurements (or reply with your chest size for help).",
             "carousel_auto_publish_tier": {
-                "tier_label": "Tier A — Zero-Shoot Carousel (Requires 1-Click Human Approval Before Dec 3 07:30 AM)",
-                "scheduled_slot": "Thu Dec 3 (07:30 AM IST — <12h Approval Gate)",
+                "tier_label": "Dec 3 Publish Spec — Zero-Shoot 5-Slide Carousel (Requires 1-Click Human Approval)",
+                "scheduled_slot": "Thu Dec 3 (07:30 AM IST — Ready Using Studio Stills)",
                 "slides": [
-                    {"slide": 1, "headline": "1 Blazer, 3 December Settings — 3 Fit Checks", "visual": "Side-by-side product still: Unstructured Navy Blazer (₹7,995) over Oatmeal Shirt (₹4,295)."},
-                    {"slide": 2, "headline": "Check 1: Shoulder Seam Sits on the Bone", "visual": "Clean shoulder line diagram showing tailored vs drooping seam."},
-                    {"slide": 3, "headline": "Check 2: Structured Collar Stays Upright Under Lapels", "visual": "Window-light collar close-up showing blazer layering for cocktail/office settings."},
-                    {"slide": 4, "headline": "Check 3: Dual-Height & Hem Reference (5'8\" vs 6'1\")", "visual": "Height overlay: 5'8\" Size 38 Regular | 6'1\" Size 42 Athletic + honest crease/care note."},
-                    {"slide": 5, "headline": "Save This Checklist + Comment 'RARELINEN'", "visual": "Summary checklist card: Save before packing -> Comment RARELINEN for direct product links & sizing chart."},
+                    {"slide": 1, "headline": "1 Navy Blazer: 3 Fit Checks Before You Buy", "visual": "Existing studio still: Unstructured Navy Blazer (₹7,995) over Oatmeal Shirt (₹4,295) + IG Product Tags."},
+                    {"slide": 2, "headline": "Check 1: Shoulder Seam Ends Square on the Bone", "visual": "Studio shoulder close-up with clean vector guide showing proper seam line vs overhang."},
+                    {"slide": 3, "headline": "Check 2: Shirt Collar Stays Upright Under Lapels", "visual": "Existing collar PDP close-up highlighting clean stand beneath the blazer lapel (zero sag)."},
+                    {"slide": 4, "headline": "Check 3: Match Chest & Shoulder to Official Size Chart", "visual": "Graphic table pulled directly from the live Shopify size chart (Chest, Shoulder, Back Length — verify live before publish) + care note."},
+                    {"slide": 5, "headline": "Save This Checklist + Comment 'RARELINEN'", "visual": "Summary card with IG Product Tags + prompt to comment RARELINEN for direct /products/ links & size guide."},
                 ],
             },
-            "creator_shoot_tier_label": "Tier B — Creator Shoot Shot List (Sat Dec 5, 10:30 AM IST — 60h Lead Time)",
+            "creator_shoot_tier_label": "Dec 5 Production Spec — Creator Shoot 30s Reel (Adds Sit-Test Footage)",
             "target_objective": "Raise Save Rate above 2.02% (>= 2.8%) and isolate /products/ order conversions via post-specific UTM",
             "pacing_spec": f"{_total_words} spoken words across {_total_sec}s ({_wps} words/sec <= 2.8 limit); Navy Blazer featured from 0:00.",
             "hook_scene": "0:00–0:02: Side-by-side contrast — sagging collar vs tailored Navy Blazer (₹7,995) layered over Oatmeal Shirt (₹4,295). No logo screen.",
             "storyboard": _reel_storyboard,
             "caption_copy": _caption_draft,
-            "alt_text_seo": "Dual-height layering guide (5'8\" Size 38 and 6'1\" Size 42) featuring Unstructured Navy Blazer (₹7,995) over Oatmeal Micro-Collar Shirt (₹4,295) with 3 fit checks.",
+            "alt_text_seo": "1 Navy Blazer 3 Fit Checks graphic carousel featuring Unstructured Navy Blazer (₹7,995) over Oatmeal Micro-Collar Shirt (₹4,295): shoulder seam check, upright collar check, and official Shopify size guide.",
             "cta_keyword": "RARELINEN",
             "pre_flight_gates": _pre_flight_gates,
             "pre_flight_checks": [f"[{g['status']}] {g['gate']}: {g['detail']}" for g in _pre_flight_gates],
             "dm_automation_spec": {
                 "trigger_word": "RARELINEN",
                 "instant_response": (
-                    "Here are your direct product links & dual-height fit guide:\n\n"
+                    "Here are your direct product links & official sizing guide (verify live URLs before publishing):\n\n"
                     f"🧥 Unstructured Navy Blazer (₹7,995): {_hero_blazer_url}?utm_source=instagram&utm_medium=dm&utm_campaign=day1_dec3_rarelinen\n"
                     f"👔 Oatmeal Micro-Collar Shirt (₹4,295): {_hero_shirt_url}?utm_source=instagram&utm_medium=dm&utm_campaign=day1_dec3_rarelinen\n"
-                    "📏 Height & Sizing Reference:\n"
-                    "• 5'6\"–5'9\" (38\" chest): Size 38 Regular (mid-zipper hem clearance)\n"
-                    "• 5'10\"–6'2\" (42\" chest): Size 42 (check sleeve pitch & length in chart)\n"
-                    "🔗 Store Finder: https://thehouseofrare.com/pages/stores\n\n"
-                    "Reply with your height and chest size if you want a recommendation!"
+                    "📏 How to Pick Your Size (Official Shopify Size Chart):\n"
+                    "• Measure a well-fitting blazer/shirt flat across the chest & shoulder seam and match it to the Size Guide tab on the product page above.\n"
+                    "• Prefer a relaxed layer over knitwear? Check sleeve and chest tolerance in the chart.\n"
+                    "🔗 Store Locator: https://thehouseofrare.com/pages/stores (confirm active store link)\n\n"
+                    "Reply with your chest size (inches/cm) if you'd like help matching the chart!"
                 )
             },
             "story_support_plan": {
@@ -1630,7 +1630,7 @@ def build_cmo_performance_intelligence(
         }
 
         content_calendar = [
-            {"day": "Day 1 (Thu, Dec 3)", "scheduled_time": "07:30 AM IST", "format": "Carousels", "series": "The 3-Minute Fit Fix", "pillar": "Fit & Layering", "tier": "Tier A (Zero Shoot)", "hero_sku": "Navy Blazer (₹7,995 #1 Cap) + Oatmeal Shirt (₹4,295)", "hook": "1 Navy Blazer, 3 December settings — 3 layering & fit checks.", "caption": "Save this before packing. Unstructured Navy Blazer layered cleanly over Oatmeal Shirt...", "cta": "IG Product Tags + Comment 'RARELINEN' (UTM: day1_dec3)", "goal_target": "Save Rate >= 2.8% • >= 60 DMs • >= 1.5% orders", "result_vs_target": "Pending Approval -> Log 48h -> Repeat / Boost / Drop", "status": "Needs 1-Click Approval (<12h)", "can_schedule": True, "requires_approval": True},
+            {"day": "Day 1 (Thu, Dec 3)", "scheduled_time": "07:30 AM IST", "format": "Carousels", "series": "The 3-Minute Fit Fix", "pillar": "Fit & Layering", "tier": "Tier A (Zero Shoot)", "hero_sku": "Navy Blazer (₹7,995 #1 Cap) + Oatmeal Shirt (₹4,295)", "hook": "1 Navy Blazer: 3 Fit Checks Before You Buy (Shoulder, Collar & Size Guide).", "caption": "Save these 3 blazer fit checks before ordering online...", "cta": "IG Product Tags + Comment 'RARELINEN' (UTM: day1_dec3)", "goal_target": "Save Rate >= 2.8% • >= 60 DMs • >= 1.5% orders", "result_vs_target": "Pending Approval -> Log 48h -> Repeat / Boost / Drop", "status": "Needs 1-Click Approval (<12h)", "can_schedule": True, "requires_approval": True},
             {"day": "Day 2 (Fri, Dec 4)", "scheduled_time": "07:30 PM IST", "format": "Stories", "series": "Stories Pulse", "pillar": "Drop & Sizing Poll", "tier": "Stories (Zero Shoot)", "hero_sku": "Fine-Gauge Silk-Blend Polo (₹3,995)", "hook": "Poll: Crisp Oatmeal shirt or Silk-Merino Polo under an evening jacket?", "caption": "Vote + tap direct /products/ link sticker (check Shopify sizes pre-post).", "cta": "Poll + Link Sticker (UTM: day2_dec4)", "goal_target": "Link Sticker CTR >= 2.5% • >= 20 replies", "result_vs_target": "Pending Publish -> Log 24h -> Repeat / Drop", "status": "Ready (Zero Shoot)", "can_schedule": True, "requires_approval": False},
             {"day": "Day 3 (Sat, Dec 5)", "scheduled_time": "10:30 AM IST", "format": "Reels", "series": "Under The Macro Lens", "pillar": "Craft & Crease Proof", "tier": "Tier B (Needs Shoot)", "hero_sku": "Oatmeal Micro-Collar Shirt (₹4,295)", "hook": "Open-shade weave inspection + honest 5-second sit & stand linen test.", "caption": "Real linen creases slightly and recovers cleanly in motion — shown in window light.", "cta": "IG Product Tags + Comment 'RARECRAFT' (UTM: day3_dec5)", "goal_target": "3s Hold 55–65% • Save Rate >= 2.5%", "result_vs_target": "Needs 60h Shoot -> Log 48h -> Boost / Drop", "status": "Needs Production (Shoot Required)", "can_schedule": False, "requires_approval": True},
             {"day": "Day 4 (Sun, Dec 6)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "series": "The 72-Hour Travel Capsule", "pillar": "Capsule Wardrobe", "tier": "Tier B (Needs Stills/Stock)", "hero_sku": "5-Piece Capsule (Cotton Shirt, Chino, Polo, Overshirt, Belt)", "hook": "The 5-piece executive travel capsule: 1 cabin bag, 8 boardroom-to-dinner looks.", "caption": "Matches 5-piece capsule rule across cotton shirt, chinos, knitwear, overshirt & belt.", "cta": "IG Product Tags + Comment 'RARECAPSULE' (UTM: day4_dec6)", "goal_target": "Save Rate >= 3.0% • Multi-SKU clicks", "result_vs_target": "Verify 5 SKUs In-Stock -> Log 48h -> Repeat / Drop", "status": "Needs Production (Stock Check)", "can_schedule": False, "requires_approval": True},
@@ -1650,8 +1650,8 @@ def build_cmo_performance_intelligence(
                 "90-day Instagram engagers & /products/ page visitors",
                 "Local Store Catchment: Men 26–42 within 15km of confirmed store hubs",
             ],
-            "target_roas": ">= 3.0x Return on Ad Spend (Stop below 2.5x)",
-            "fatigue_threshold": "Stop test after 5 days, if ROAS < 2.5x, or if frequency passes 2.2.",
+            "target_roas": "Compute break-even ROAS floor from gross margin, return rate & AOV before ads (unverified placeholder rejected)",
+            "fatigue_threshold": "Stop test after 5 days, if ROAS falls below your margin break-even floor, or if frequency passes 2.2.",
         }
 
     # 2. Streetwear & Youth Fashion (e.g. The Souled Store, Bewakoof, Snitch)

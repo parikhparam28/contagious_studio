@@ -1254,9 +1254,11 @@ document.addEventListener("DOMContentLoaded", () => {
       `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="badge badge-opt">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
     ).join("");
 
-    const prodWinRows = (prod.winning_products || []).map((p) =>
-      `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="badge badge-winner">${escapeHtml(p.target_save_rate || "Assumption")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role)}</span></td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
-    ).join("");
+    const prodWinRows = (prod.winning_products || []).map((p) => {
+      const sigTxt = p.measured_post_signal || (p.save_rate_pct !== undefined ? `${p.save_rate_pct}%` : "-");
+      const tgtTxt = p.target_save_rate || "Assumption";
+      return `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(sigTxt)}</td><td><span class="badge badge-winner">${escapeHtml(tgtTxt)}</span></td><td>${escapeHtml(p.aov_tier || "-")}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role || "-")}</span></td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts || "-")}</td></tr>`;
+    }).join("");
 
     const prodLagRows = (prod.lagging_products || []).map((p) =>
       `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="badge badge-opt">${escapeHtml(p.underperformance_pct)}</span></td><td>${escapeHtml(p.friction_point)}</td><td>${escapeHtml(p.strategic_action)}</td></tr>`
@@ -1754,7 +1756,8 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">11. Product &amp; Wardrobe Catalogue (₹ INR), Store &amp; Online Services, Verified Register &amp; Guardrails</div>
+    <div class="card-title">11. Illustrative Product Catalogue (₹ INR — Sync Shopify Before Publishing), Services &amp; Guardrails</div>
+    <div class="warn-box" style="margin-bottom:10px;"><strong>No Live Shopify Feed Connected:</strong> Product links, prices, sizes, and mill/tannery claims below are unverified template entries. Confirm live Shopify URLs, stock, and certificates before publishing.</div>
     ${catalogRows ? `<table><thead><tr><th>Category</th><th>Hero Item, Links &amp; Care</th><th>Fibre &amp; Origin</th><th>Price (₹) &amp; Stock</th></tr></thead><tbody>${catalogRows}</tbody></table>` : `<div style="color:var(--muted);">No catalogue configured.</div>`}
     ${claimsRows ? `<div style="margin-top:14px;"><div style="font-weight:600;margin-bottom:6px;">Services &amp; Fabric Claims Register (Confirm Before Automated Publishing):</div><table><thead><tr><th>Claim</th><th>Status</th><th>Owner to Confirm</th><th>Last Checked</th></tr></thead><tbody>${claimsRows}</tbody></table></div>` : ""}
     <div class="split-2-print" style="margin-top:14px;">
@@ -2204,9 +2207,11 @@ function renderInstagramReport(audit) {
   ).join("");
 
   // Products & Catalog
-  const prodWinRows = (prod.winning_products || []).map((p) =>
-    `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="pill-mode">${escapeHtml(p.target_save_rate || "Assumption")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td>${escapeHtml(p.funnel_role)}</td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
-  ).join("");
+  const prodWinRows = (prod.winning_products || []).map((p) => {
+    const sigTxt = p.measured_post_signal || (p.save_rate_pct !== undefined ? `${p.save_rate_pct}%` : "-");
+    const tgtTxt = p.target_save_rate || "Assumption";
+    return `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(sigTxt)}</td><td><span class="pill-mode">${escapeHtml(tgtTxt)}</span></td><td>${escapeHtml(p.aov_tier || "-")}</td><td>${escapeHtml(p.funnel_role || "-")}</td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts || "-")}</td></tr>`;
+  }).join("");
 
   const prodLagRows = (prod.lagging_products || []).map((p) =>
     `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(p.underperformance_pct)}</span></td><td>${escapeHtml(p.friction_point)}</td><td>${escapeHtml(p.strategic_action)}</td></tr>`
@@ -2393,8 +2398,8 @@ function renderInstagramReport(audit) {
     <div class="ig-panel" data-ig-panel="strategy" style="display:none;gap:18px;">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Fixed Brand Brief: Product &amp; Wardrobe Catalogue (₹ INR), Services &amp; Guardrails</div>
-          <span class="pill-mode">Quarterly Reference</span>
+          <div class="card-title">Illustrative Product Catalogue (₹ INR — Verify Live Shopify URLs &amp; Stock)</div>
+          <span class="pill-mode">No Live Shopify Sync</span>
         </div>
         ${catalogUiRows ? `<div class="table-wrap"><table><thead><tr><th>Category</th><th>Hero Item, Links &amp; Care</th><th>Fibre &amp; Origin</th><th>Price (₹) &amp; Stock</th></tr></thead><tbody>${catalogUiRows}</tbody></table></div>` : `<div class="muted-sm">No catalogue table for this brand.</div>`}
         ${claimsUiRows ? `<div style="margin-top:14px;"><div style="font-weight:700;font-size:0.84rem;margin-bottom:6px;">Services &amp; Fabric Claims Register (Confirm Before Auto-Publishing)</div><div class="table-wrap"><table><thead><tr><th>Claim</th><th>Status</th><th>Owner to Confirm</th><th>Last Checked</th></tr></thead><tbody>${claimsUiRows}</tbody></table></div></div>` : ""}

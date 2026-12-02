@@ -645,7 +645,13 @@ class InstagramAuditAgent:
         completion_rate_pct = round((1.0 - (exits / reach)) * 100.0, 1) if (post["media_type"] == "STORIES" and reach > 0) else None
         weighted_score = likes + (comments * 2) + (saves * 3) + (shares * 3) + (replies * 3)
 
-        hook_line = caption.splitlines()[0][:110] if caption.strip() else "(No caption)"
+        raw_first_line = caption.splitlines()[0].strip() if caption.strip() else ""
+        if not raw_first_line:
+            hook_line = "(No caption)"
+        elif len(raw_first_line) > 110:
+            hook_line = raw_first_line[:107].rsplit(" ", 1)[0] + "..."
+        else:
+            hook_line = raw_first_line
         hook_score = self._score_hook(caption)
         pillar = self._classify_pillar(caption, pillar_rules)
         sentiment = self._detect_sentiment(caption)
@@ -1220,7 +1226,7 @@ class InstagramAuditAgent:
         if any(w in bio.lower() for w in ("dm", "shop", "collection", "lookbook", "try", "book", "get", "start", "free", "click")):
             score += 12
         else:
-            cta_cue = "DM 'FIT' for direct product links & sizing chart" if any(x in profile.get("category", "").lower() for x in ("fashion", "menswear", "apparel")) else "DM 'VIP' or tap below to shop"
+            cta_cue = "DM 'RARELINEN' for direct product links & size chart" if any(x in profile.get("category", "").lower() for x in ("fashion", "menswear", "apparel")) else "DM 'VIP' or tap below to shop"
             gaps.append(f"Bio lacks a high-intent conversion trigger (e.g. {cta_cue}).")
         if is_ws_match or bio:
             score += 8
@@ -1431,7 +1437,7 @@ class InstagramAuditAgent:
         exec_summary = (
             f"Estimated from {sample_scope}{est_clause}. "
             f"Public likes and comments average ~{pub_er:.2f}% of followers; including {'estimated ' if is_est else ''}saves and shares, engagement is ~{tot_er:.2f}% across {metrics_summary['posts_per_week']} posts/wk. "
-            f"{fmt_sentence} {missing_cta} of {feed_count} feed posts ({100 - cta_cov:.0f}%) miss a clear call to action.{confirm_clause}"
+            f"{fmt_sentence} {missing_cta} of {feed_count} feed posts ({100 - cta_cov:.0f}%) miss a clear call to action (verified across full caption text, not truncated previews).{confirm_clause}"
         )
 
         comps_list = competitor_benchmark.get("competitors") or []
@@ -1439,7 +1445,7 @@ class InstagramAuditAgent:
         cb_pub_str = f"{snitch_comp.get('avg_public_er_pct', snitch_comp.get('avg_er_pct', 0)):.2f}%" if snitch_comp else "~4.3%"
 
         # Domain-aware strategic roadmap actions (6-column CMO table: Priority, Action, Why/Evidence, Metric Baseline->Target, Owner, By When)
-        winter_edit_link = "https://thehouseofrare.com/collections/winter-edit?utm_source=instagram&utm_medium=bio&utm_campaign=dec_profile" if "rarerabbit" in clean_handle else target_link
+        winter_edit_link = "https://thehouseofrare.com/?utm_source=instagram&utm_medium=bio&utm_campaign=dec_profile (confirm final Shopify collection URL)" if "rarerabbit" in clean_handle else target_link
         if "fashion" in category.lower() or "menswear" in category.lower() or "rarerabbit" in clean_handle:
             actions = [
                 {
@@ -1479,7 +1485,7 @@ class InstagramAuditAgent:
                     "metric_target": "All formats Save Rate: 2.02% -> >= 3.0% (Dec 31); Reels 3s Hold Rate: Unknown -> >= 55% (Insights)",
                     "owner": "Creator & Video Editor",
                     "by_when": "Dec 5 -> Dec 31",
-                    "recommendation": "Open Reels in 1–2s with 7 cuts total across 30s (timed <= 2.6 words/sec), show 5'8\" & 6'1\" models, and end Carousels/Reels with 'Save this check + Comment RARELINEN'.",
+                    "recommendation": "Open Reels in 1–2s with a contrast hook (timed <= 2.8 words/sec), align with official Shopify chest/shoulder charts, and end Carousels/Reels with 'Save this check + Comment RARELINEN'.",
                     "expected_impact": "Lifts Reels 3-second hold and pushes Save Rate toward top 3.29% sample performance",
                 },
                 {
@@ -1506,7 +1512,7 @@ class InstagramAuditAgent:
                     "priority": "P2",
                     "area": "Micro-Budget Paid Boosting Test (Gated on Live Insights & CAPI)",
                     "why_evidence": "Never spend ₹3k–5k/day on an 8-post estimate without live attribution. Require verified P0 Insights + top 20% 48h Save/Hold winner first. Segment: Men 26–42 site visitors + lookalikes.",
-                    "metric_target": "Meta Ads cost per order: No baseline -> Test ₹500–₹1,000/day for 3–5 days (max ₹5,000); scale only if ROAS >= 3.0x (stop < 2.5x or freq > 2.2)",
+                    "metric_target": "Meta Ads cost per order: No baseline -> Test ₹500–₹1,000/day for 3–5 days (max ₹5,000); stop below margin break-even ROAS floor (compute from gross margin & AOV) or freq > 2.2",
                     "owner": "Performance Marketer",
                     "by_when": "Dec 10 – Dec 24 (Post-Insights)",
                     "recommendation": "After P0 Insights & Pixel/CAPI verify live, test top 20% 48h organic winners (>= 2.8% Save Rate, >= 55% Hold) at ₹500–₹1,000/day for 3–5 days (₹5,000 cap).",
@@ -1561,7 +1567,7 @@ class InstagramAuditAgent:
                     "priority": "P2",
                     "area": "Capped Micro-Budget Ad Test (Gated on Live Insights)",
                     "why_evidence": "Avoid scaling unverified sample posts before attribution is active.",
-                    "metric_target": "Test cap: ₹500–₹1,000/day (3–5 days); stop if ROAS < 2.5x",
+                    "metric_target": "Test cap: ₹500–₹1,000/day (3–5 days); stop below margin break-even ROAS floor",
                     "owner": "Performance Marketer",
                     "by_when": "Post-Insights",
                     "recommendation": synergy_rec,
@@ -1807,7 +1813,7 @@ class InstagramAuditAgent:
                 "engagement_rate_pct": p["engagement_rate_pct"],
                 "recommended_action": (
                     f"{'First add Instagram Product Tags & a DM keyword CTA (current post lacks a shopping CTA); then, after ' if p.get('cta_type') in ('None', 'Comment Prompt', 'Save / Share Prompt') else 'After '}"
-                    f"Insights & Pixel/CAPI confirm active: test ₹500–₹1,000/day for 3–5 days (max ₹5,000) targeting {target_audience}; stop if ROAS < 2.5x"
+                    f"Insights & Pixel/CAPI confirm active: test ₹500–₹1,000/day for 3–5 days (max ₹5,000) targeting {target_audience}; stop below margin break-even ROAS floor"
                 ),
             }
             for p in winners
