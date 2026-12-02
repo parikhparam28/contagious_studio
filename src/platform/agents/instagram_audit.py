@@ -1171,7 +1171,7 @@ class InstagramAuditAgent:
         if any(w in bio.lower() for w in ("dm", "shop", "collection", "lookbook", "try", "book", "get", "start", "free", "click")):
             score += 12
         else:
-            cta_cue = "DM 'STYLE' for personalized curation" if any(x in profile.get("category", "").lower() for x in ("fashion", "menswear", "apparel")) else "DM 'VIP' or tap below to shop"
+            cta_cue = "DM 'FIT' for direct product links & sizing chart" if any(x in profile.get("category", "").lower() for x in ("fashion", "menswear", "apparel")) else "DM 'VIP' or tap below to shop"
             gaps.append(f"Bio lacks a high-intent conversion trigger (e.g. {cta_cue}).")
         if is_ws_match or bio:
             score += 8
@@ -1287,7 +1287,7 @@ class InstagramAuditAgent:
                 f"Option 2 (Direct Conversion & Concierge Styling):\n"
                 f"{brand} • Contemporary Luxury Menswear\n"
                 f"Architectural silhouettes & breathable Italian-flax fabrics.\n"
-                f"DM 'STYLE' for personalized concierge curation\n"
+                f"DM 'FIT' for direct product links & sizing chart\n"
                 f"Explore new arrivals ↓\n"
                 f"{target_link}"
             )
@@ -1413,7 +1413,7 @@ class InstagramAuditAgent:
             {
                 "priority": "P0",
                 "area": "Bio & Shop Link Conversion Funnel",
-                "recommendation": f"Set Instagram profile bio link to verified collection landing page ({target_link}) and wire ManyChat DM automation ('STYLE') to send direct SKU links & store finder.",
+                "recommendation": f"Set Instagram profile bio link to verified landing page ({target_link}) and wire ManyChat DM automation ('FIT') to send direct product links & dual-height size chart.",
                 "expected_impact": "Eliminates dead profile clicks; captures direct tracked store & web traffic",
             },
             {
@@ -1461,45 +1461,45 @@ class InstagramAuditAgent:
             return [
                 {
                     "day": "Day 1 (Thu)",
-                    "format": "Reels",
-                    "pillar": "Styling & Lookbooks",
-                    "hook": "3 fit mistakes ruining your European linen shirts (and the mid-zipper hem rule).",
-                    "cta": "Comment 'STYLE' for direct SKU links & sizing chart.",
+                    "format": "Carousels (Auto-Ready)",
+                    "pillar": "Capsule & Layering",
+                    "hook": "1 Navy Blazer (₹7,995), 3 December settings — 3 layering & fit checks.",
+                    "cta": "Save this check + Comment 'FIT' for product links & sizing chart.",
                 },
                 {
                     "day": "Day 3 (Sat)",
-                    "format": "Carousels",
-                    "pillar": "Fabric & Craftsmanship",
-                    "hook": "4 construction details that separate European flax tailoring from mass fast fashion.",
-                    "cta": "Save this guide + Comment 'STYLE' for SKUs.",
+                    "format": "Reels (Creator Shoot)",
+                    "pillar": "Capsule & Layering",
+                    "hook": "Standing-to-sitting layering test: Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295).",
+                    "cta": "Save this check + Comment 'FIT' for product links & sizing chart.",
                 },
                 {
                     "day": "Day 4 (Sun)",
                     "format": "Carousels",
                     "pillar": "Capsule Wardrobe",
                     "hook": "The 4-piece executive travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.",
-                    "cta": "Comment 'STYLE' for the 4-piece SKU list.",
+                    "cta": "Comment 'FIT' for product links & sizing chart.",
                 },
                 {
                     "day": "Day 5 (Mon)",
                     "format": "Reels",
-                    "pillar": "Fit & Silhouettes",
-                    "hook": "Trouser break guide: Full break vs half break vs no break on leather loafers.",
-                    "cta": "Comment 'STYLE' for trouser sizing guide.",
+                    "pillar": "Occasion Tailoring",
+                    "hook": "December wedding & cocktail dress code: Silk-merino polo + Navy Blazer (₹7,995).",
+                    "cta": "Comment 'FIT' for product links & sizing chart.",
                 },
                 {
                     "day": "Day 6 (Tue)",
                     "format": "Reels",
                     "pillar": "Customer Proof & Community",
-                    "hook": "Daily uniform spotlight: [Verified Customer/Founder — confirm written release before filming].",
-                    "cta": "Comment 'STYLE' to shop the outfit.",
+                    "hook": "Daily uniform spotlight: [Verified Customer — confirm written release before filming].",
+                    "cta": "Comment 'FIT' for product links & sizing chart.",
                 },
                 {
                     "day": "Day 7 (Wed)",
                     "format": "Reels",
                     "pillar": "Capsule Wardrobe",
-                    "hook": "1 Unstructured Navy Blazer (₹7,995), 4 settings from boardroom to dinner.",
-                    "cta": "Comment 'STYLE' for blazer link & sizing.",
+                    "hook": "1 Unstructured Navy Blazer (₹7,995), 4 settings from boardroom to cocktail evening.",
+                    "cta": "Comment 'FIT' for product links & sizing chart.",
                 },
             ]
         elif "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle:

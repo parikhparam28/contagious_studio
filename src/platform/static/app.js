@@ -1568,55 +1568,69 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">6. Next Post Brief &amp; Production Pack (Single Execution Output)</div>
+    <div class="card-title">6. Suggested Next Post Brief (Auto-Ready Carousel + Creator Shoot Reel)</div>
     ${nextBrief.product_featured ? `
+    ${nextBrief.why_this_post ? `<div class="callout-box" style="margin-bottom:10px;"><strong>Why This Post Now:</strong> ${escapeHtml(nextBrief.why_this_post)}</div>` : ""}
     <table style="margin-bottom:14px;">
       <thead><tr><th style="width:190px;">Brief Element</th><th>Next Post Decision</th></tr></thead>
       <tbody>
         <tr><td><strong>Selected Episode</strong></td><td>${escapeHtml(nextBrief.selected_episode || nextBrief.title || "")}</td></tr>
+        <tr><td><strong>Target Segment</strong></td><td>${escapeHtml(nextBrief.target_segment || nextBrief.target_customer_occasion || "")}</td></tr>
         <tr><td><strong>Product</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
-        <tr><td><strong>Target Customer &amp; Occasion</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || "")}</td></tr>
-        <tr><td><strong>Format &amp; Length</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
-        <tr><td><strong>Hook (First 1–2s)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
-        <tr><td><strong>Body</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+        <tr><td><strong>Format &amp; Lead Time</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
+        <tr><td><strong>Hook (0:00 – 0:02)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+        <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
         <tr><td><strong>Visual Direction</strong></td><td>${escapeHtml(nextBrief.visual_direction || nextAnat.color_aesthetic || "")}</td></tr>
-        <tr><td><strong>CTA Keyword</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code> &rarr; Auto-DM with direct Shopify link &amp; sizing chart</td></tr>
-        <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu 07:30 AM IST")}</td></tr>
-        <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "Logo intro, single static image, missing CTA")}</td></tr>
-        <tr><td><strong>Success Metric (48h)</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+        <tr><td><strong>Single CTA Promise</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "FIT")}</code> &rarr; "Comment '${escapeHtml(nextBrief.cta_keyword || "FIT")}' for direct product links &amp; sizing chart"</td></tr>
+        <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
+        <tr><td><strong>Pinned First Comment</strong></td><td>${escapeHtml(nextBrief.pinned_comment || "")}</td></tr>
+        <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
+        <tr><td><strong>48h Targets &amp; Conversion</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+        <tr><td><strong>Paid Boost Trigger</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
       </tbody>
     </table>` : ""}
-    <div class="split-2-print" style="margin-bottom:12px;">
-      <div>
-        <div><strong>Title:</strong> ${escapeHtml(nextBrief.title || "Next Strategic Reel")}</div>
-        <div><strong>Format:</strong> ${escapeHtml(nextAnat.format || "9:16 Vertical Video")}</div>
-        <div><strong>Pacing:</strong> ${escapeHtml(nextAnat.pacing || "Quick visual switches every 2–3s")}</div>
-        <div><strong>Goal:</strong> ${escapeHtml(nextBrief.target_objective || "DM replies -> tracked link clicks")}</div>
-      </div>
-      <div>
-        <div><strong>Audio:</strong> ${escapeHtml(nextAnat.audio_strategy || "Calm background track + clear voiceover")}</div>
-        <div><strong>Text Placement:</strong> ${escapeHtml(nextAnat.on_screen_text || "Headline top 35%, model specs above bottom 20%")}</div>
-        <div><strong>Visual Light:</strong> ${escapeHtml(nextAnat.color_aesthetic || "Open shade or window light")}</div>
-        <div><strong>CTA Keyword:</strong> <code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code></div>
-      </div>
-    </div>
+    ${(nextBrief.carousel_auto_publish_tier?.slides || []).length ? `
+    <div style="margin-bottom:14px;">
+      <div style="font-weight:600;margin-bottom:6px;color:#059669;">${escapeHtml(nextBrief.carousel_auto_publish_tier.tier_label || "Tier A: Auto-Publishable Carousel")} (${escapeHtml(nextBrief.carousel_auto_publish_tier.scheduled_slot || "Dec 3")}):</div>
+      <table>
+        <thead><tr><th style="width:70px;">Slide</th><th>Overlay Headline</th><th>Product Still Visual</th></tr></thead>
+        <tbody>${nextBrief.carousel_auto_publish_tier.slides.map((s) => `<tr><td><strong>Slide ${s.slide}</strong></td><td>${escapeHtml(s.headline)}</td><td>${escapeHtml(s.visual)}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>` : ""}
+    <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(nextBrief.creator_shoot_tier_label || "Tier B: Creator Shoot Reel Shot List")}:</div>
     <table>
-      <thead><tr><th>Scene / Timecode</th><th>Camera Action &amp; Cuts</th><th>Spoken Audio</th><th>On-Screen Text</th></tr></thead>
+      <thead><tr><th>Scene / Timecode</th><th>Camera Action</th><th>Timed Voiceover (&le; 2.8 w/s)</th><th>On-Screen Text</th></tr></thead>
       <tbody>${storyboardRows}</tbody>
     </table>
     <div class="split-2-print" style="margin-top:12px;">
       <div>
-        <div style="font-weight:600;margin-bottom:4px;">Ready-to-Post Caption Copy (Benefit-First Hook):</div>
+        <div style="font-weight:600;margin-bottom:4px;">Ready-to-Post Caption Copy:</div>
         <pre class="bio-box">${escapeHtml(nextBrief.caption_copy || "")}</pre>
-        ${nextBrief.alt_text_seo ? `<div style="font-size:12px;color:#334155;margin-top:6px;"><strong>Alt Text &amp; Caption SEO:</strong> ${escapeHtml(nextBrief.alt_text_seo)}</div>` : ""}
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:4px;">Auto-DM Reply ('${escapeHtml(dmSpec.trigger_word || "STYLE")}') &amp; Stories Support:</div>
-        <pre class="bio-box">${escapeHtml(dmSpec.instant_response || "Send tracked product link, size chart & 150+ store finder link.")}</pre>
+        <div style="font-weight:600;margin-bottom:4px;">Auto-DM Reply ('${escapeHtml(dmSpec.trigger_word || "FIT")}') &amp; Stories:</div>
+        <pre class="bio-box">${escapeHtml(dmSpec.instant_response || "")}</pre>
         ${storyPlan.frame_1 ? `<div style="font-size:12px;color:#334155;margin-top:6px;"><strong>Stories Follow-up:</strong><br>&bull; ${escapeHtml(storyPlan.frame_1)}<br>&bull; ${escapeHtml(storyPlan.frame_2 || "")}</div>` : ""}
       </div>
     </div>
-    ${preChecks.length ? `<div class="warn-box"><strong>Pre-Publish Verification Checklist:</strong><br>${preChecks.map((x) => `&bull; ${escapeHtml(x)}`).join("<br>")}</div>` : ""}
+    ${(nextBrief.pre_flight_gates || []).length ? `
+    <div style="margin-top:12px;">
+      <div style="font-weight:600;margin-bottom:6px;">Automatic Blocking Pre-Flight Gates:</div>
+      <table>
+        <thead><tr><th>Check</th><th>Gate Status</th><th>Detail</th></tr></thead>
+        <tbody>${nextBrief.pre_flight_gates.map((g) => `<tr><td><strong>${escapeHtml(g.gate)}</strong></td><td><span class="badge ${g.status.startsWith("PASS") ? "badge-winner" : "badge-opt"}">${escapeHtml(g.status)}</span></td><td>${escapeHtml(g.detail)}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>` : (preChecks.length ? `<div class="warn-box"><strong>Pre-Publish Gates:</strong><br>${preChecks.map((x) => `&bull; ${escapeHtml(x)}`).join("<br>")}</div>` : "")}
+    <details style="margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:10px;background:#f8fafc;">
+      <summary style="cursor:pointer;font-weight:600;font-size:12px;">Editor Notes (Technical Framing, Audio Licensing &amp; Alt Text)</summary>
+      <div style="font-size:12px;color:#334155;margin-top:6px;line-height:1.6;">
+        <strong>Aspect Ratio:</strong> ${escapeHtml(nextAnat.aspect_ratio || "")} &bull;
+        <strong>Audio:</strong> ${escapeHtml(nextAnat.audio_strategy || "")}<br>
+        <strong>Text Placement:</strong> ${escapeHtml(nextAnat.on_screen_text || "")} &bull;
+        <strong>Cover Frame:</strong> ${escapeHtml(nextAnat.thumbnail_cover || "")}<br>
+        ${nextBrief.alt_text_seo ? `<strong>Alt Text:</strong> ${escapeHtml(nextBrief.alt_text_seo)}` : ""}
+      </div>
+    </details>
   </div>
 
   <div class="card">
@@ -1764,7 +1778,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
       <strong>Hold Rate:</strong> Share of viewers still watching after 3 seconds &bull;
       <strong>Hook:</strong> Opening 1–2 seconds of visual or caption text designed to stop scrolling &bull;
-      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment STYLE' &bull;
+      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment FIT' &bull;
       <strong>Assumption / Model Est.:</strong> Estimate where sample or live purchase telemetry is unavailable &bull;
       <strong>Content Series:</strong> Repeatable show format (e.g., 72-Hour Travel Capsule) &bull;
       <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
@@ -2519,90 +2533,102 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 5: NEXT POST BRIEF (ACTIONABLE CMO OUTPUT) -->
+    <!-- TAB 5: SUGGESTED NEXT POST BRIEF (TWO-TIER OUTPUT + BLOCKING GATES) -->
     <div class="ig-panel" data-ig-panel="next_post" style="display:none;gap:18px;">
       ${nextBrief.product_featured ? `
       <div class="card">
         <div class="card-head">
-          <div class="card-title">CMO Next-Post Execution Brief (Single Publishable Output)</div>
+          <div class="card-title">Suggested Next Post Brief: &ldquo;${escapeHtml(nextBrief.title || "")}&rdquo;</div>
           <span class="pill-mode">${escapeHtml(nextBrief.selected_episode || "Selected Episode")}</span>
+        </div>
+        ${nextBrief.why_this_post ? `<div class="row-item" style="margin-bottom:10px;border-left:3px solid var(--accent,#059669);background:#f0fdf4;"><strong>Why This Post Now:</strong> ${escapeHtml(nextBrief.why_this_post)}</div>` : ""}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:190px;">Brief Element</th><th>Plan for This Post</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Target Segment</strong></td><td>${escapeHtml(nextBrief.target_segment || nextBrief.target_customer_occasion || "")}</td></tr>
+              <tr><td><strong>Product</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
+              <tr><td><strong>Two-Tier Format</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
+              <tr><td><strong>Hook (0:00 – 0:02)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+              <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+              <tr><td><strong>Visual Direction</strong></td><td>${escapeHtml(nextBrief.visual_direction || nextAnat.color_aesthetic || "")}</td></tr>
+              <tr><td><strong>Single CTA Promise</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "FIT")}</code> &mdash; Comment '${escapeHtml(nextBrief.cta_keyword || "FIT")}' for direct product links &amp; sizing chart</td></tr>
+              <tr><td><strong>Post Time &amp; Lead Check</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
+              <tr><td><strong>Pinned First Comment</strong></td><td>${escapeHtml(nextBrief.pinned_comment || "")}</td></tr>
+              <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
+              <tr><td><strong>48h Conversion Targets</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+              <tr><td><strong>Paid Boost Trigger</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>` : ""}
+
+      ${(nextBrief.carousel_auto_publish_tier?.slides || []).length ? `
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">${escapeHtml(nextBrief.carousel_auto_publish_tier.tier_label || "Tier A: Auto-Publishable Carousel")}</div>
+          <span class="pill-mode" style="background:#dcfce7;color:#166534;">${escapeHtml(nextBrief.carousel_auto_publish_tier.scheduled_slot || "Ready Now")}</span>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th style="width:190px;">Brief Element</th><th>Exact Plan for This Post</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Product</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
-              <tr><td><strong>Target Customer &amp; Occasion</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || "")}</td></tr>
-              <tr><td><strong>Format &amp; Shot Count</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
-              <tr><td><strong>Hook (First 1–2s)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
-              <tr><td><strong>Body</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
-              <tr><td><strong>Visual Direction</strong></td><td>${escapeHtml(nextBrief.visual_direction || nextAnat.color_aesthetic || "")}</td></tr>
-              <tr><td><strong>CTA Keyword</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code> &mdash; sends tracked product link &amp; dual-build size chart via auto-DM</td></tr>
-              <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu 07:30 AM IST")}</td></tr>
-              <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "Logo intro, static product shot, missing CTA")}</td></tr>
-              <tr><td><strong>Success Metric (48h)</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
-            </tbody>
+            <thead><tr><th style="width:74px;">Slide</th><th>Saveable Overlay Headline</th><th>Existing Product Studio Still</th></tr></thead>
+            <tbody>${nextBrief.carousel_auto_publish_tier.slides.map((s) => `<tr><td><strong>Slide ${s.slide}</strong></td><td>${escapeHtml(s.headline)}</td><td class="muted-xs">${escapeHtml(s.visual)}</td></tr>`).join("")}</tbody>
           </table>
         </div>
       </div>` : ""}
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Production Specs &amp; Framing Rules</div>
-          <span class="pill-mode">${escapeHtml(nextAnat.format || "9:16 Vertical Reel")}</span>
+          <div class="card-title">${escapeHtml(nextBrief.creator_shoot_tier_label || "Tier B: Creator Shoot Reel Shot List")}</div>
+          <span class="pill-mode">${escapeHtml(nextBrief.pacing_spec || "Timed Script <= 2.8 w/s")}</span>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
-          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Aspect Ratio</div>
-            <strong style="font-size:1rem;">${escapeHtml(nextAnat.aspect_ratio || "9:16 Vertical")}</strong>
-          </div>
-          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Opening Hook</div>
-            <strong style="font-size:0.9rem;">${escapeHtml(nextAnat.hook_duration || "First 1–2 seconds")}</strong>
-          </div>
-          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Pacing</div>
-            <strong style="font-size:0.9rem;">${escapeHtml(nextAnat.pacing || "2–3s per scene")}</strong>
-          </div>
-          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Audio</div>
-            <strong style="font-size:0.88rem;">${escapeHtml(nextAnat.audio_strategy || "Calm background track + voiceover")}</strong>
-          </div>
-        </div>
-        <div class="row-item"><strong>On-Screen Text Placement:</strong> ${escapeHtml(nextAnat.on_screen_text || "")}</div>
-        <div class="row-item"><strong>Lighting &amp; Palette:</strong> ${escapeHtml(nextAnat.color_aesthetic || "")}</div>
-        <div class="row-item"><strong>Cover Frame:</strong> ${escapeHtml(nextAnat.thumbnail_cover || "")}</div>
-        <div class="row-item"><strong>DM Keyword Action:</strong> ${escapeHtml(nextAnat.cta_architecture || "")}</div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">Production-Ready Suggestive Next Post Brief: &ldquo;${escapeHtml(nextBrief.title || "The 3-Minute Fit Fix")}&rdquo;</div>
-          <span class="pill-mode">${escapeHtml(nextBrief.pillar || "Styling")} &bull; ${escapeHtml(nextBrief.format || "REELS")}</span>
-        </div>
-        <div class="row-item"><strong>Target Objective:</strong> ${escapeHtml(nextBrief.target_objective || "")}</div>
-        <div class="row-item" style="border-left:3px solid var(--accent,#059669);padding-left:10px;">
-          <strong>0:00 - 0:02 Hook Scene:</strong> ${escapeHtml(nextBrief.hook_scene || "")}
-        </div>
-        <div class="table-wrap" style="margin-top:10px;">
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>Scene &amp; Timecode</th><th>Visual Direction</th><th>Audio / Script</th><th>On-Screen Text Overlay</th></tr></thead>
+            <thead><tr><th>Scene &amp; Timecode</th><th>Visual Direction</th><th>Timed Spoken Audio</th><th>On-Screen Text Overlay</th></tr></thead>
             <tbody>${storyboardRows || `<tr><td colspan="4" class="muted-sm">No storyboard generated.</td></tr>`}</tbody>
           </table>
         </div>
         <div class="split-2" style="margin-top:12px;">
           <div style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
-            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Production Caption Draft (Hook First)</div>
+            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Caption Draft (Hook &amp; Save Trigger First)</div>
             <pre style="margin:0;white-space:pre-wrap;font-size:0.84rem;font-family:inherit;">${escapeHtml(nextBrief.caption_copy || "")}</pre>
-            <div class="muted-xs" style="margin-top:8px;"><strong>Comment Trigger CTA:</strong> <code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code></div>
+            <div class="muted-xs" style="margin-top:8px;"><strong>Pinned Comment:</strong> ${escapeHtml(nextBrief.pinned_comment || "")}</div>
           </div>
           <div style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
-            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Auto-DM Flow ('${escapeHtml(nextBrief.dm_automation_spec?.trigger_word || "STYLE")}') &amp; Pre-Publish Checks</div>
+            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Auto-DM Flow ('${escapeHtml(nextBrief.dm_automation_spec?.trigger_word || "FIT")}') &amp; Stories</div>
             <pre style="margin:0;white-space:pre-wrap;font-size:0.82rem;font-family:inherit;">${escapeHtml(nextBrief.dm_automation_spec?.instant_response || "")}</pre>
-            ${(nextBrief.pre_flight_checks || []).length ? `<div style="margin-top:8px;color:#92400e;font-size:0.78rem;"><strong>Pre-Flight Checks:</strong><br>${nextBrief.pre_flight_checks.map((x) => `&bull; ${escapeHtml(x)}`).join("<br>")}</div>` : ""}
+            ${nextBrief.story_support_plan?.frame_1 ? `<div class="muted-xs" style="margin-top:8px;"><strong>Stories Support:</strong><br>&bull; ${escapeHtml(nextBrief.story_support_plan.frame_1)}<br>&bull; ${escapeHtml(nextBrief.story_support_plan.frame_2 || "")}</div>` : ""}
           </div>
         </div>
       </div>
+
+      ${(nextBrief.pre_flight_gates || []).length ? `
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Automatic Blocking Pre-Flight Checks</div>
+          <span class="pill-mode">System Validation</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Check</th><th>Gate Status</th><th>Automated Verification Detail</th></tr></thead>
+            <tbody>${nextBrief.pre_flight_gates.map((g) => `<tr><td><strong>${escapeHtml(g.gate)}</strong></td><td><span class="pill-mode" style="${g.status.startsWith("PASS") ? "background:#dcfce7;color:#166534;" : "background:#fef3c7;color:#92400e;"}">${escapeHtml(g.status)}</span></td><td class="muted-xs">${escapeHtml(g.detail)}</td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>` : ""}
+
+      <details style="border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--surface);">
+        <summary style="cursor:pointer;font-weight:700;font-size:0.88rem;color:var(--ink);">Editor Notes (Technical Framing, Business Audio License &amp; Alt Text)</summary>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0;">
+          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;"><div class="muted-xs">Aspect Ratio</div><strong style="font-size:0.9rem;">${escapeHtml(nextAnat.aspect_ratio || "")}</strong></div>
+          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;"><div class="muted-xs">Hook Window</div><strong style="font-size:0.88rem;">${escapeHtml(nextAnat.hook_duration || "")}</strong></div>
+          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;"><div class="muted-xs">Speech Pace</div><strong style="font-size:0.88rem;">${escapeHtml(nextAnat.pacing || "")}</strong></div>
+          <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;"><div class="muted-xs">Business Audio Rule</div><strong style="font-size:0.86rem;">${escapeHtml(nextAnat.audio_strategy || "")}</strong></div>
+        </div>
+        <div class="row-item"><strong>Text Zones:</strong> ${escapeHtml(nextAnat.on_screen_text || "")}</div>
+        <div class="row-item"><strong>Lighting:</strong> ${escapeHtml(nextAnat.color_aesthetic || "")}</div>
+        <div class="row-item"><strong>Cover Frame:</strong> ${escapeHtml(nextAnat.thumbnail_cover || "")}</div>
+        <div class="row-item"><strong>Alt Text SEO:</strong> ${escapeHtml(nextBrief.alt_text_seo || "")}</div>
+      </details>
     </div>
 
     <!-- TAB 6: 14-DAY CONTENT CALENDAR & 1-CLICK POST SCHEDULER -->
@@ -2724,7 +2750,7 @@ function renderInstagramReport(audit) {
       <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
       <strong>Hold Rate:</strong> Share of viewers still watching after 3 seconds &bull;
       <strong>Hook:</strong> Opening 1–2 seconds of visual or caption text designed to stop scrolling &bull;
-      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment STYLE' &bull;
+      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment FIT' &bull;
       <strong>Assumption / Model Est.:</strong> Estimate where sample or live purchase telemetry is unavailable &bull;
       <strong>Content Series:</strong> Repeatable show format (e.g., 72-Hour Travel Capsule) &bull;
       <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
