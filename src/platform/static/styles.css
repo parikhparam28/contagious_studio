@@ -26,8 +26,12 @@ body {
 
 .shell {
   display: grid;
-  grid-template-columns: 256px 1fr;
+  grid-template-columns: 256px minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns 0.18s ease;
+}
+.shell.sidebar-collapsed {
+  grid-template-columns: 64px minmax(0, 1fr);
 }
 
 .topbar, .mobile-tabs { display: none; }
@@ -44,9 +48,47 @@ body {
   top: 0;
   height: 100vh;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .sidebar-top { display: flex; flex-direction: column; gap: 18px; }
+.sidebar-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sidebar-collapse-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.14s ease;
+}
+.sidebar-collapse-btn:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+.shell.sidebar-collapsed .sidebar { padding: 18px 10px; align-items: center; }
+.shell.sidebar-collapsed .sidebar-top { width: 100%; align-items: center; gap: 14px; }
+.shell.sidebar-collapsed .sidebar-head-row { flex-direction: column; gap: 10px; width: 100%; }
+.shell.sidebar-collapsed .brand-lockup { padding: 0; justify-content: center; }
+.shell.sidebar-collapsed .brand-text,
+.shell.sidebar-collapsed .ws-switcher,
+.shell.sidebar-collapsed .nav-label,
+.shell.sidebar-collapsed .nav-item span,
+.shell.sidebar-collapsed #sb-provider-status { display: none; }
+.shell.sidebar-collapsed .nav-group { width: 100%; align-items: center; gap: 4px; }
+.shell.sidebar-collapsed .nav-item { justify-content: center; padding: 10px; width: 42px; height: 40px; }
+.shell.sidebar-collapsed .sidebar-collapse-btn svg { transform: rotate(180deg); }
+.shell.sidebar-collapsed .workspace { max-width: 1580px; }
 .brand-lockup { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
 .brand-icon {
   width: 34px;
@@ -496,7 +538,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
 }
 
 @media (max-width: 920px) {
-  .shell { grid-template-columns: 1fr; display: block; }
+  .shell, .shell.sidebar-collapsed { grid-template-columns: 1fr; display: block; }
+  .sidebar-collapse-btn { display: none; }
   .topbar {
     display: flex;
     justify-content: space-between;

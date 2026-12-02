@@ -590,6 +590,30 @@ async function selectPlan(planTier) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const shellEl = document.getElementById("app-shell");
+  const collapseBtn = document.getElementById("btn-sidebar-collapse");
+  const applySidebarState = (collapsed) => {
+    if (!shellEl) return;
+    shellEl.classList.toggle("sidebar-collapsed", collapsed);
+    if (collapseBtn) {
+      collapseBtn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+      collapseBtn.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    }
+  };
+  applySidebarState(localStorage.getItem("contagious_sidebar_collapsed") === "1");
+  if (collapseBtn) {
+    collapseBtn.addEventListener("click", () => {
+      const next = !shellEl?.classList.contains("sidebar-collapsed");
+      applySidebarState(next);
+      localStorage.setItem("contagious_sidebar_collapsed", next ? "1" : "0");
+    });
+  }
+
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    const label = btn.querySelector("span")?.textContent?.trim();
+    if (label && !btn.getAttribute("title")) btn.setAttribute("title", label);
+  });
+
   document.querySelectorAll(".nav-item, .mtab").forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
