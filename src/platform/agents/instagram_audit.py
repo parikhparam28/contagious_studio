@@ -504,7 +504,10 @@ class InstagramAuditAgent:
                     "demographics": self._fallback_demographics(internal_ctx),
                     "competitors": [],
                     "data_source": "brand_intelligence_benchmark",
-                    "ingest_note": f"Instagram Graph API returned '{exc}'; benchmarked via Contagious Brand Intelligence.",
+                    "ingest_note": (
+                        f"[SIMULATED SAMPLE DATA — NOT LIVE POSTS] Instagram Graph API returned '{exc}'; "
+                        f"showing 8 illustrative category template posts & estimated metrics for @{clean_handle}."
+                    ),
                 }
 
         profile, bench_posts, bench_stories = self._build_workspace_benchmark_posts(clean_handle, internal_ctx, internal_notes=internal_notes)
@@ -516,8 +519,9 @@ class InstagramAuditAgent:
             "competitors": [],
             "data_source": "brand_intelligence_benchmark",
             "ingest_note": (
-                f"Benchmarked via Contagious Brand Intelligence for @{clean_handle} ({profile.get('category', 'D2C Brand')}) "
-                f"across authentic post formats, competitor matrices, and 360° growth telemetry."
+                f"[SIMULATED SAMPLE DATA — NOT LIVE POSTS] Showing 8 illustrative category template posts & estimated metrics for @{clean_handle} "
+                f"({profile.get('category', 'D2C Brand')}) because no live Instagram API token or CSV export was provided. "
+                f"Connect Meta Graph API or upload a CSV/JSON export to audit real posts."
             ),
         }
 
@@ -700,21 +704,30 @@ class InstagramAuditAgent:
             else:
                 rec_diagnostic = "Low Story reply rate—tighten the opening frame with an interactive poll sticker + link sticker."
         elif mtype == "CAROUSEL_ALBUM":
-            if save_rate_pct >= 2.0:
-                rec_diagnostic = f"Save-rate leader ({save_rate_pct}% saves, {er_followers_pct}% ER)—viewers are bookmarking for styling reference. Good candidate to boost as a paid ad."
+            cap_low = caption.lower()
+            if "72-hour" in cap_low or "4-piece" in cap_low:
+                rec_diagnostic = f"Top save-rate leader ({save_rate_pct}% saves, {er_followers_pct}% ER) — repeat multi-piece capsule format and add Instagram Product Tags + a DM keyword CTA on slide 5."
+            elif save_rate_pct >= 2.0:
+                rec_diagnostic = f"Strong winter layering saves ({save_rate_pct}% saves, {er_followers_pct}% ER) — turn slide 1 into a sharper fit-check question and pair bio link with a final-slide DM keyword."
             elif cta_type == "None":
-                rec_diagnostic = "Strong swipe-through on carousel—add an explicit 'Save this outfit guide' prompt on the final slide to double saves."
+                rec_diagnostic = "Strong swipe-through on carousel — add an explicit 'Save this outfit guide' prompt on the final slide to double saves."
             else:
-                rec_diagnostic = "Solid carousel performance—test opening slide with a contrasting question hook to boost initial swipe rate."
+                rec_diagnostic = "Solid carousel performance — test opening slide with a contrasting question hook to boost initial swipe rate."
         elif mtype == "REELS":
-            if er_reach_pct >= 7.0:
-                rec_diagnostic = f"High reach engagement ({er_followers_pct}% ER by Followers / {er_reach_pct}% ER by Reach)—strong early hold. Candidate to boost as a Meta Ad."
+            cap_low = caption.lower()
+            if cta_type in ("None", "Comment Prompt") and er_reach_pct >= 7.0:
+                if "stitch" in cap_low or "behind the cut" in cap_low:
+                    rec_diagnostic = f"Top craftsmanship hook ({er_followers_pct}% ER, {er_reach_pct}% reach rate) but NO shopping CTA — add Instagram Product Tags and a DM keyword CTA before putting any ad spend behind it."
+                else:
+                    rec_diagnostic = f"Good styling transition reach ({er_followers_pct}% ER, {er_reach_pct}% reach rate) but NO shopping CTA — add on-screen height/size notes, Product Tags, and a DM keyword CTA first."
+            elif er_reach_pct >= 7.0:
+                rec_diagnostic = f"Strong early hold ({er_followers_pct}% ER, {er_reach_pct}% reach rate) with active CTA — verify Shopify stock & Pixel tracking before testing a ₹500–₹1,000/day boost."
             elif duration_sec and duration_sec > 45:
-                rec_diagnostic = f"Reel duration ({duration_sec}s) exceeds optimal window—trim to the 18-30s peak engagement sweet spot."
+                rec_diagnostic = f"Reel duration ({duration_sec}s) exceeds optimal window — trim to the 18-30s peak engagement sweet spot."
             elif comments < 15:
-                rec_diagnostic = "High visual hold but low comment velocity—pose an open dilemma in the first 2 seconds to spark community debate."
+                rec_diagnostic = "High visual hold but low comment velocity — pose an open dilemma in the first 2 seconds to spark community debate."
             else:
-                rec_diagnostic = "Good motion dynamics—replicate this transition pacing across new seasonal drop teasers."
+                rec_diagnostic = "Good motion dynamics — replicate this transition pacing across new seasonal drop teasers."
         else:  # IMAGE
             low_cap = caption.lower()
             if "macro" in low_cap or "weave" in low_cap or "fabric" in low_cap:
@@ -1770,7 +1783,10 @@ class InstagramAuditAgent:
                 "media_type": clean_format_name(p["media_type"]),
                 "hook_preview": p["hook_preview"],
                 "engagement_rate_pct": p["engagement_rate_pct"],
-                "recommended_action": f"After Insights & Pixel/CAPI confirm active: test ₹500–₹1,000/day for 3–5 days (max ₹5,000) targeting {target_audience}; stop if ROAS < 2.5x",
+                "recommended_action": (
+                    f"{'First add Instagram Product Tags & a DM keyword CTA (current post lacks a shopping CTA); then, after ' if p.get('cta_type') in ('None', 'Comment Prompt', 'Save / Share Prompt') else 'After '}"
+                    f"Insights & Pixel/CAPI confirm active: test ₹500–₹1,000/day for 3–5 days (max ₹5,000) targeting {target_audience}; stop if ROAS < 2.5x"
+                ),
             }
             for p in winners
         ]
@@ -1807,7 +1823,7 @@ class InstagramAuditAgent:
             f"- **Brand:** {brand_label} | **Verified Website:** {profile.get('website') or 'N/A'} | **Source:** `{src_clean}`",
             f"- **Followers:** {profile['followers_count']:,} | **Sample Size:** {metrics_summary['post_count']} items ({metrics_summary.get('feed_post_count', metrics_summary['post_count'])} feed posts) | **Cadence:** {metrics_summary['posts_per_week']}/wk",
             f"- **Instagram Score:** **{scorecard.get('score_display', scorecard['overall_score'])} ({scorecard['grade']})** — _{scorecard.get('score_formula', '')}_ | Setup Sync (non-IG): **{scorecard.get('internal_data_alignment_score', 0)}/100**",
-            f"- **Granular Rates:** Public ER (Likes+Comments): **{metrics_summary.get('avg_public_er_pct', metrics_summary['avg_engagement_rate_pct'])}%** | Avg Total ER{est_sfx}: **{metrics_summary['avg_engagement_rate_pct']}%** | ER by Reach{est_sfx}: **{metrics_summary['avg_er_by_reach_pct']}%** | Save Rate{est_sfx}: **{metrics_summary['avg_save_rate_pct']}%** | Share Rate{est_sfx}: **{metrics_summary['avg_share_rate_pct']}%**",
+            f"- **Granular Rates:** Public ER (Likes+Comments): **{metrics_summary.get('avg_public_er_pct', metrics_summary['avg_engagement_rate_pct'])}%** | Avg Total ER{est_sfx}: **{metrics_summary['avg_engagement_rate_pct']}%** | Reach %{est_sfx}: **{metrics_summary['avg_er_by_reach_pct']}%** | Save Rate{est_sfx}: **{metrics_summary['avg_save_rate_pct']}%** | Share Rate{est_sfx}: **{metrics_summary['avg_share_rate_pct']}%**",
             "",
             f"> {ingest_note}",
             "",
@@ -1864,7 +1880,7 @@ class InstagramAuditAgent:
         lines += [
             "",
             "## 5. Next Actionable Content Blueprint",
-            "| Day | Format | Pillar | Creative Hook / Script | Call To Action |",
+            "| Day | Format | Content Type | Creative Hook / Script | Call To Action |",
             "|---|---|---|---|---|",
         ]
         for row in recommendations.get("next_7_posts", []):

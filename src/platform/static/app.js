@@ -1255,7 +1255,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
 
     const prodWinRows = (prod.winning_products || []).map((p) =>
-      `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="badge badge-winner">${escapeHtml(p.target_save_rate || "Model Est.")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role)}</span></td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
+      `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="badge badge-winner">${escapeHtml(p.target_save_rate || "Assumption")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role)}</span></td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
     ).join("");
 
     const prodLagRows = (prod.lagging_products || []).map((p) =>
@@ -1479,9 +1479,16 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
   </div>
 
+  ${isEstHtml ? `
+  <div class="warn-box" style="margin-bottom:18px;padding:12px 16px;border-left:4px solid #b45309;font-size:13px;">
+    <strong>SIMULATED SAMPLE DATA — NOT LIVE @${escapeHtml(a.handle)} POSTS:</strong>
+    No Instagram Graph API token or CSV export was provided, so the 8 items, saves, shares, reach, and peer metrics below are
+    <strong>illustrative category templates</strong> rather than live account history. Connect Instagram Insights or upload a real CSV before running paid ads.
+  </div>` : ""}
+
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Public ER (Observed)</div>
+      <div class="kpi-label">Public ER (Likes + Comm)</div>
       <div class="kpi-val">${ms.avg_public_er_pct ?? 0}%</div>
       <div class="kpi-sub">Total Est. ER: ${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
     </div>
@@ -1491,7 +1498,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="kpi-sub">${escapeHtml(sc.grade || "Playbook Mode")} &bull; Setup Sync: ${sc.internal_data_alignment_score ?? 0}/100</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">ER by Reach</div>
+      <div class="kpi-label">Reach Engagement %</div>
       <div class="kpi-val">${ms.avg_er_by_reach_pct || 0}%${estBadge}</div>
       <div class="kpi-sub">${isEstHtml ? "Estimated interactions / reach" : "Total interactions / reach"}</div>
     </div>
@@ -1540,23 +1547,23 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="card">
     <div class="card-title">2. Words That Work vs. Words to Drop (Copywriting Rules &amp; Search SEO)</div>
     ${kw.sample_disclaimer ? `<div class="warn-box"><strong>Sample Caveat:</strong> ${escapeHtml(kw.sample_disclaimer)}</div>` : ""}
-    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Keywords &amp; Hooks (Measured vs Model Est.):</div>
+    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Keywords &amp; Hooks (Sample Signals vs Assumptions):</div>
     <table>
-      <thead><tr><th>Keyword / Hook</th><th>ER% (Source Labelled)</th><th>Save Rate / Signal</th><th>Intent Level</th><th>Notes</th></tr></thead>
+      <thead><tr><th>Keyword / Hook</th><th>Sample Signal / Status</th><th>Save Rate / Clue</th><th>Intent Level</th><th>Notes</th></tr></thead>
       <tbody>${kwWinRows}</tbody>
     </table>
-    <div style="font-weight:600;margin:14px 0 6px 0;color:#dc2626;">Banned Phrases to Drop (Model Hypotheses):</div>
+    <div style="font-weight:600;margin:14px 0 6px 0;color:#dc2626;">Banned Phrases to Drop (Plain-English Rules — Not Feed-Tested):</div>
     <table>
-      <thead><tr><th>Phrase to Cut</th><th>ER% (Model Est.)</th><th>Est. Scroll-Past Risk</th><th>Verdict</th><th>Reason</th></tr></thead>
+      <thead><tr><th>Phrase to Cut</th><th>In 8-Post Sample?</th><th>Early-Skip Risk</th><th>Verdict</th><th>Reason</th></tr></thead>
       <tbody>${kwLoseRows}</tbody>
     </table>
   </div>
 
   <div class="card">
     <div class="card-title">3. High-Traction Products &amp; Untested Lines (₹ INR)</div>
-    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Core Merchandising Focus (Measured Post Signal vs Model Target — no live Shopify click/sale sync):</div>
+    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Core Merchandising Focus (Sample Signal vs Assumption — no live Shopify click/sale sync):</div>
     <table>
-      <thead><tr><th>Product Line</th><th>Measured (Co-featured Post)</th><th>Target (Model Est.)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
+      <thead><tr><th>Product Line</th><th>Sample Signal (Co-featured)</th><th>48h Target (Assumption)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
       <tbody>${prodWinRows}</tbody>
     </table>
     <div style="font-weight:600;margin:14px 0 6px 0;color:#92400e;">Untested / Low-Priority Lines (0 Posts in 8-Item Sample):</div>
@@ -1603,28 +1610,19 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">6. Suggested Next Post Brief (Auto-Ready Carousel + Creator Shoot Reel)</div>
-    ${nextBrief.product_featured ? `
-    ${nextBrief.why_this_post ? `<div class="callout-box" style="margin-bottom:10px;"><strong>Why This Post Now:</strong> ${escapeHtml(nextBrief.why_this_post)}</div>` : ""}
-    <table style="margin-bottom:14px;">
-      <thead><tr><th style="width:190px;">Brief Element</th><th>Next Post Decision</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Goal &amp; Success Metric</strong></td><td>${escapeHtml(nextBrief.goal_metric || nextBrief.success_target || "")}</td></tr>
-        <tr><td><strong>Selected Episode</strong></td><td>${escapeHtml(nextBrief.selected_episode || nextBrief.title || "")}</td></tr>
-        <tr><td><strong>Target Customer</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || nextBrief.target_segment || "")}</td></tr>
-        <tr><td><strong>Product Focus</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
-        <tr><td><strong>Format &amp; Lead Time</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
-        <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
-        <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
-        <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
-        <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &rarr; Automated DM with direct product links &amp; sizing chart</td></tr>
-        <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
-        <tr><td><strong>Pinned First Comment</strong></td><td>${escapeHtml(nextBrief.pinned_comment || "")}</td></tr>
-        <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
-        <tr><td><strong>Paid Boost Plan</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
-        <tr><td><strong>48h Check ("Worked?")</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
-      </tbody>
-    </table>` : ""}
+    <div class="card-title">6. Suggested Next Post Brief (Owner Sign-Off &amp; Ready Copy)</div>
+    ${nextBrief.owner_card ? `
+    <div class="split-2-print" style="margin-bottom:14px;gap:10px;">
+      <div class="callout-box" style="margin:0;">
+        <div style="margin-bottom:6px;"><strong>1. Post This:</strong><br>${escapeHtml(nextBrief.owner_card.post_this || "")}</div>
+        <div><strong>2. Why:</strong><br>${escapeHtml(nextBrief.owner_card.why || "")}</div>
+      </div>
+      <div class="warn-box" style="margin:0;">
+        <div style="margin-bottom:6px;"><strong>3. Expected Result:</strong><br>${escapeHtml(nextBrief.owner_card.expected_result || "")}</div>
+        <div><strong>4. What We Need From You:</strong><br>${escapeHtml(nextBrief.owner_card.what_we_need_from_you || "")}</div>
+      </div>
+    </div>` : (nextBrief.why_this_post ? `<div class="callout-box" style="margin-bottom:10px;"><strong>Why This Post Now:</strong> ${escapeHtml(nextBrief.why_this_post)}</div>` : "")}
+    ${nextBrief.product_tags ? `<div style="margin-bottom:12px;padding:9px 12px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;font-size:12.5px;color:#1e3a8a;"><strong>Instagram Shopping Product Tags:</strong> ${escapeHtml(nextBrief.product_tags)}</div>` : ""}
     ${(nextBrief.carousel_auto_publish_tier?.slides || []).length ? `
     <div style="margin-bottom:14px;">
       <div style="font-weight:600;margin-bottom:6px;color:#059669;">${escapeHtml(nextBrief.carousel_auto_publish_tier.tier_label || "Tier A: Auto-Publishable Carousel")} (${escapeHtml(nextBrief.carousel_auto_publish_tier.scheduled_slot || "Dec 3")}):</div>
@@ -1633,33 +1631,54 @@ document.addEventListener("DOMContentLoaded", () => {
         <tbody>${nextBrief.carousel_auto_publish_tier.slides.map((s) => `<tr><td><strong>Slide ${s.slide}</strong></td><td>${escapeHtml(s.headline)}</td><td>${escapeHtml(s.visual)}</td></tr>`).join("")}</tbody>
       </table>
     </div>` : ""}
-    <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(nextBrief.creator_shoot_tier_label || "Tier B: Creator Shoot Reel Shot List")}:</div>
-    <table>
-      <thead><tr><th>Scene / Timecode</th><th>Camera Action</th><th>Timed Voiceover (&le; 2.8 w/s)</th><th>On-Screen Text</th></tr></thead>
-      <tbody>${storyboardRows}</tbody>
-    </table>
     <div class="split-2-print" style="margin-top:12px;">
       <div>
         <div style="font-weight:600;margin-bottom:4px;">Ready-to-Post Caption Copy:</div>
         <pre class="bio-box">${escapeHtml(nextBrief.caption_copy || "")}</pre>
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:4px;">Auto-DM Reply ('${escapeHtml(dmSpec.trigger_word || "FIT")}') &amp; Stories:</div>
+        <div style="font-weight:600;margin-bottom:4px;">Auto-DM Reply ('${escapeHtml(dmSpec.trigger_word || "RARELINEN")}') &amp; Stories:</div>
         <pre class="bio-box">${escapeHtml(dmSpec.instant_response || "")}</pre>
         ${storyPlan.frame_1 ? `<div style="font-size:12px;color:#334155;margin-top:6px;"><strong>Stories Follow-up:</strong><br>&bull; ${escapeHtml(storyPlan.frame_1)}<br>&bull; ${escapeHtml(storyPlan.frame_2 || "")}</div>` : ""}
       </div>
     </div>
-    ${(nextBrief.pre_flight_gates || []).length ? `
-    <div style="margin-top:12px;">
-      <div style="font-weight:600;margin-bottom:6px;">Automatic Blocking Pre-Flight Gates:</div>
+    <details style="margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:#f8fafc;">
+      <summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#0f172a;">Agent Appendix (Technical Detail: Spec Matrix, Creator Shoot Script, Automated Gates &amp; Editor Notes)</summary>
+      ${nextBrief.product_featured ? `
+      <table style="margin:12px 0;">
+        <thead><tr><th style="width:190px;">Brief Element</th><th>Next Post Decision</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Goal &amp; Success Metric</strong></td><td>${escapeHtml(nextBrief.goal_metric || nextBrief.success_target || "")}</td></tr>
+          <tr><td><strong>Selected Episode</strong></td><td>${escapeHtml(nextBrief.selected_episode || nextBrief.title || "")}</td></tr>
+          <tr><td><strong>Target Customer</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || nextBrief.target_segment || "")}</td></tr>
+          <tr><td><strong>Product Focus</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
+          <tr><td><strong>Instagram Product Tags</strong></td><td>${escapeHtml(nextBrief.product_tags || "Tag Navy Blazer & Oatmeal Shirt directly on post")}</td></tr>
+          <tr><td><strong>Format &amp; Lead Time</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
+          <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+          <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+          <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
+          <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &rarr; Automated DM with direct product links &amp; sizing chart</td></tr>
+          <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
+          <tr><td><strong>Pinned First Comment</strong></td><td>${escapeHtml(nextBrief.pinned_comment || "")}</td></tr>
+          <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
+          <tr><td><strong>Paid Boost Plan</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
+          <tr><td><strong>48h Check ("Worked?")</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+        </tbody>
+      </table>` : ""}
+      <div style="font-weight:600;margin:10px 0 6px 0;">${escapeHtml(nextBrief.creator_shoot_tier_label || "Tier B: Creator Shoot Reel Shot List")}:</div>
       <table>
-        <thead><tr><th>Check</th><th>Gate Status</th><th>Detail</th></tr></thead>
-        <tbody>${nextBrief.pre_flight_gates.map((g) => `<tr><td><strong>${escapeHtml(g.gate)}</strong></td><td><span class="badge ${g.status.startsWith("PASS") ? "badge-winner" : "badge-opt"}">${escapeHtml(g.status)}</span></td><td>${escapeHtml(g.detail)}</td></tr>`).join("")}</tbody>
+        <thead><tr><th>Scene / Timecode</th><th>Camera Action</th><th>Timed Voiceover (&le; 2.8 w/s)</th><th>On-Screen Text</th></tr></thead>
+        <tbody>${storyboardRows}</tbody>
       </table>
-    </div>` : (preChecks.length ? `<div class="warn-box"><strong>Pre-Publish Gates:</strong><br>${preChecks.map((x) => `&bull; ${escapeHtml(x)}`).join("<br>")}</div>` : "")}
-    <details style="margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:10px;background:#f8fafc;">
-      <summary style="cursor:pointer;font-weight:600;font-size:12px;">Editor Notes (Technical Framing, Audio Licensing &amp; Alt Text)</summary>
-      <div style="font-size:12px;color:#334155;margin-top:6px;line-height:1.6;">
+      ${(nextBrief.pre_flight_gates || []).length ? `
+      <div style="margin-top:12px;">
+        <div style="font-weight:600;margin-bottom:6px;">Automatic Blocking Pre-Flight Gates:</div>
+        <table>
+          <thead><tr><th>Check</th><th>Gate Status</th><th>Detail</th></tr></thead>
+          <tbody>${nextBrief.pre_flight_gates.map((g) => `<tr><td><strong>${escapeHtml(g.gate)}</strong></td><td><span class="badge ${g.status.startsWith("PASS") ? "badge-winner" : "badge-opt"}">${escapeHtml(g.status)}</span></td><td>${escapeHtml(g.detail)}</td></tr>`).join("")}</tbody>
+        </table>
+      </div>` : (preChecks.length ? `<div class="warn-box"><strong>Pre-Publish Gates:</strong><br>${preChecks.map((x) => `&bull; ${escapeHtml(x)}`).join("<br>")}</div>` : "")}
+      <div style="font-size:12px;color:#334155;margin-top:10px;line-height:1.6;">
         <strong>Aspect Ratio:</strong> ${escapeHtml(nextAnat.aspect_ratio || "")} &bull;
         <strong>Audio:</strong> ${escapeHtml(nextAnat.audio_strategy || "")}<br>
         <strong>Text Placement:</strong> ${escapeHtml(nextAnat.on_screen_text || "")} &bull;
@@ -1670,8 +1689,8 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">7. 14-Day Content Calendar &amp; Attribution Loop (IST — Test Slot Assumptions)</div>
-    <div class="warn-box" style="margin-bottom:10px;">Notice: Blazer (₹7,995) is capped at 2 posts (Days 1 &amp; 5), Travel Capsule holds Sundays (Days 4 &amp; 11), and posting hours are unverified assumptions until Instagram Insights connects.</div>
+    <div class="card-title">7. 14-Day Content Calendar &amp; Attribution Loop (3 Feed Posts/Week + Stories)</div>
+    <div class="warn-box" style="margin-bottom:10px;">Notice: Matches a realistic <strong>3.0 feed posts/week</strong> cadence (6 feed posts + 4 quick Stories across 14 days). Blazer (₹7,995) is capped at 2 posts (Days 1 &amp; 8), Travel Capsule holds Sundays (Days 4 &amp; 11), and posting hours are test assumptions until Instagram Insights connects.</div>
     <table>
       <thead><tr><th>Day &amp; Slot</th><th>Format &amp; Tier</th><th>Series &amp; Pillar</th><th>Hook</th><th>Distinct CTA &amp; UTM</th><th>48h Goal</th><th>Result vs Target &rarr; Action</th><th>Status</th></tr></thead>
       <tbody>${cal14Rows}</tbody>
@@ -2059,7 +2078,7 @@ function renderInstagramReport(audit) {
       <div>&bull; <strong>Fix Now:</strong> ${ms.missing_cta_count ?? 4} of ${ms.feed_post_count ?? 6} feed posts lack a shopping prompt, and <strong>zero conversion metrics</strong> (clicks, carts, orders, &#8377; earned/&#8377;1 spent) are tracked yet.</div>
       <div>&bull; <strong>Stop Doing:</strong> Single product photos without styling notes (stalled at 2.1%–2.6%).</div>
     </div>
-    ${isEst ? `<div style="margin-bottom:8px;padding:7px 10px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.78rem;"><strong>No Live Conversions or API Yet:</strong> Saves, shares, reach, clicks &amp; orders are not tracked live yet. Connect Instagram Insights + website pixel to confirm real sales.</div>` : ""}
+    ${isEst ? `<div style="margin-bottom:8px;padding:8px 11px;border:1px solid #d97706;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.79rem;line-height:1.45;"><strong>SIMULATED SAMPLE DATA (NOT LIVE @${escapeHtml(audit.handle)} POSTS):</strong> No Instagram Insights token or CSV upload was connected yet, so these 8 posts, saves, shares, reach, and peer numbers are illustrative templates — not live Rare Rabbit post history.</div>` : ""}
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;color:var(--ink);">
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
         <div class="muted-xs">${termTip("% Who Interacted (Public)", "Likes + Comments divided by Followers — verified public counts")}</div>
@@ -2184,7 +2203,7 @@ function renderInstagramReport(audit) {
 
   // Products & Catalog
   const prodWinRows = (prod.winning_products || []).map((p) =>
-    `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="pill-mode">${escapeHtml(p.target_save_rate || "Model Est.")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td>${escapeHtml(p.funnel_role)}</td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
+    `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="pill-mode">${escapeHtml(p.target_save_rate || "Assumption")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td>${escapeHtml(p.funnel_role)}</td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
   ).join("");
 
   const prodLagRows = (prod.lagging_products || []).map((p) =>
@@ -2485,12 +2504,12 @@ function renderInstagramReport(audit) {
       <div class="split-2">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Keywords &amp; Hooks (Measured vs Model Est.)</div>
+            <div class="card-title">Keywords &amp; Hooks (Sample Signals vs Assumptions)</div>
             <span class="pill-mode">Caption &amp; Alt Text</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Keyword</th><th>ER% (Source Labelled)</th><th>Save Rate / Signal</th><th>Intent</th><th>Notes</th></tr></thead>
+              <thead><tr><th>Keyword</th><th>Sample Signal / Status</th><th>Save Rate / Clue</th><th>Intent</th><th>Notes</th></tr></thead>
               <tbody>${kwWinRows || `<tr><td colspan="5" class="muted-sm">No keyword data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2498,12 +2517,12 @@ function renderInstagramReport(audit) {
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Banned Phrases to Drop (Model Hypotheses)</div>
+            <div class="card-title">Banned Phrases to Drop (Plain-English Rules)</div>
             <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">Banned List</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Phrase</th><th>ER% (Model Est.)</th><th>Est. Scroll-Past</th><th>Verdict</th><th>Rationale</th></tr></thead>
+              <thead><tr><th>Phrase</th><th>In 8-Post Sample?</th><th>Early-Skip Risk</th><th>Verdict</th><th>Rationale</th></tr></thead>
               <tbody>${kwLoseRows || `<tr><td colspan="5" class="muted-sm">No keyword data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2513,12 +2532,12 @@ function renderInstagramReport(audit) {
       <div class="split-2">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">High-Traction Products (Measured Signal vs Model Target)</div>
+            <div class="card-title">High-Traction Products (Sample Signal vs Assumption)</div>
             <span class="pill-mode">No Sales Sync Yet</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Product Line</th><th>Measured (Post Signal)</th><th>Target (Model Est.)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
+              <thead><tr><th>Product Line</th><th>Sample Signal</th><th>48h Target (Assumption)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
               <tbody>${prodWinRows || `<tr><td colspan="6" class="muted-sm">No product data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2608,35 +2627,26 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 5: SUGGESTED NEXT POST BRIEF (TWO-TIER OUTPUT + BLOCKING GATES) -->
+    <!-- TAB 5: SUGGESTED NEXT POST BRIEF (OWNER DECISION CARD + AGENT APPENDIX) -->
     <div class="ig-panel" data-ig-panel="next_post" style="display:none;gap:18px;">
       ${nextBrief.product_featured ? `
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Suggested Next Post Brief: &ldquo;${escapeHtml(nextBrief.title || "")}&rdquo;</div>
-          <span class="pill-mode">${escapeHtml(nextBrief.selected_episode || "Selected Episode")}</span>
+          <div class="card-title">Owner Decision Card: &ldquo;${escapeHtml(nextBrief.title || "")}&rdquo;</div>
+          <span class="pill-mode">${escapeHtml(nextBrief.selected_episode || "30-Second Approval")}</span>
         </div>
-        ${nextBrief.why_this_post ? `<div class="row-item" style="margin-bottom:10px;border-left:3px solid var(--accent,#059669);background:#f0fdf4;"><strong>Why This Post Now:</strong> ${escapeHtml(nextBrief.why_this_post)}</div>` : ""}
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th style="width:190px;">Brief Element</th><th>Plan for This Post</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Goal &amp; Success Metric</strong></td><td>${escapeHtml(nextBrief.goal_metric || nextBrief.success_target || "")}</td></tr>
-              <tr><td><strong>Target Customer</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || nextBrief.target_segment || "")}</td></tr>
-              <tr><td><strong>Product Focus</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
-              <tr><td><strong>Two-Tier Format</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
-              <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
-              <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
-              <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
-              <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &mdash; Automated DM with direct /products/ links &amp; sizing chart</td></tr>
-              <tr><td><strong>Post Time &amp; Lead Check</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
-              <tr><td><strong>Pinned First Comment</strong></td><td>${escapeHtml(nextBrief.pinned_comment || "")}</td></tr>
-              <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
-              <tr><td><strong>48h Check ("Worked?")</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
-              <tr><td><strong>Paid Boost Recommendation</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
-            </tbody>
-          </table>
-        </div>
+        ${nextBrief.owner_card ? `
+        <div class="split-2" style="gap:10px;margin-bottom:10px;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row-item" style="border-left:3px solid var(--accent,#059669);background:#f0fdf4;"><strong>1. Post This:</strong><div class="muted-sm" style="margin-top:3px;">${escapeHtml(nextBrief.owner_card.post_this || "")}</div></div>
+            <div class="row-item"><strong>2. Why:</strong><div class="muted-sm" style="margin-top:3px;">${escapeHtml(nextBrief.owner_card.why || "")}</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row-item"><strong>3. Expected Result:</strong><div class="muted-sm" style="margin-top:3px;">${escapeHtml(nextBrief.owner_card.expected_result || "")}</div></div>
+            <div class="row-item" style="border-left:3px solid #d97706;background:#fffbeb;"><strong>4. What We Need From You:</strong><div class="muted-sm" style="margin-top:3px;">${escapeHtml(nextBrief.owner_card.what_we_need_from_you || "")}</div></div>
+          </div>
+        </div>` : (nextBrief.why_this_post ? `<div class="row-item" style="margin-bottom:10px;border-left:3px solid var(--accent,#059669);background:#f0fdf4;"><strong>Why This Post Now:</strong> ${escapeHtml(nextBrief.why_this_post)}</div>` : "")}
+        ${nextBrief.product_tags ? `<div class="row-item" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;"><strong>Instagram Shopping Product Tags:</strong> ${escapeHtml(nextBrief.product_tags)}</div>` : ""}
       </div>` : ""}
 
       ${(nextBrief.carousel_auto_publish_tier?.slides || []).length ? `
@@ -2655,46 +2665,72 @@ function renderInstagramReport(audit) {
 
       <div class="card">
         <div class="card-head">
-          <div class="card-title">${escapeHtml(nextBrief.creator_shoot_tier_label || "Tier B: Creator Shoot Reel Shot List")}</div>
-          <span class="pill-mode">${escapeHtml(nextBrief.pacing_spec || "Timed Script <= 2.8 w/s")}</span>
+          <div class="card-title">Ready-to-Post Copy &amp; Auto-DM Flow</div>
+          <span class="pill-mode">1-Click Review</span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Scene &amp; Timecode</th><th>Visual Direction</th><th>Timed Spoken Audio</th><th>On-Screen Text Overlay</th></tr></thead>
-            <tbody>${storyboardRows || `<tr><td colspan="4" class="muted-sm">No storyboard generated.</td></tr>`}</tbody>
-          </table>
-        </div>
-        <div class="split-2" style="margin-top:12px;">
+        <div class="split-2">
           <div style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
             <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Caption Draft (Hook &amp; Save Trigger First)</div>
             <pre style="margin:0;white-space:pre-wrap;font-size:0.84rem;font-family:inherit;">${escapeHtml(nextBrief.caption_copy || "")}</pre>
             <div class="muted-xs" style="margin-top:8px;"><strong>Pinned Comment:</strong> ${escapeHtml(nextBrief.pinned_comment || "")}</div>
           </div>
           <div style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
-            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Auto-DM Flow ('${escapeHtml(nextBrief.dm_automation_spec?.trigger_word || "FIT")}') &amp; Stories</div>
+            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Auto-DM Flow ('${escapeHtml(nextBrief.dm_automation_spec?.trigger_word || "RARELINEN")}') &amp; Stories</div>
             <pre style="margin:0;white-space:pre-wrap;font-size:0.82rem;font-family:inherit;">${escapeHtml(nextBrief.dm_automation_spec?.instant_response || "")}</pre>
             ${nextBrief.story_support_plan?.frame_1 ? `<div class="muted-xs" style="margin-top:8px;"><strong>Stories Support:</strong><br>&bull; ${escapeHtml(nextBrief.story_support_plan.frame_1)}<br>&bull; ${escapeHtml(nextBrief.story_support_plan.frame_2 || "")}</div>` : ""}
           </div>
         </div>
       </div>
 
-      ${(nextBrief.pre_flight_gates || []).length ? `
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">Automatic Blocking Pre-Flight Checks</div>
-          <span class="pill-mode">System Validation</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Check</th><th>Gate Status</th><th>Automated Verification Detail</th></tr></thead>
-            <tbody>${nextBrief.pre_flight_gates.map((g) => `<tr><td><strong>${escapeHtml(g.gate)}</strong></td><td><span class="pill-mode" style="${g.status.startsWith("PASS") ? "background:#dcfce7;color:#166534;" : "background:#fef3c7;color:#92400e;"}">${escapeHtml(g.status)}</span></td><td class="muted-xs">${escapeHtml(g.detail)}</td></tr>`).join("")}</tbody>
-          </table>
-        </div>
-      </div>` : ""}
-
       <details style="border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--surface);">
-        <summary style="cursor:pointer;font-weight:700;font-size:0.88rem;color:var(--ink);">Editor Notes (Technical Framing, Business Audio License &amp; Alt Text)</summary>
-        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0;">
+        <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;color:var(--ink);">Agent Appendix (Technical Detail: Spec Matrix, Creator Shoot Shot List, Pre-Flight Gates &amp; Editor Notes)</summary>
+        ${nextBrief.product_featured ? `
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead><tr><th style="width:190px;">Brief Element</th><th>Plan for This Post</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Goal &amp; Success Metric</strong></td><td>${escapeHtml(nextBrief.goal_metric || nextBrief.success_target || "")}</td></tr>
+              <tr><td><strong>Target Customer</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || nextBrief.target_segment || "")}</td></tr>
+              <tr><td><strong>Product Focus</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
+              <tr><td><strong>Instagram Product Tags</strong></td><td>${escapeHtml(nextBrief.product_tags || "")}</td></tr>
+              <tr><td><strong>Two-Tier Format</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
+              <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+              <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+              <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
+              <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &mdash; Automated DM with direct /products/ links &amp; sizing chart</td></tr>
+              <tr><td><strong>Post Time &amp; Lead Check</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
+              <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
+              <tr><td><strong>48h Check ("Worked?")</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+              <tr><td><strong>Paid Boost Recommendation</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
+            </tbody>
+          </table>
+        </div>` : ""}
+
+        <div style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:0.86rem;">${escapeHtml(nextBrief.creator_shoot_tier_label || "Tier B: Creator Shoot Reel Shot List")}</strong>
+            <span class="pill-mode">${escapeHtml(nextBrief.pacing_spec || "Timed Script <= 2.8 w/s")}</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Scene &amp; Timecode</th><th>Visual Direction</th><th>Timed Spoken Audio</th><th>On-Screen Text Overlay</th></tr></thead>
+              <tbody>${storyboardRows || `<tr><td colspan="4" class="muted-sm">No storyboard generated.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+
+        ${(nextBrief.pre_flight_gates || []).length ? `
+        <div style="margin-top:14px;">
+          <strong style="font-size:0.86rem;display:block;margin-bottom:6px;">Automatic Blocking Pre-Flight Checks</strong>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Check</th><th>Gate Status</th><th>Automated Verification Detail</th></tr></thead>
+              <tbody>${nextBrief.pre_flight_gates.map((g) => `<tr><td><strong>${escapeHtml(g.gate)}</strong></td><td><span class="pill-mode" style="${g.status.startsWith("PASS") ? "background:#dcfce7;color:#166534;" : "background:#fef3c7;color:#92400e;"}">${escapeHtml(g.status)}</span></td><td class="muted-xs">${escapeHtml(g.detail)}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        </div>` : ""}
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 10px 0;">
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;"><div class="muted-xs">Aspect Ratio</div><strong style="font-size:0.9rem;">${escapeHtml(nextAnat.aspect_ratio || "")}</strong></div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;"><div class="muted-xs">Hook Window</div><strong style="font-size:0.88rem;">${escapeHtml(nextAnat.hook_duration || "")}</strong></div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;"><div class="muted-xs">Speech Pace</div><strong style="font-size:0.88rem;">${escapeHtml(nextAnat.pacing || "")}</strong></div>
