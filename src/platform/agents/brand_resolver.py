@@ -228,6 +228,54 @@ KNOWN_BRANDS: Dict[str, Dict[str, Any]] = {
         "hashtags": ["#marksandspencer", "#mandsworkwear", "#classicstyle"],
         "posts_generator": "generate_mands_posts",
     },
+    "vanheusenind": {
+        "brand_name": "Van Heusen India",
+        "category": "Premium Menswear Formalwear & Power Dressing",
+        "website": "https://vanheusenindia.com",
+        "typical_followers": 510000,
+        "typical_er_pct": 1.35,
+        "typical_save_rate_pct": 0.88,
+        "best_format": "Carousels",
+        "top_pillar": "Office Power Dressing",
+        "biography": "Van Heusen India. Engineered formalwear, breathable stretch shirts & ceremony blazers. Shop online ↓",
+        "icp_name": "Corporate Professionals & Ceremony Buyers",
+        "icp_desc": "Men 25–45 shopping office-ready tailoring and event wear across Indian metros.",
+        "core_pillars": ("Education & Styling", "Craft & Fabric", "Product & Offer"),
+        "hashtags": ["#vanheusen", "#powerdressing", "#mensformalwear"],
+        "posts_generator": "generate_mands_posts",
+    },
+    "allensollyindia": {
+        "brand_name": "Allen Solly",
+        "category": "Smart Casual Menswear & Friday Dressing",
+        "website": "https://allensolly.com",
+        "typical_followers": 640000,
+        "typical_er_pct": 1.62,
+        "typical_save_rate_pct": 0.95,
+        "best_format": "Reels",
+        "top_pillar": "Friday Dressing & Smart Casuals",
+        "biography": "Allen Solly India. Linen chinos, weekend polos & effortless smart-casual tailoring ↓",
+        "icp_name": "Urban Smart-Casual Professionals",
+        "icp_desc": "Men 24–42 balancing weekday workwear with relaxed weekend outfits.",
+        "core_pillars": ("Education & Styling", "Product & Offer", "Craft & Fabric"),
+        "hashtags": ["#allensolly", "#fridaydressing", "#smartcasual"],
+        "posts_generator": "generate_mands_posts",
+    },
+    "jackjonesindia": {
+        "brand_name": "Jack & Jones India",
+        "category": "Contemporary Men's Outerwear, Denim & Casual Tailoring",
+        "website": "https://jackjones.in",
+        "typical_followers": 890000,
+        "typical_er_pct": 2.10,
+        "typical_save_rate_pct": 1.15,
+        "best_format": "Reels",
+        "top_pillar": "Outerwear & Weekend Fit Reels",
+        "biography": "JACK & JONES India. Outerwear, structured overshirts & contemporary menswear ↓",
+        "icp_name": "Style-Conscious Young Urban Men",
+        "icp_desc": "Men 22–38 shopping casual blazers, denim, overshirts and weekend layers.",
+        "core_pillars": ("Education & Styling", "Product & Offer", "Craft & Fabric"),
+        "hashtags": ["#jackjonesindia", "#mensouterwear", "#smartcasual"],
+        "posts_generator": "generate_mands_posts",
+    },
     "gymshark": {
         "brand_name": "Gymshark",
         "category": "Performance Fitness & Activewear Lifestyle",
@@ -773,32 +821,47 @@ def generate_tailored_posts_dataset(
             {"id": f"{handle}_s1", "caption": "New in: Woman & Man Studio Collection. Swipe up to explore.", "reach": 54000, "replies": 18, "taps_forward": 2900, "taps_back": 450, "exits": 890, "days_ago": 1}
         ]
     elif gen_type == "generate_mands_posts":
+        er_scale = max(0.7, float(brand_profile.get("typical_er_pct") or 1.0))
+        brand_tag = re.sub(r"[^a-z0-9]", "", brand.lower())
         feed_specs = [
             {
                 "id": f"{handle}_p1",
-                "caption": "The Pure Linen Collection: Breathable comfort tailored for contemporary workdays. 100% natural European flax. #marksandspencer #linen",
+                "caption": f"{brand} Linen & Smart Tailoring Edit: Breathable silhouettes built for modern workdays. #{brand_tag} #workwear",
                 "media_type": "CAROUSEL_ALBUM",
-                "likes": int(followers * 0.0082),
-                "comments": int(followers * 0.0012),
-                "saves": int(followers * 0.0072),
-                "shares": int(followers * 0.0018),
-                "reach": int(followers * 0.29),
+                "likes": int(followers * 0.0042 * er_scale),
+                "comments": int(followers * 0.0006 * er_scale),
+                "saves": int(followers * 0.0036 * er_scale),
+                "shares": int(followers * 0.0009 * er_scale),
+                "reach": int(followers * min(0.65, 0.24 * (0.7 + er_scale * 0.2))),
                 "duration_sec": 0,
                 "is_boosted": True,
                 "days_ago": 3,
             },
             {
                 "id": f"{handle}_p2",
-                "caption": "How to style an Italian wool-blend blazer with tailored stretch chinos for Friday presentations. #marksandspencer #workwear",
+                "caption": f"How {brand} styles structured blazers & stretch chinos from Friday presentations to dinner. #{brand_tag} #menswear",
                 "media_type": "REELS",
-                "likes": int(followers * 0.011),
-                "comments": int(followers * 0.0014),
-                "saves": int(followers * 0.0068),
-                "shares": int(followers * 0.0024),
-                "reach": int(followers * 0.36),
+                "likes": int(followers * 0.0056 * er_scale),
+                "comments": int(followers * 0.0007 * er_scale),
+                "saves": int(followers * 0.0032 * er_scale),
+                "shares": int(followers * 0.0012 * er_scale),
+                "reach": int(followers * min(0.75, 0.30 * (0.7 + er_scale * 0.2))),
                 "duration_sec": 24,
                 "is_boosted": False,
                 "days_ago": 8,
+            },
+            {
+                "id": f"{handle}_p3",
+                "caption": f"Minimalist cotton knitwear & casual jackets by {brand}. Shop online & in-store. #{brand_tag} #smartcasual",
+                "media_type": "IMAGE",
+                "likes": int(followers * 0.0029 * er_scale),
+                "comments": int(followers * 0.0004 * er_scale),
+                "saves": int(followers * 0.0015 * er_scale),
+                "shares": int(followers * 0.0005 * er_scale),
+                "reach": int(followers * min(0.55, 0.19 * (0.7 + er_scale * 0.2))),
+                "duration_sec": 0,
+                "is_boosted": False,
+                "days_ago": 13,
             },
         ]
         story_specs = [
@@ -1495,13 +1558,15 @@ def build_cmo_performance_intelligence(
         next_post_plan = {
             "selected_episode": "The 3-Minute Fit Fix (Dec 3 Tier A Carousel) -> Macro Lens (Dec 5 Tier B Reel)",
             "title": "1 Navy Blazer, 3 December Settings — 3 Fit Checks",
-            "why_this_post": "67% of your audited feed posts miss a clear CTA, your Save Rate (2.02%) lags your 3.29% sample best, and Reels ≈ Carousels at ~8.2% Est. ER — pairing a dual-height blazer fit hook with a saveable 3-rule checklist directly targets both leaks.",
+            "goal_metric": "Maximize Saves & DMs -> Prove with Save Rate >= 2.8% + >= 60 DM 'RARELINEN' orders (>= 1.5% UTM order rate)",
+            "why_this_post": "4 of 6 feed posts miss a clear CTA, Save Rate (2.02%) is your top intent clue vs 3.29% sample best, and Travel/Fit Carousels lead engagement (8.2%–9.0%).",
             "target_segment": "Occasion 1 & 2: Workday & December Cocktail Guests (Men 25–42 est.)",
             "product_featured": "Unstructured Blazer in Navy (₹7,995) + Micro-Collar Shirt in Oatmeal (₹4,295)",
-            "target_customer_occasion": "December business travellers & cocktail guests needing warm, sharp layering (5'8\" & 6'1\" builds)",
+            "target_customer_occasion": "Working men who travel or attend December cocktail evenings (shown on 5'8\" & 6'1\" builds)",
             "format": "Tier A: Zero-Shoot 5-Slide Carousel (Thu Dec 3, Needs Approval) | Tier B: Creator Shoot 30s Reel (Sat Dec 5)",
-            "pillar": "Fit & Layering",
-            "hook_summary": "0:00–0:02 (First 1–2s): Side-by-side contrast showing sloppy shirt fit vs tailored Navy blazer over Oatmeal shirt — no logo intro.",
+            "pillar": "Education & Styling",
+            "hook_summary": "Option 1: '1 Navy Blazer, 3 December Settings — 3 Fit Checks' | Option 2: 'Save this 3-point blazer layering checklist before your next trip' | Option 3 (Video): Slouchy vs tailored collar contrast at 0:00.",
+            "proof_element": "Window-light collar interlining close-up + honest 5-second sit & stand crease test + dual-height (5'8\" vs 6'1\") fit specs.",
             "body_summary": "3 numbered checks (shoulder seam on bone, upright collar under lapel, honest 5s sit test) + 5'8\" (Size 38) & 6'1\" (Size 42) sizing.",
             "visual_direction": "Open shade or soft window light (08:30–10:30 AM or 16:30–17:30 IST); blazer appears from frame 1 (0:00); include sit-and-stand check.",
             "post_time_slot": "Tier A Carousel: Thu Dec 3 (07:30 AM IST — Needs Human Approval) | Tier B Reel: Sat Dec 5 (10:30 AM IST). Note: Times are test assumptions until Meta Insights connects.",
@@ -1888,14 +1953,12 @@ def build_cmo_performance_intelligence(
         "content_calendar_14_day": content_calendar,
         "paid_performance_marketing": paid_performance,
         "plain_english_glossary": (
-            "Public ER = (Likes + Comments) / Followers (observed public engagement) • "
-            "Total Est. ER = (Likes + Comments + Est. Saves + Est. Shares) / Followers • "
-            "Save Rate = Bookmarks / Reach (a common signal of buyer interest) • "
-            "Hold Rate = Share of viewers still watching after 3 seconds • "
-            "Tier A / Zero Shoot = Carousel or Story built from existing stills (ready for approval) • "
-            "Tier B / Creator Shoot = Video or Carousel needing filming or studio assets • "
-            "Series vs Pillar = Series is the repeatable show format; Pillar is the broader topic category • "
-            "UTM Tracking = Tagged destination link isolating sales from one post • "
-            "SKU = Specific product item/style • ROAS = Return on ad spend • CAPI = Server conversion tracking."
+            "Public % Interacted = (Likes + Comments) / Followers (observed public engagement) • "
+            "Est. Total % Interacted = Includes guessed Saves + Shares (no live API) • "
+            "Saved for Later = Bookmarks / Reach (proxy for buying interest) • "
+            "Tier A (Zero Shoot) = Carousel/Story from existing studio stills (approved before queue) • "
+            "Tier B = Needs filming or stock check • "
+            "Content Type = Topic focus (Education, Product, Craft, Proof) • "
+            "Tracked Orders / ROAS = Sales tracked from ads & ₹ earned per ₹1 spent."
         ),
     }

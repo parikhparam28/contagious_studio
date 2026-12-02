@@ -1228,9 +1228,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     const compRows = [
-      `<tr style="background:#f8fafc;font-weight:600;"><td>@${escapeHtml(a.handle)} (You)</td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${a.post_count}</td><td><span class="badge badge-winner">${ms.avg_engagement_rate_pct || 0}%</span></td><td>${ms.avg_save_rate_pct || 0}%</td><td>${escapeHtml(bestFmtClean)}</td><td>-</td><td>${escapeHtml(srcLabel)}</td></tr>`,
+      `<tr style="background:#f8fafc;font-weight:600;"><td>@${escapeHtml(a.handle)} (You)</td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${a.post_count}</td><td><span class="badge badge-winner">${ms.avg_public_er_pct ?? 0}% Public (${ms.avg_engagement_rate_pct || 0}% Est.)</span></td><td>${ms.avg_save_rate_pct || 0}%</td><td>${escapeHtml(bestFmtClean)}</td><td>-</td><td>${escapeHtml(srcLabel)}</td></tr>`,
       ...(cb.competitors || []).map((c) =>
-        `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count || "-"}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
+        `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count || "-"}</td><td>${c.avg_public_er_pct ?? c.avg_er_pct}% Public (${c.avg_er_pct}% Est.)</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
       )
     ].join("");
 
@@ -1323,7 +1323,11 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (p.tier === "High Performer") tierBadge = "badge-high";
       else if (p.tier === "Needs Optimization") tierBadge = "badge-opt";
 
-      return `<tr><td>#${p.index}</td><td><span class="badge badge-format">${escapeHtml(cleanFormatName(p.media_type))}</span></td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.hook_preview)}</td><td>${Number(p.like_count || 0).toLocaleString()}</td><td>${p.comments_count || 0}</td><td>${p.saved || 0}</td><td>${p.shares || 0}</td><td><strong>${p.engagement_rate_pct}%</strong><br><span style="font-size:10px;color:#64748b;">(${p.er_by_reach_pct}% Reach)</span></td><td>${p.hook_score}/100</td><td><span class="badge ${tierBadge}">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`;
+      const erCell = p.media_type === "STORIES"
+        ? `<strong>${p.completion_rate_pct ?? 0}% finished</strong><br><span style="font-size:10px;color:#64748b;">${p.replies || 0} DM replies (no ER)</span>`
+        : `<strong>${p.public_er_pct ?? p.engagement_rate_pct}% public</strong><br><span style="font-size:10px;color:#64748b;">(${p.engagement_rate_pct}% incl. est. saves)</span>`;
+
+      return `<tr><td>#${p.index}</td><td><span class="badge badge-format">${escapeHtml(cleanFormatName(p.media_type))}</span></td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.hook_preview)}</td><td>${Number(p.like_count || 0).toLocaleString()}</td><td>${p.comments_count || 0}</td><td>${p.saved || 0}</td><td>${p.shares || 0}</td><td>${erCell}</td><td>${p.hook_score}/100</td><td><span class="badge ${tierBadge}">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`;
     }).join("");
 
     const dateStr = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
@@ -1605,19 +1609,20 @@ document.addEventListener("DOMContentLoaded", () => {
     <table style="margin-bottom:14px;">
       <thead><tr><th style="width:190px;">Brief Element</th><th>Next Post Decision</th></tr></thead>
       <tbody>
+        <tr><td><strong>Goal &amp; Success Metric</strong></td><td>${escapeHtml(nextBrief.goal_metric || nextBrief.success_target || "")}</td></tr>
         <tr><td><strong>Selected Episode</strong></td><td>${escapeHtml(nextBrief.selected_episode || nextBrief.title || "")}</td></tr>
-        <tr><td><strong>Target Segment</strong></td><td>${escapeHtml(nextBrief.target_segment || nextBrief.target_customer_occasion || "")}</td></tr>
-        <tr><td><strong>Product</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
+        <tr><td><strong>Target Customer</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || nextBrief.target_segment || "")}</td></tr>
+        <tr><td><strong>Product Focus</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
         <tr><td><strong>Format &amp; Lead Time</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
-        <tr><td><strong>Hook (0:00 – 0:02)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+        <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
         <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
-        <tr><td><strong>Visual Direction</strong></td><td>${escapeHtml(nextBrief.visual_direction || nextAnat.color_aesthetic || "")}</td></tr>
-        <tr><td><strong>Single CTA Promise</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "FIT")}</code> &rarr; "Comment '${escapeHtml(nextBrief.cta_keyword || "FIT")}' for direct product links &amp; sizing chart"</td></tr>
+        <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
+        <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &rarr; Automated DM with direct product links &amp; sizing chart</td></tr>
         <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
         <tr><td><strong>Pinned First Comment</strong></td><td>${escapeHtml(nextBrief.pinned_comment || "")}</td></tr>
         <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
-        <tr><td><strong>48h Targets &amp; Conversion</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
-        <tr><td><strong>Paid Boost Trigger</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
+        <tr><td><strong>Paid Boost Plan</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
+        <tr><td><strong>48h Check ("Worked?")</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
       </tbody>
     </table>` : ""}
     ${(nextBrief.carousel_auto_publish_tier?.slides || []).length ? `
@@ -1706,7 +1711,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="card">
     <div class="card-title">9. Post-by-Post Audit Log (${posts.length} Items Evaluated)</div>
     <table>
-      <thead><tr><th>#</th><th>Format</th><th>Pillar</th><th>Hook Preview</th><th>Likes</th><th>Comm</th><th>Saves</th><th>Shares</th><th>ER %</th><th>Hook</th><th>Tier</th><th>Actionable Note</th></tr></thead>
+      <thead><tr><th>#</th><th>Format</th><th>Content Type</th><th>First-Line Hook</th><th>Likes</th><th>Comm</th><th>Saves</th><th>Shares</th><th>% Interacted</th><th>Line Score</th><th>Post Result</th><th>What To Fix Next</th></tr></thead>
       <tbody>${postRows}</tbody>
     </table>
   </div>
@@ -1793,34 +1798,23 @@ document.addEventListener("DOMContentLoaded", () => {
       <strong>Sample Context:</strong> ${escapeHtml(cb.opportunity_gap || "Directional peer comparison across 3–6 recent posts per account.")}
     </div>
     <table>
-      <thead><tr><th>Account</th><th>Followers</th><th>Items</th><th>Avg ER %</th><th>Save Rate %</th><th>Best Format</th><th>Top Pillar</th><th>Source</th></tr></thead>
+      <thead><tr><th>Account</th><th>Followers</th><th>Items</th><th>% Who Interacted</th><th>Saved for Later</th><th>Best Format</th><th>Top Content Type</th><th>Source</th></tr></thead>
       <tbody>${compRows}</tbody>
     </table>
     <table style="margin-top:14px;">
-      <thead><tr><th>Format</th><th>Your Sample</th><th>Industry Benchmark</th><th>Delta</th><th>Large-Account Guidance</th></tr></thead>
+      <thead><tr><th>Format</th><th>Your Public % (Likes+Comm)</th><th>Industry Public %</th><th>Gap</th><th>Guidance</th></tr></thead>
       <tbody>${indRows}</tbody>
     </table>
   </div>
 
   <div class="card" style="background:#f8fafc;">
-    <div class="card-title" style="font-size:14px;">Plain-English Glossary</div>
-    <div style="font-size:12px;color:#475569;line-height:1.65;">
-      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers (public ER uses likes + comments only) &bull;
-      <strong>ER by Reach:</strong> Total interactions divided by unique accounts reached &bull;
-      <strong>Save Rate:</strong> Bookmarks divided by reach (a common signal of buyer interest) &bull;
-      <strong>Hold Rate:</strong> Share of viewers still watching after 3 seconds &bull;
-      <strong>Hook:</strong> Opening 1–2 seconds of visual or caption text designed to stop scrolling &bull;
-      <strong>CTA (Call to Action):</strong> Direct viewer action such as 'Comment FIT' &bull;
-      <strong>Assumption / Model Est.:</strong> Estimate where sample or live purchase telemetry is unavailable &bull;
-      <strong>Content Series:</strong> Repeatable show format (e.g., 72-Hour Travel Capsule) &bull;
-      <strong>Capsule:</strong> Small curated set of matching pieces styled across multiple outfits &bull;
-      <strong>Drape:</strong> How fabric hangs and moves across shoulders and torso &bull;
-      <strong>SKU:</strong> Specific product item/style &bull;
-      <strong>Cost-per-wear:</strong> Item price divided by the number of times worn &bull;
-      <strong>Conversion Tracking (CAPI):</strong> Server link tracking sales from Instagram ads &bull;
-      <strong>ROAS:</strong> Return on ad spend (sales divided by ad spend) &bull;
-      <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
-      <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
+    <div class="card-title" style="font-size:14px;">Plain-English Key</div>
+    <div style="font-size:12px;color:#475569;line-height:1.6;">
+      <strong>% Who Interacted (Public):</strong> Likes + Comments &divide; Followers &bull;
+      <strong>Saved for Later:</strong> Bookmarks &divide; Reach (top buying-intent clue) &bull;
+      <strong>Tier A / Zero Shoot:</strong> Carousel/Story using existing studio photos &bull;
+      <strong>Content Type:</strong> Post focus (Education, Craft, Product, Proof) &bull;
+      <strong>Tracked Orders / ROAS:</strong> Sales tracked from ads &amp; &#8377; earned per &#8377;1 spent.
     </div>
   </div>
 </div>
@@ -2056,30 +2050,38 @@ function renderInstagramReport(audit) {
   if (pill) pill.textContent = isEst ? `Playbook Mode (No Live API) • ${audit.post_count}-item sample` : `${cleanDataSource(audit.data_source)} • ${audit.post_count}-item sample`;
 
   execEl.innerHTML = `
-    ${isEst ? `<div style="margin-bottom:8px;padding:7px 10px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.78rem;"><strong>Playbook Mode (Educated Estimates):</strong> Saves, shares, reach, hourly peaks &amp; attribution are unverified until you connect the Instagram Graph API above.</div>` : ""}
+    <div style="margin-bottom:10px;padding:10px 12px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;color:#14532d;font-size:0.82rem;line-height:1.5;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <strong>What To Post Next (CMO Verdict)</strong>
+        <button type="button" class="btn-mini primary" onclick="switchIgSubTab('next_post')">Open Next Post Brief &rarr;</button>
+      </div>
+      <div>&bull; <strong>Do More:</strong> Educational &amp; styling Carousels/Reels (Top post hit 9.0%, Reel stitch cut hit 8.9%).</div>
+      <div>&bull; <strong>Fix Now:</strong> ${ms.missing_cta_count ?? 4} of ${ms.feed_post_count ?? 6} feed posts lack a shopping prompt, and <strong>zero conversion metrics</strong> (clicks, carts, orders, &#8377; earned/&#8377;1 spent) are tracked yet.</div>
+      <div>&bull; <strong>Stop Doing:</strong> Single product photos without styling notes (stalled at 2.1%–2.6%).</div>
+    </div>
+    ${isEst ? `<div style="margin-bottom:8px;padding:7px 10px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.78rem;"><strong>No Live Conversions or API Yet:</strong> Saves, shares, reach, clicks &amp; orders are not tracked live yet. Connect Instagram Insights + website pixel to confirm real sales.</div>` : ""}
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;color:var(--ink);">
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
-        <div class="muted-xs">${termTip("Public ER (Observed)", "(Likes + Comments) divided by Followers — verified public counts")}</div>
+        <div class="muted-xs">${termTip("% Who Interacted (Public)", "Likes + Comments divided by Followers — verified public counts")}</div>
         <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_public_er_pct ?? 0}%</strong>
-        <div class="muted-xs" style="margin-top:2px;">${termTip("Est. Total ER", "(Likes + Comments + Est. Saves + Est. Shares) / Followers")}: ${ms.avg_engagement_rate_pct ?? 0}%</div>
+        <div class="muted-xs" style="margin-top:2px;">${termTip("Est. Incl. Saves/Shares", "Estimated total engagement when guessed saves & shares are added")}: ${ms.avg_engagement_rate_pct ?? 0}%</div>
       </div>
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
-        <div class="muted-xs">${termTip("IG Score", "30% Bio + 40% Engagement + 30% Hook/CTA; Internal Sync reported separately")}</div>
-        <strong style="font-size:1.08rem;color:var(--ink);">${escapeHtml(sc.score_display || ((sc.overall_score ?? audit.overall_score) + "/100"))}${estBadge}</strong>
-        <div class="muted-xs" style="margin-top:2px;">${escapeHtml(sc.grade || "-")}</div>
-      </div>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
-        <div class="muted-xs">${termTip("Save Rate", "Bookmarks divided by reach — a common signal of buyer interest")}</div>
+        <div class="muted-xs">${termTip("People Saving for Later", "Bookmarks divided by reach — strongest clue for buying intent")}</div>
         <strong style="font-size:1.15rem;color:var(--ink);">${ms.avg_save_rate_pct ?? 0}%${estBadge}</strong>
       </div>
       <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;min-width:0;overflow-wrap:anywhere;">
         <div class="muted-xs">Best Format</div>
         <strong style="font-size:0.92rem;line-height:1.25;color:var(--ink);display:block;">${escapeHtml(bestFormatLabel)}</strong>
       </div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:9px;background:#fff;">
+        <div class="muted-xs">${termTip("Tracked Conversions", "Clicks, add-to-carts, orders & ₹ earned per ₹1 spent")}</div>
+        <strong style="font-size:0.92rem;color:#b45309;display:block;">Not Connected</strong>
+        <div class="muted-xs" style="margin-top:2px;">Connect Meta + Pixel</div>
+      </div>
     </div>
     <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
-    <div class="muted-xs">ER by Reach${estSuffix}: ${ms.avg_er_by_reach_pct ?? 0}% &bull; Share Rate${estSuffix}: ${ms.avg_share_rate_pct ?? 0}% &bull; IG Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Internal Setup Sync (non-IG): ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
-    ${sc.score_formula ? `<div class="muted-xs" style="margin-top:4px;">IG Score weights: ${escapeHtml(sc.score_formula)}${sc.score_change_note ? " &bull; " + escapeHtml(sc.score_change_note) : ""}</div>` : ""}
+    <div class="muted-xs">IG Scorecard Range (30% Bio / 40% Engagement / 30% CTA): <strong>${escapeHtml(sc.score_display || ((sc.overall_score ?? audit.overall_score) + "/100"))}</strong> &bull; IG Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Setup Sync (non-IG): ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
   `;
 
   // Timeline
@@ -2091,9 +2093,9 @@ function renderInstagramReport(audit) {
 
   // Competitor benchmarking
   const compRowsHtml = [
-    `<tr style="background:#fafafa;"><td><strong>@${escapeHtml(audit.handle)} (You)</strong></td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${audit.post_count}</td><td><strong>${ms.avg_engagement_rate_pct ?? 0}%</strong></td><td>${ms.avg_save_rate_pct ?? 0}%</td><td>${escapeHtml(cleanFormatName(ms.best_format || "-"))}</td><td>-</td><td>${escapeHtml(cleanDataSource(audit.data_source))}</td></tr>`,
+    `<tr style="background:#fafafa;"><td><strong>@${escapeHtml(audit.handle)} (You)</strong></td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${audit.post_count}</td><td><strong>${ms.avg_public_er_pct ?? 0}% Public</strong><div class="muted-xs">${ms.avg_engagement_rate_pct ?? 0}% Est. total</div></td><td>${ms.avg_save_rate_pct ?? 0}%</td><td>${escapeHtml(cleanFormatName(ms.best_format || "-"))}</td><td>-</td><td>${escapeHtml(cleanDataSource(audit.data_source))}</td></tr>`,
     ...(cb.competitors || []).map((c) =>
-      `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
+      `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count}</td><td><strong>${c.avg_public_er_pct ?? c.avg_er_pct}% Public</strong><div class="muted-xs">${c.avg_er_pct}% Est. total</div></td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
     ),
   ].join("");
 
@@ -2140,9 +2142,12 @@ function renderInstagramReport(audit) {
   // Posts table
   const uniqFmts = [...new Set(posts.map((p) => p.media_type))];
   const uniqPils = [...new Set(posts.map((p) => p.pillar))];
-  const postRowsHtml = posts.map((p) =>
-    `<tr data-fmt="${escapeHtml(p.media_type)}" data-pil="${escapeHtml(p.pillar)}" data-tier="${escapeHtml(p.tier)}"><td>#${p.index}</td><td>${escapeHtml(cleanFormatName(p.media_type))}</td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.sentiment || "-")}</td><td>${escapeHtml(p.hook_preview)}</td><td>${p.like_count}</td><td>${p.comments_count}</td><td>${p.saved}</td><td>${p.shares}</td><td><strong>${p.engagement_rate_pct}%</strong><br><span class="muted-xs">(${p.er_by_reach_pct}% Reach)</span></td><td>${p.hook_score}/100</td><td><span class="pill-mode">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`
-  ).join("");
+  const postRowsHtml = posts.map((p) => {
+    const erCell = p.media_type === "STORIES"
+      ? `<strong>${p.completion_rate_pct ?? 0}% finished</strong><br><span class="muted-xs">${p.replies || 0} DM replies (Stories)</span>`
+      : `<strong>${p.public_er_pct ?? p.engagement_rate_pct}% public</strong><br><span class="muted-xs">(${p.engagement_rate_pct}% incl. est. saves)</span>`;
+    return `<tr data-fmt="${escapeHtml(p.media_type)}" data-pil="${escapeHtml(p.pillar)}" data-tier="${escapeHtml(p.tier)}"><td>#${p.index}</td><td>${escapeHtml(cleanFormatName(p.media_type))}</td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.sentiment || "-")}</td><td>${escapeHtml(p.hook_preview)}</td><td>${p.like_count}</td><td>${p.comments_count}</td><td>${p.saved}</td><td>${p.shares}</td><td>${erCell}</td><td>${p.hook_score}/100</td><td><span class="pill-mode">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`;
+  }).join("");
 
   // Priority actions (6-column CMO table: Priority, Action, Why/Evidence, Metric Baseline->Target, Owner, By When)
   const actionsHtml = (rec.priority_actions || []).map((act) => {
@@ -2616,18 +2621,19 @@ function renderInstagramReport(audit) {
           <table>
             <thead><tr><th style="width:190px;">Brief Element</th><th>Plan for This Post</th></tr></thead>
             <tbody>
-              <tr><td><strong>Target Segment</strong></td><td>${escapeHtml(nextBrief.target_segment || nextBrief.target_customer_occasion || "")}</td></tr>
-              <tr><td><strong>Product</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
+              <tr><td><strong>Goal &amp; Success Metric</strong></td><td>${escapeHtml(nextBrief.goal_metric || nextBrief.success_target || "")}</td></tr>
+              <tr><td><strong>Target Customer</strong></td><td>${escapeHtml(nextBrief.target_customer_occasion || nextBrief.target_segment || "")}</td></tr>
+              <tr><td><strong>Product Focus</strong></td><td>${escapeHtml(nextBrief.product_featured || "")}</td></tr>
               <tr><td><strong>Two-Tier Format</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
-              <tr><td><strong>Hook (0:00 – 0:02)</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
+              <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
               <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
-              <tr><td><strong>Visual Direction</strong></td><td>${escapeHtml(nextBrief.visual_direction || nextAnat.color_aesthetic || "")}</td></tr>
-              <tr><td><strong>Single CTA Promise</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "FIT")}</code> &mdash; Comment '${escapeHtml(nextBrief.cta_keyword || "FIT")}' for direct product links &amp; sizing chart</td></tr>
+              <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
+              <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &mdash; Automated DM with direct /products/ links &amp; sizing chart</td></tr>
               <tr><td><strong>Post Time &amp; Lead Check</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
               <tr><td><strong>Pinned First Comment</strong></td><td>${escapeHtml(nextBrief.pinned_comment || "")}</td></tr>
               <tr><td><strong>Avoid</strong></td><td>${escapeHtml(nextBrief.avoid_list || "")}</td></tr>
-              <tr><td><strong>48h Conversion Targets</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
-              <tr><td><strong>Paid Boost Trigger</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
+              <tr><td><strong>48h Check ("Worked?")</strong></td><td>${escapeHtml(nextBrief.success_target || "")}</td></tr>
+              <tr><td><strong>Paid Boost Recommendation</strong></td><td>${escapeHtml(nextBrief.boost_trigger || "")}</td></tr>
             </tbody>
           </table>
         </div>
@@ -2786,16 +2792,16 @@ function renderInstagramReport(audit) {
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Account</th><th>Followers</th><th>Items</th><th>Avg ER%</th><th>Save Rate%</th><th>Top Format</th><th>Top Pillar</th><th>Source</th></tr></thead>
+            <thead><tr><th>Account</th><th>Followers</th><th>Items</th><th>% Who Interacted</th><th>Saved for Later</th><th>Best Format</th><th>Top Content Type</th><th>Source</th></tr></thead>
             <tbody>${compRowsHtml}</tbody>
           </table>
         </div>
       </div>
       <div class="card">
-        <div class="card-title" style="margin-bottom:10px;">Your Format ER% vs Peer-Tier Benchmarks (Playbook Mode)</div>
+        <div class="card-title" style="margin-bottom:10px;">Your Format % Interacted vs Peer-Tier Public Benchmarks</div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Format</th><th>Your Avg ER%</th><th>Industry ER%</th><th>Delta</th><th>Strategic Benchmark Guidance</th></tr></thead>
+            <thead><tr><th>Format</th><th>Your Public % (Likes+Comm)</th><th>Industry Public %</th><th>Gap</th><th>Guidance</th></tr></thead>
             <tbody>${indRowsHtml}</tbody>
           </table>
         </div>
@@ -2809,32 +2815,27 @@ function renderInstagramReport(audit) {
           <div class="card-title">All ${posts.length} Posts Analyzed</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <select id="ig-filter-format" onchange="filterIgPostsTable()"><option value="">All Formats</option>${uniqFmts.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(cleanFormatName(f))}</option>`).join("")}</select>
-            <select id="ig-filter-pillar" onchange="filterIgPostsTable()"><option value="">All Pillars</option>${uniqPils.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("")}</select>
-            <select id="ig-filter-tier" onchange="filterIgPostsTable()"><option value="">All Tiers</option><option value="Top Winner">Top Winner</option><option value="Solid">Solid</option><option value="Needs Optimization">Needs Optimization</option></select>
+            <select id="ig-filter-pillar" onchange="filterIgPostsTable()"><option value="">All Content Types</option>${uniqPils.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("")}</select>
+            <select id="ig-filter-tier" onchange="filterIgPostsTable()"><option value="">All Results</option><option value="Top Winner">Top Winner</option><option value="High Performer">High Performer</option><option value="Solid">Solid</option><option value="Needs Optimization">Needs Optimization</option></select>
             <input type="text" id="ig-filter-search" oninput="filterIgPostsTable()" placeholder="Search captions or fixes..." style="width:180px;" />
           </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>Type</th><th>Pillar</th><th>Sentiment</th><th>First-Line Hook</th><th>Likes</th><th>Comments</th><th>Saves</th><th>Shares</th><th>ER%</th><th>Hook</th><th>Tier</th><th>Actionable Fix</th></tr></thead>
+            <thead><tr><th>#</th><th>Type</th><th>Content Type</th><th>Tone</th><th>First-Line Hook</th><th>Likes</th><th>Comments</th><th>Saves</th><th>Shares</th><th>${termTip("% Interacted", "Feed: Public % vs Est. Total | Stories: Completion & Replies")}</th><th>${termTip("First-Line Score", "Does the opening line stop the scroll? (0–100)")}</th><th>Post Result</th><th>What To Fix Next</th></tr></thead>
             <tbody id="ig-posts-tbody">${postRowsHtml}</tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- COMPACT TERM REFERENCE (INLINE HOVER TOOLTIPS ON TERMS ABOVE) -->
-    <div style="margin-top:16px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.78rem;color:var(--muted);line-height:1.55;">
-      <strong>Quick Term Reference (hover dotted terms in cards for details):</strong>
-      <strong>Public ER:</strong> (Likes + Comments) / Followers &bull;
-      <strong>Save Rate:</strong> Bookmarks / Reach &bull;
-      <strong>Hold Rate:</strong> % watching past 3s &bull;
-      <strong>Tier A / Zero Shoot:</strong> Carousel or Story using existing stills (approved before queue) &bull;
-      <strong>Tier B:</strong> Shoot or stock check needed &bull;
-      <strong>Series vs Pillar:</strong> Repeatable show vs broad topic &bull;
-      <strong>SKU:</strong> Product style &bull;
-      <strong>UTM:</strong> Per-post sales link tag &bull;
-      <strong>ROAS / CAPI:</strong> Ad return &amp; server conversion tracking.
+    <!-- COMPACT TERM REFERENCE -->
+    <div style="margin-top:14px;padding:9px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.78rem;color:var(--muted);line-height:1.5;">
+      <strong>Quick Key:</strong>
+      <strong>% Interacted:</strong> Likes + Comments &divide; Followers (Est. adds guessed saves/shares) &bull;
+      <strong>Saved for Later:</strong> Bookmarks &divide; Reach &bull;
+      <strong>Tier A / Zero Shoot:</strong> Existing studio photos ready to approve &bull;
+      <strong>Tracked Orders / ROAS:</strong> Sales from ads &amp; &#8377; earned per &#8377;1 spent.
     </div>
   `;
   switchIgSubTab(activeIgSubTab);

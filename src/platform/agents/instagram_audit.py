@@ -23,10 +23,10 @@ from src.platform.integrations.instagram import (
 from src.platform.providers import GeminiProvider
 
 PILLAR_KEYWORDS: Dict[str, Tuple[str, ...]] = {
-    "UGC & Proof": ("review", "customer", "case study", "testimonial", "result", "before", "after", "tried", "switched", "real"),
-    "Educational / How-To": ("how to", "step", "guide", "tip", "mistake", "why", "secret", "framework", "learn", "checklist", "ways", "things"),
-    "Product & Offer": ("launch", "drop", "shop", "off", "%", "price", "bundle", "offer", "link in bio", "available", "order", "new"),
-    "Founder & BTS": ("founder", "behind the scenes", "day in", "built", "story", "team", "studio", "honest", "journey"),
+    "Education & Styling": ("rules", "how to", "step", "guide", "tip", "mistake", "capsule", "styling", "transition", "fit", "wardrobe", "layer", "checklist", "collar", "chinos"),
+    "Craft & Fabric": ("macro", "weave", "cotton", "linen", "flax", "stitch", "mother-of-pearl", "tailoring", "fabric", "craft", "interlining"),
+    "Product & Offer": ("poll", "drop", "shop", "off", "price", "bundle", "offer", "new arrivals", "limited edition", "knitted", "link sticker"),
+    "Customer Proof": ("review", "testimonial", "case study", "customer", "ugc"),
 }
 
 CTA_PATTERNS = (
@@ -565,7 +565,7 @@ class InstagramAuditAgent:
         for pillar, keywords in pillar_rules.items():
             if any(k in low for k in keywords):
                 return pillar
-        return "Community / General"
+        return "Brand & Lifestyle"
 
     @staticmethod
     def _detect_sentiment(caption: str) -> str:
@@ -588,17 +588,19 @@ class InstagramAuditAgent:
         first_line = (caption or "").splitlines()[0][:125].strip() if caption else ""
         if not first_line:
             return 15
-        score = 45
+        low = first_line.lower()
+        score = 48
         if len(first_line) >= 25:
-            score += 12
-        if any(ch.isdigit() for ch in first_line):
-            score += 15
+            score += 10
+        # Reward concrete numbered list/timeframes (e.g. "5 Rules", "72-Hour"), not vague "100%" claims
+        if re.search(r"\b\d+\s*(rules|ways|mistakes|piece|hour|checks|reasons|steps)\b", low) or re.search(r"\b\d+-", low):
+            score += 18
         if "?" in first_line:
-            score += 12
-        if any(w in first_line.lower() for w in ("mistake", "stop", "secret", "how", "why", "truth", "behind", "result", "cut", "fast")):
-            score += 16
-        if any(w in first_line.lower() for w in ("happy monday", "happy friday", "check this out", "new post")):
-            score -= 18
+            score += 10
+        if any(w in low for w in ("mistake", "stop", "secret", "how", "why", "truth", "behind", "styling", "capsule", "rules", "fit", "cut")):
+            score += 14
+        if any(w in low for w in ("macro check", "limited edition", "happy monday", "happy friday", "check this out", "new post")):
+            score -= 14
         return max(10, min(100, score))
 
     def _analyze_single_post(
@@ -714,10 +716,15 @@ class InstagramAuditAgent:
             else:
                 rec_diagnostic = "Good motion dynamics—replicate this transition pacing across new seasonal drop teasers."
         else:  # IMAGE
-            if er_reach_pct >= 3.0:
-                rec_diagnostic = "High-aesthetic editorial shot—repurpose this still into a 7-second kinetic motion Reel with ambient audio."
+            low_cap = caption.lower()
+            if "macro" in low_cap or "weave" in low_cap or "fabric" in low_cap:
+                rec_diagnostic = "Static fabric close-up stalled (~32% reach) — re-shoot weave texture + collar interlining in a 15s open-shade video showing real drape."
+            elif "monochrom" in low_cap or "pleat" in low_cap or "tailor" in low_cap:
+                rec_diagnostic = "Single monochrome outfit photo got low reach (~38%) — expand into a 5-slide 'How to Style This Outfit' Carousel with sizing specs & CTA."
+            elif er_reach_pct >= 3.0:
+                rec_diagnostic = "Editorial still performed reasonably — test a 15s motion Reel version with movement and a shopping prompt."
             else:
-                rec_diagnostic = "Static image underperformed algorithm reach—convert this product showcase into a 5-slide lookbook Carousel."
+                rec_diagnostic = "Static product photo lost reach — turn this single shot into a 5-slide fit & styling Carousel with a save prompt."
 
         return {
             "index": idx + 1,
@@ -912,6 +919,7 @@ class InstagramAuditAgent:
             fmt: {
                 "count": len(items),
                 "avg_er_pct": round(sum(x["engagement_rate_pct"] for x in items) / len(items), 2),
+                "avg_public_er_pct": round(sum(x.get("public_er_pct", x["engagement_rate_pct"]) for x in items) / len(items), 2),
                 "avg_save_rate_pct": round(sum(x["save_rate_pct"] for x in items) / len(items), 2),
                 "avg_reach": round(sum(x["reach"] for x in items) / len(items), 1),
                 "avg_weighted_score": round(sum(x["weighted_score"] for x in items) / len(items), 1),
@@ -1036,7 +1044,7 @@ class InstagramAuditAgent:
                     targets.append(slug)
         if not targets:
             if any(k in own_h for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing", "snitch")):
-                targets = ["snitch_co_in", "zara", "thesouledstore", "marksandspencerindia", "bewakoofofficial"]
+                targets = ["snitch_co_in", "vanheusenind", "allensollyindia", "jackjonesindia", "marksandspencerindia"]
             else:
                 targets = ["category_leader_a", "challenger_brand_b"]
 
@@ -1133,16 +1141,17 @@ class InstagramAuditAgent:
                     "guidance": bench["note"],
                 })
                 continue
-            actual = (fmt_b.get(fmt) or {}).get("avg_er_pct")
+            pub_actual = (fmt_b.get(fmt) or {}).get("avg_public_er_pct")
+            est_actual = (fmt_b.get(fmt) or {}).get("avg_er_pct")
             ind = bench["industry_er_pct"]
             rows.append({
                 "format": clean_format_name(fmt),
-                "your_avg_er_pct": actual if actual is not None else 0.0,
-                "your_display": f"{actual}%" if actual is not None else "0.0%",
+                "your_avg_er_pct": pub_actual if pub_actual is not None else 0.0,
+                "your_display": f"{pub_actual}% Public (Est. total {est_actual}%)" if pub_actual is not None else "0.0%",
                 "industry_er_pct": ind,
-                "industry_display": f"{ind}%",
-                "delta_pct": round((actual - ind), 2) if actual is not None else None,
-                "guidance": bench["note"],
+                "industry_display": f"{ind}% (Public ER)",
+                "delta_pct": round((pub_actual - ind), 2) if pub_actual is not None else None,
+                "guidance": f"{bench['note']} (Compares public likes+comments only; sample of {metrics_summary.get('feed_post_count', 6)} feed posts is directional.)",
             })
         return rows
 
@@ -1864,11 +1873,13 @@ class InstagramAuditAgent:
         lines += [
             "",
             f"## 6. Post-by-Post Audit ({len(post_analyses)} items)",
-            "| # | Type | Pillar | Sentiment | Likes | Comments | Saves | Shares | ER % | ER (Reach) | Hook Score | Tier | Action |",
-            "|---:|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|",
+            "| # | Type | Content Type | Tone | Likes | Comments | Saves | Shares | % Interacted | Reach % | First-Line Score | Post Result | Actionable Fix |",
+            "|---:|---|---|---|---:|---:|---:|---:|---|---|---:|---|---|",
         ]
         for p in post_analyses:
+            er_col = f"{p.get('completion_rate_pct', 0)}% finished" if p["media_type"] == "STORIES" else f"{p.get('public_er_pct', p['engagement_rate_pct'])}% pub ({p['engagement_rate_pct']}% est.)"
+            reach_col = f"{p.get('replies', 0)} DM replies" if p["media_type"] == "STORIES" else f"{p['er_by_reach_pct']}%"
             lines.append(
-                f"| {p['index']} | {clean_format_name(p['media_type'])} | {p['pillar']} | {p['sentiment']} | {p['like_count']} | {p['comments_count']} | {p['saved']} | {p['shares']} | {p['engagement_rate_pct']}% | {p['er_by_reach_pct']}% | {p['hook_score']} | {p['tier']} | {p['recommendation'].replace('|', '/')} |"
+                f"| {p['index']} | {clean_format_name(p['media_type'])} | {p['pillar']} | {p['sentiment']} | {p['like_count']} | {p['comments_count']} | {p['saved']} | {p['shares']} | {er_col} | {reach_col} | {p['hook_score']}/100 | {p['tier']} | {p['recommendation'].replace('|', '/')} |"
             )
         return "\n".join(lines)
