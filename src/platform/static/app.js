@@ -54,6 +54,17 @@ function cleanFormatName(fmt) {
   return m[fmt] || String(fmt).replace(/_/g, " ");
 }
 
+function cleanDataSource(src) {
+  if (!src) return "Directional Account Benchmark";
+  const m = {
+    brand_intelligence_benchmark: "Estimated Account Benchmark (No Live API)",
+    industry_brand_benchmark: "Directional Peer Benchmark",
+    user_post_export: "Verified Post Export (CSV/JSON)",
+    meta_graph_api: "Live Meta Graph API",
+  };
+  return m[src] || String(src).replace(/_/g, " ");
+}
+
 function authHeaders() {
   const h = { "Content-Type": "application/json" };
   if (appState.authToken) h["Authorization"] = `Bearer ${appState.authToken}`;
@@ -1152,17 +1163,48 @@ document.addEventListener("DOMContentLoaded", () => {
     const cal14 = cmo.content_calendar_14_day || [];
     const paidPerf = cmo.paid_performance_marketing || {};
 
+    const srcLabel = cleanDataSource(a.data_source);
+    const bestFmtClean = cleanFormatName(ms.best_format || "REELS");
+    const fmtBreak = ms.format_breakdown || {};
+
+    // Visual Charts Data
+    const chartFmtItems = Object.entries(fmtBreak).map(([k, st]) => ({
+      label: cleanFormatName(k),
+      er: Number(st.avg_er_pct || 0),
+      save: Number(st.avg_save_rate_pct || 0),
+      count: Number(st.count || 0),
+    }));
+    const maxChartEr = Math.max(1, ...chartFmtItems.map((x) => x.er), ...posts.map((p) => Number(p.engagement_rate_pct || 0)));
+    const fmtChartHtml = chartFmtItems.map((x) => {
+      const erW = Math.max(4, Math.round((x.er / maxChartEr) * 100));
+      const saveW = Math.max(2, Math.round((x.save / maxChartEr) * 100));
+      return `<div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><strong>${escapeHtml(x.label)} (${x.count} items)</strong><span>ER: <strong>${x.er}%</strong> &bull; Saves: <strong>${x.save}%</strong></span></div>
+        <div style="height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden;margin-bottom:2px;"><div style="width:${erW}%;height:100%;background:#0f172a;"></div></div>
+        <div style="height:6px;background:#f1f5f9;border-radius:4px;overflow:hidden;"><div style="width:${saveW}%;height:100%;background:#059669;"></div></div>
+      </div>`;
+    }).join("");
+
+    const postChartHtml = posts.filter((p) => p.media_type !== "STORIES").map((p) => {
+      const erW = Math.max(4, Math.round((Number(p.engagement_rate_pct || 0) / maxChartEr) * 100));
+      return `<div style="display:flex;align-items:center;gap:8px;font-size:11.5px;margin-bottom:5px;">
+        <span style="min-width:95px;font-weight:600;">#${p.index} ${escapeHtml(cleanFormatName(p.media_type))}</span>
+        <div style="flex:1;height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden;"><div style="width:${erW}%;height:100%;background:#2563eb;"></div></div>
+        <span style="min-width:46px;text-align:right;font-weight:700;">${p.engagement_rate_pct}%</span>
+      </div>`;
+    }).join("");
+
     const compRows = [
-      `<tr style="background:#f8fafc;font-weight:600;"><td>@${escapeHtml(a.handle)} (You)</td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${a.post_count}</td><td><span class="badge badge-winner">${ms.avg_engagement_rate_pct || 0}%</span></td><td>${ms.avg_save_rate_pct || 0}%</td><td>${escapeHtml(ms.best_format || "REELS")}</td><td>-</td><td>${escapeHtml(a.data_source || "benchmark")}</td></tr>`,
+      `<tr style="background:#f8fafc;font-weight:600;"><td>@${escapeHtml(a.handle)} (You)</td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${a.post_count}</td><td><span class="badge badge-winner">${ms.avg_engagement_rate_pct || 0}%</span></td><td>${ms.avg_save_rate_pct || 0}%</td><td>${escapeHtml(bestFmtClean)}</td><td>-</td><td>${escapeHtml(srcLabel)}</td></tr>`,
       ...(cb.competitors || []).map((c) =>
-        `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count || "-"}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(c.best_format)}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(c.data_source || "market")}</td></tr>`
+        `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count || "-"}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
       )
     ].join("");
 
     const indRows = ib.map((b) => {
       const delta = b.delta_pct === null ? "-" : (b.delta_pct >= 0 ? `+${b.delta_pct}%` : `${b.delta_pct}%`);
-      const deltaClass = b.delta_pct >= 0 ? "text-success" : "text-danger";
-      return `<tr><td><strong>${escapeHtml(b.format)}</strong></td><td>${b.your_avg_er_pct}%</td><td>${b.industry_er_pct}%</td><td class="${deltaClass}"><strong>${delta}</strong></td><td>${escapeHtml(b.guidance)}</td></tr>`;
+      const deltaClass = b.delta_pct !== null && b.delta_pct >= 0 ? "text-success" : (b.delta_pct !== null ? "text-danger" : "");
+      return `<tr><td><strong>${escapeHtml(cleanFormatName(b.format))}</strong></td><td>${escapeHtml(b.your_display || (b.your_avg_er_pct + "%"))}</td><td>${escapeHtml(b.industry_display || (b.industry_er_pct + "%"))}</td><td class="${deltaClass}"><strong>${delta}</strong></td><td>${escapeHtml(b.guidance)}</td></tr>`;
     }).join("");
 
     const actionsHtml = actions.map((act) => {
@@ -1176,15 +1218,19 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
 
     const kwLoseRows = (kw.losing_keywords || []).map((k) =>
-      `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${k.avg_er_pct}% ER</td><td>${k.bounce_rate_pct}%</td><td><span class="badge badge-opt">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+      `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${k.avg_er_pct}% ER</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="badge badge-opt">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
     ).join("");
 
     const prodWinRows = (prod.winning_products || []).map((p) =>
-      `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="badge badge-winner">${p.save_rate_pct}% saves</span></td><td>${escapeHtml(p.aov_tier)}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role)}</span></td><td>${escapeHtml(p.why_it_converts)}</td></tr>`
+      `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="badge badge-winner">${escapeHtml(String(p.save_rate_pct))}${typeof p.save_rate_pct === "number" ? "% saves" : ""}</span></td><td>${escapeHtml(p.aov_tier)}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role)}</span></td><td>${escapeHtml(p.why_it_converts)}</td></tr>`
     ).join("");
 
     const prodLagRows = (prod.lagging_products || []).map((p) =>
       `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="badge badge-opt">${escapeHtml(p.underperformance_pct)}</span></td><td>${escapeHtml(p.friction_point)}</td><td>${escapeHtml(p.strategic_action)}</td></tr>`
+    ).join("");
+
+    const catalogRows = (prod.full_catalog_apparel || []).map((c) =>
+      `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${escapeHtml(c.hero_sku)}</td><td><strong>${escapeHtml(c.price_range)}</strong></td></tr>`
     ).join("");
 
     const patternWinRows = (patterns.algorithmic_winning_patterns || []).map((p) =>
@@ -1208,7 +1254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
 
     const cal14Rows = (cal14 || []).map((c) =>
-      `<tr><td><strong>${escapeHtml(c.day)}</strong><br><span style="color:var(--muted);font-size:11px;">${escapeHtml(c.scheduled_time)}</span></td><td><span class="badge badge-format">${escapeHtml(c.format)}</span></td><td><strong>${escapeHtml(c.ip_title || c.pillar)}</strong></td><td>${escapeHtml(c.hook)}</td><td><code>${escapeHtml(c.cta)}</code></td><td><span class="badge badge-winner">${escapeHtml(c.status || "Scheduled")}</span></td></tr>`
+      `<tr><td><strong>${escapeHtml(c.day)}</strong><br><span style="color:var(--muted);font-size:11px;">${escapeHtml(c.scheduled_time)}</span></td><td><span class="badge badge-format">${escapeHtml(cleanFormatName(c.format))}</span></td><td><strong>${escapeHtml(c.ip_title || c.pillar)}</strong></td><td>${escapeHtml(c.hook)}</td><td><code>${escapeHtml(c.cta)}</code></td><td><span class="badge badge-solid">${escapeHtml(c.status || "Draft (Ready to Queue)")}</span></td></tr>`
     ).join("");
 
     const stpRows = (stp.segmentation || []).map((s) =>
@@ -1220,11 +1266,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
 
     const ampHtml = amp.map((row) =>
-      `<tr><td><strong>${escapeHtml(row.media_type)}</strong></td><td><span class="badge badge-winner">${row.engagement_rate_pct}% ER</span></td><td>${escapeHtml(row.hook_preview)}</td><td>${escapeHtml(row.recommended_action)}</td></tr>`
-    ).join("");
-
-    const htRows = ht.map((h) =>
-      `<tr><td><code>${escapeHtml(h.tag)}</code></td><td>${h.uses}</td><td>${h.avg_er_pct}%</td><td>${h.avg_saves}</td><td>${h.avg_reach}</td><td><span class="badge badge-format">${escapeHtml(h.verdict)}</span></td></tr>`
+      `<tr><td><strong>${escapeHtml(cleanFormatName(row.media_type))}</strong></td><td><span class="badge badge-winner">${row.engagement_rate_pct}% ER</span></td><td>${escapeHtml(row.hook_preview)}</td><td>${escapeHtml(row.recommended_action)}</td></tr>`
     ).join("");
 
     const postRows = posts.map((p) => {
@@ -1233,17 +1275,20 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (p.tier === "High Performer") tierBadge = "badge-high";
       else if (p.tier === "Needs Optimization") tierBadge = "badge-opt";
 
-      return `<tr><td>#${p.index}</td><td><span class="badge badge-format">${escapeHtml(p.media_type)}</span></td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.hook_preview)}</td><td>${Number(p.like_count || 0).toLocaleString()}</td><td>${p.comments_count || 0}</td><td>${p.saved || 0}</td><td>${p.shares || 0}</td><td><strong>${p.engagement_rate_pct}%</strong></td><td>${p.hook_score}/100</td><td><span class="badge ${tierBadge}">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`;
+      return `<tr><td>#${p.index}</td><td><span class="badge badge-format">${escapeHtml(cleanFormatName(p.media_type))}</span></td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.hook_preview)}</td><td>${Number(p.like_count || 0).toLocaleString()}</td><td>${p.comments_count || 0}</td><td>${p.saved || 0}</td><td>${p.shares || 0}</td><td><strong>${p.engagement_rate_pct}%</strong><br><span style="font-size:10px;color:#64748b;">(${p.er_by_reach_pct}% Reach)</span></td><td>${p.hook_score}/100</td><td><span class="badge ${tierBadge}">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`;
     }).join("");
 
     const dateStr = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    const dmSpec = nextBrief.dm_automation_spec || {};
+    const storyPlan = nextBrief.story_support_plan || {};
+    const preChecks = nextBrief.pre_flight_checks || [];
 
     const docHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Instagram Intelligence CMO Report — @${escapeHtml(a.handle)}</title>
+<title>Instagram Weekly Brief &amp; Brand Playbook — @${escapeHtml(a.handle)}</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -1267,6 +1312,17 @@ document.addEventListener("DOMContentLoaded", () => {
     font-size: 13px;
   }
   .container { max-width: 1140px; margin: 0 auto; }
+  .section-divider {
+    margin: 28px 0 14px 0;
+    padding: 10px 16px;
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
   .header-card {
     background: #0f172a;
     color: #ffffff;
@@ -1291,21 +1347,18 @@ document.addEventListener("DOMContentLoaded", () => {
     border-radius: 8px;
     cursor: pointer;
     font-size: 13px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
-  .btn-print:hover { background: #f1f5f9; }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 22px 24px;
-    margin-bottom: 22px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    margin-bottom: 20px;
   }
   .card-title {
     font-size: 15.5px;
     font-weight: 700;
-    margin: 0 0 14px 0;
+    margin: 0 0 12px 0;
     color: #0f172a;
     display: flex;
     align-items: center;
@@ -1315,51 +1368,17 @@ document.addEventListener("DOMContentLoaded", () => {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
-  .kpi-card {
-    background: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-  }
+  .kpi-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
   .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-  .kpi-val { font-size: 24px; font-weight: 800; color: #0f172a; }
-  .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-  table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    margin: 12px 0;
-    font-size: 12.5px;
-  }
-  th {
-    background: #f8fafc;
-    color: #475569;
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    padding: 10px 12px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-  td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #f1f5f9;
-    vertical-align: top;
-  }
+  .kpi-val { font-size: 23px; font-weight: 800; color: #0f172a; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 10px 0; font-size: 12.5px; }
+  th { background: #f8fafc; color: #475569; font-weight: 600; text-transform: uppercase; font-size: 11px; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
   tr:last-child td { border-bottom: none; }
-  .badge {
-    display: inline-block;
-    padding: 2.5px 8px;
-    border-radius: 9999px;
-    font-size: 11px;
-    font-weight: 600;
-  }
+  .badge { display: inline-block; padding: 2.5px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
   .badge-winner { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
   .badge-high { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
   .badge-solid { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
@@ -1371,27 +1390,9 @@ document.addEventListener("DOMContentLoaded", () => {
   .text-success { color: #059669; }
   .text-danger { color: #dc2626; }
   .impact-text { color: #059669; font-weight: 600; }
-  .callout-box {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 8px;
-    padding: 14px 18px;
-    color: #166534;
-    margin: 12px 0;
-    font-size: 13.5px;
-  }
-  pre.bio-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 18px;
-    white-space: pre-wrap;
-    font-family: inherit;
-    font-size: 13px;
-    color: #1e293b;
-    line-height: 1.6;
-    margin: 8px 0;
-  }
+  .callout-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 16px; color: #166534; margin: 10px 0; font-size: 13px; }
+  .warn-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; color: #92400e; margin: 10px 0; font-size: 12.5px; }
+  pre.bio-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; white-space: pre-wrap; font-family: inherit; font-size: 13px; color: #1e293b; line-height: 1.6; margin: 8px 0; }
   code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
   .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .meta-pill { background: rgba(255,255,255,0.15); padding: 3px 10px; border-radius: 20px; font-size: 11.5px; }
@@ -1399,8 +1400,8 @@ document.addEventListener("DOMContentLoaded", () => {
   @media print {
     body { background: #ffffff; padding: 0; }
     .no-print { display: none !important; }
-    .card { box-shadow: none; border: 1px solid #cbd5e1; page-break-inside: avoid; margin-bottom: 16px; padding: 16px; }
-    .header-card { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card { box-shadow: none; border: 1px solid #cbd5e1; page-break-inside: avoid; margin-bottom: 14px; padding: 14px; }
+    .header-card, .section-divider { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -1410,14 +1411,14 @@ document.addEventListener("DOMContentLoaded", () => {
     <div>
       <div class="brand-title">@${escapeHtml(a.handle)} — ${escapeHtml(prof.name || a.handle)}</div>
       <div class="brand-sub">
-        ${escapeHtml(prof.category || "D2C Brand")} &bull; 
-        Verified URL: <a href="${escapeHtml(prof.website || "#")}" target="_blank">${escapeHtml(prof.website || "None")}</a> &bull; 
+        ${escapeHtml(prof.category || "D2C Brand")} &bull;
+        Verified Site: <a href="${escapeHtml(prof.website || "#")}" target="_blank">${escapeHtml(prof.website || "None")}</a> &bull;
         Report Date: ${dateStr}
       </div>
       <div class="meta-pills">
         <span class="meta-pill">${Number(prof.followers_count || 0).toLocaleString()} Followers</span>
-        <span class="meta-pill">${a.post_count} Items Analyzed</span>
-        <span class="meta-pill">${escapeHtml(a.data_source || "brand_intelligence")}</span>
+        <span class="meta-pill">${a.post_count}-Item Sample</span>
+        <span class="meta-pill">${escapeHtml(srcLabel)}</span>
         <span class="meta-pill">${ms.posts_per_week || 0} Posts/Week</span>
       </div>
     </div>
@@ -1435,253 +1436,184 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="kpi-card">
       <div class="kpi-label">Avg ER (Followers)</div>
       <div class="kpi-val">${ms.avg_engagement_rate_pct || 0}%</div>
-      <div class="kpi-sub">Industry Avg: 1.22%</div>
+      <div class="kpi-sub">Account Tier Benchmark: ~0.48%</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">ER by Reach</div>
       <div class="kpi-val">${ms.avg_er_by_reach_pct || 0}%</div>
-      <div class="kpi-sub">Active algorithm hold</div>
+      <div class="kpi-sub">Total interactions / reach</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Save Rate</div>
       <div class="kpi-val">${ms.avg_save_rate_pct || 0}%</div>
-      <div class="kpi-sub">High intent signal</div>
+      <div class="kpi-sub">Bookmarks / reach (intent)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Share Rate</div>
       <div class="kpi-val">${ms.avg_share_rate_pct || 0}%</div>
-      <div class="kpi-sub">Viral coefficient</div>
+      <div class="kpi-sub">Shares / reach</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Best Format</div>
-      <div class="kpi-val" style="font-size:20px;">${escapeHtml(ms.best_format || "REELS")}</div>
-      <div class="kpi-sub">Peak reach driver</div>
+      <div class="kpi-label">Top Format</div>
+      <div class="kpi-val" style="font-size:20px;">${escapeHtml(bestFmtClean)}</div>
+      <div class="kpi-sub">Reels &amp; Carousels tied in sample</div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">1. Strategic Executive Diagnosis &amp; Performance Summary</div>
-    <p style="margin:0;font-size:14px;color:#334155;line-height:1.65;">${escapeHtml(rec.executive_summary || "")}</p>
-  </div>
-
-  <div class="card">
-    <div class="card-title">2. Profile &amp; Bio Conversion Audit</div>
-    <div style="margin-bottom:12px;">
-      <div style="color:var(--muted);font-size:12px;margin-bottom:2px;">Current Biography:</div>
-      <div style="font-style:italic;color:#334155;">&ldquo;${escapeHtml(prof.biography || "(No biography set)")}&rdquo;</div>
-    </div>
-    <div style="margin-bottom:14px;">
-      <div style="color:var(--muted);font-size:12px;margin-bottom:4px;">Identified Conversion Gaps:</div>
-      ${(pa.gaps || []).length ? pa.gaps.map((g) => `<div style="color:#b91c1c;font-size:12.5px;">&bull; ${escapeHtml(g)}</div>`).join("") : `<div style="color:#059669;font-size:12.5px;">&bull; Clear positioning and active URL detected.</div>`}
-    </div>
-    <div class="card-title" style="font-size:14px;margin-bottom:4px;">Recommended Strategic Bio Rewrites</div>
-    <pre class="bio-box">${escapeHtml(rec.suggested_bio || "")}</pre>
-  </div>
-
-  <div class="card">
-    <div class="card-title">3. Brand Strategy, Positioning &amp; White Space Monopoly Wedge</div>
+    <div class="card-title">Visual Performance Overview (${a.post_count}-Item Directional Sample)</div>
     <div class="split-2-print">
       <div>
-        <div style="font-weight:600;margin-bottom:4px;">Current Market Perception:</div>
-        <div style="color:#334155;margin-bottom:10px;">${escapeHtml(pos.current_perception || "Premium brand with established aesthetic.")}</div>
-        <div style="font-weight:600;margin-bottom:4px;">Competitor Landscape Map:</div>
-        <div style="color:#334155;">${escapeHtml(pos.competitor_landscape || "Direct and adjacent market peers.")}</div>
+        <div style="font-weight:600;margin-bottom:8px;">Engagement Rate (Black) vs. Save Rate (Green) by Format</div>
+        ${fmtChartHtml || `<div style="color:var(--muted);">No format breakdown available.</div>`}
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:4px;">The Brand White Space:</div>
-        <div class="callout-box" style="margin:0 0 10px 0;padding:10px 14px;">
-          ${escapeHtml(pos.brand_white_space || "Accessible luxury tailored to modern executives.")}
-        </div>
-        <div style="font-weight:600;margin-bottom:4px;">The Monopoly Wedge:</div>
-        <div style="color:#059669;font-weight:600;">${escapeHtml(pos.monopoly_wedge || "Default wardrobe of modern urban professionals.")}</div>
+        <div style="font-weight:600;margin-bottom:8px;">Post-by-Post ER% Across Sample</div>
+        ${postChartHtml || `<div style="color:var(--muted);">No feed post telemetry available.</div>`}
       </div>
     </div>
   </div>
 
+  <div class="section-divider">Part 1: Weekly Execution Brief (What the Agent Reads Every Cycle)</div>
+
   <div class="card">
-    <div class="card-title">4. STP Strategic Framework (Segmentation, Targeting, Positioning)</div>
+    <div class="card-title">1. Executive Summary &amp; Priority Action Plan</div>
+    <p style="margin:0 0 12px 0;font-size:13.5px;color:#334155;line-height:1.65;">${escapeHtml(rec.executive_summary || "")}</p>
     <table>
-      <thead><tr><th>Market Segment</th><th>Customer Profile</th><th>Specific Wardrobe / Product Need</th></tr></thead>
-      <tbody>${stpRows}</tbody>
+      <thead><tr><th style="width:50px;">Pri</th><th style="width:200px;">Focus Area</th><th>Actionable Directive</th><th style="width:220px;">Expected Impact</th></tr></thead>
+      <tbody>${actionsHtml}</tbody>
     </table>
-    <div style="margin-top:12px;background:#f8fafc;padding:12px 16px;border-radius:8px;border:1px solid var(--border);">
-      <div><strong>Targeting Focus:</strong> ${escapeHtml(stp.targeting || "High-AOV executive buyers")}</div>
-      <div style="margin-top:6px;"><strong>Formal Positioning Statement:</strong> <em>&ldquo;${escapeHtml(stp.positioning_statement || "")}&rdquo;</em></div>
-    </div>
   </div>
 
   <div class="card">
-    <div class="card-title">5. Granular Ideal Customer Profile (ICP) &amp; Buying Psychology</div>
-    <div class="split-2-print">
-      <div>
-        <div><strong>Persona:</strong> ${escapeHtml(icp.persona_name || "Modern Professional")}</div>
-        <div style="margin-top:4px;"><strong>Target Roles:</strong> ${escapeHtml(Array.isArray(icp.roles) ? icp.roles.join(", ") : (icp.roles || "Executives, Founders, Directors"))}</div>
-        <div style="margin-top:4px;"><strong>Demographics:</strong> ${escapeHtml(icp.demographics || "Men 25-42, Tier 1 Metros")}</div>
-        <div style="margin-top:4px;"><strong>Household Income:</strong> ${escapeHtml(icp.income_level || "Upper-middle / Affluent")}</div>
-      </div>
-      <div>
-        <div><strong>Psychographics:</strong> ${escapeHtml(Array.isArray(icp.psychographics) ? icp.psychographics.join("; ") : (icp.psychographics || "Values precision and understated luxury"))}</div>
-        <div style="margin-top:6px;"><strong>Key Buying Triggers:</strong> ${escapeHtml(Array.isArray(icp.buying_triggers) ? icp.buying_triggers.join("; ") : (icp.buying_triggers || "Client meetings, travel, seasonal resets"))}</div>
-        <div style="margin-top:6px;color:#dc2626;"><strong>Core Objections to Address:</strong> ${escapeHtml(Array.isArray(icp.core_objections) ? icp.core_objections.join("; ") : (icp.core_objections || "Sizing fit, wrinkle care, price vs fast-fashion"))}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">6. Keyword &amp; Hook Intelligence: Winning vs. Losing Vocabulary</div>
-    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Top Performing Winning Keywords (High Commercial &amp; Bookmark Intent):</div>
+    <div class="card-title">2. Words That Work vs. Words to Drop (Copywriting Rules)</div>
+    <div style="font-weight:600;margin-bottom:6px;color:#059669;">High-Intent Keywords &amp; Hooks:</div>
     <table>
-      <thead><tr><th>Keyword / Semantic Hook</th><th>Avg ER %</th><th>Save Lift</th><th>Intent Level</th><th>Why It Converts</th></tr></thead>
+      <thead><tr><th>Keyword / Hook</th><th>ER %</th><th>Save Lift</th><th>Intent Level</th><th>Why It Converts</th></tr></thead>
       <tbody>${kwWinRows}</tbody>
     </table>
-    <div style="font-weight:600;margin:16px 0 6px 0;color:#dc2626;">Losing / Fatigued Phrases to Eliminate:</div>
+    <div style="font-weight:600;margin:14px 0 6px 0;color:#dc2626;">Phrases to Eliminate (Model Estimates):</div>
     <table>
-      <thead><tr><th>Fatigued Keyword</th><th>Avg ER %</th><th>Bounce Rate</th><th>Fatigue Verdict</th><th>Algorithmic Impact</th></tr></thead>
+      <thead><tr><th>Phrase to Cut</th><th>ER %</th><th>Est. Scroll-Past Risk</th><th>Verdict</th><th>Reason</th></tr></thead>
       <tbody>${kwLoseRows}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-title">7. Product &amp; Merchandise Performance Intelligence</div>
-    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Winning Hero Products &amp; Cash Cows:</div>
+    <div class="card-title">3. Hero Products &amp; Merchandising Focus (₹ INR)</div>
+    <div style="font-weight:600;margin-bottom:6px;color:#059669;">High-Traction Products (Observed in Sample vs Category Model Targets):</div>
     <table>
-      <thead><tr><th>Product Name / Category</th><th>Save Rate</th><th>AOV Tier</th><th>Funnel Role</th><th>Conversion Driver</th></tr></thead>
+      <thead><tr><th>Product Line</th><th>Save Rate / Target</th><th>Price Tier</th><th>Role</th><th>Why It Converts</th></tr></thead>
       <tbody>${prodWinRows}</tbody>
     </table>
-    <div style="font-weight:600;margin:16px 0 6px 0;color:#dc2626;">Lagging Lines to Deprecate or Shift to Retargeting:</div>
+    <div style="font-weight:600;margin:14px 0 6px 0;color:#dc2626;">Lower-Traction Organic Lines (Model Hypotheses):</div>
     <table>
-      <thead><tr><th>Lagging Category</th><th>Underperformance</th><th>Friction Point</th><th>Strategic Directives</th></tr></thead>
+      <thead><tr><th>Category</th><th>Sample Status</th><th>Reason</th><th>Action</th></tr></thead>
       <tbody>${prodLagRows}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-title">8. Algorithmic Retention Patterns &amp; Repeatable Content Franchises (IPs)</div>
+    <div class="card-title">4. Retention Patterns &amp; Weekly Content Series Cadence</div>
     <div class="split-2-print">
       <div>
-        <div style="font-weight:600;margin-bottom:6px;color:#059669;">Algorithmic Retention Winners:</div>
+        <div style="font-weight:600;margin-bottom:6px;color:#059669;">What Holds Attention:</div>
         <table>
-          <thead><tr><th>Pattern Formula</th><th>Retention Metric</th><th>Algorithmic Driver</th></tr></thead>
+          <thead><tr><th>Pattern</th><th>Metric / Estimate</th><th>How It Works</th></tr></thead>
           <tbody>${patternWinRows}</tbody>
         </table>
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:6px;color:#dc2626;">Retention Drop-Off Failures:</div>
+        <div style="font-weight:600;margin-bottom:6px;color:#dc2626;">What Causes Drop-Offs:</div>
         <table>
-          <thead><tr><th>Drop-off Trap</th><th>Metric Drop</th><th>Remediation</th></tr></thead>
+          <thead><tr><th>Mistake</th><th>Drop-Off Risk</th><th>Fix</th></tr></thead>
           <tbody>${patternFailRows}</tbody>
         </table>
       </div>
     </div>
-    <div style="margin-top:16px;">
-      <div style="font-weight:600;margin-bottom:6px;">Working Repeatable Content Franchises (Branded IPs):</div>
+    <div style="margin-top:14px;">
+      <div style="font-weight:600;margin-bottom:6px;">Recurring Weekly Series (Matched 1:1 with Calendar Below):</div>
       <table>
-        <thead><tr><th>Series Franchise</th><th>Recommended Cadence</th><th>Target ER%</th><th>Premise</th><th>First Episode Concept</th></tr></thead>
+        <thead><tr><th>Series Title</th><th>Weekly Schedule (IST)</th><th>Target ER%</th><th>Show Premise</th><th>First Episode</th></tr></thead>
         <tbody>${ipRows}</tbody>
       </table>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">9. Customer Desire Elements: What Buyers Demand to See in Posts</div>
+    <div class="card-title">5. What Buyers Need to See in Every Post</div>
     <table>
-      <thead><tr><th>Visual / Structural Element</th><th>Why Buyers Demand It</th><th>Execution Technical Specification</th></tr></thead>
+      <thead><tr><th>Proof Element</th><th>Why Buyers Need It</th><th>Production Spec</th></tr></thead>
       <tbody>${desireRows}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-title">10. Exact Characteristics The Immediate Next Post MUST Have</div>
-    <div class="split-2-print">
+    <div class="card-title">6. Immediate Next Post Spec &amp; Production Pack</div>
+    <div class="split-2-print" style="margin-bottom:12px;">
       <div>
+        <div><strong>Title:</strong> ${escapeHtml(nextBrief.title || "Next Strategic Reel")}</div>
         <div><strong>Format:</strong> ${escapeHtml(nextAnat.format || "9:16 Vertical Video")}</div>
-        <div style="margin-top:4px;"><strong>Aspect Ratio:</strong> ${escapeHtml(nextAnat.aspect_ratio || "1080x1920px")}</div>
-        <div style="margin-top:4px;"><strong>Hook Duration:</strong> ${escapeHtml(nextAnat.hook_duration || "0.8s - 1.2s movement cut")}</div>
-        <div style="margin-top:4px;"><strong>Visual Pacing:</strong> ${escapeHtml(nextAnat.pacing || "Cut every 2.1 seconds")}</div>
+        <div><strong>Pacing:</strong> ${escapeHtml(nextAnat.pacing || "7 cuts in first 14s")}</div>
+        <div><strong>Goal:</strong> ${escapeHtml(nextBrief.target_objective || "DM replies -> tracked link clicks")}</div>
       </div>
       <div>
-        <div><strong>Audio &amp; Voiceover:</strong> ${escapeHtml(nextAnat.audio_strategy || "Crisp ASMR + warm dry voiceover")}</div>
-        <div style="margin-top:4px;"><strong>On-Screen Text:</strong> ${escapeHtml(nextAnat.on_screen_text || "Top 35% safe zone, bold sans-serif")}</div>
-        <div style="margin-top:4px;"><strong>Color Aesthetic:</strong> ${escapeHtml(nextAnat.color_aesthetic || "Warm natural daylight")}</div>
-        <div style="margin-top:4px;"><strong>Call to Action:</strong> ${escapeHtml(nextAnat.cta_architecture || "Comment keyword for DM")}</div>
+        <div><strong>Audio:</strong> ${escapeHtml(nextAnat.audio_strategy || "Commercial track (<118 BPM) + voiceover")}</div>
+        <div><strong>Text Placement:</strong> ${escapeHtml(nextAnat.on_screen_text || "Headline top 35%, model specs above bottom 20%")}</div>
+        <div><strong>Visual Palette:</strong> ${escapeHtml(nextAnat.color_aesthetic || "Natural daylight neutrals")}</div>
+        <div><strong>CTA Keyword:</strong> <code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code></div>
       </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">11. Suggestive Next Post Creative Brief (Production-Ready Storyboard)</div>
-    <div style="margin-bottom:8px;">
-      <strong>Title:</strong> ${escapeHtml(nextBrief.title || "Next Strategic Reel")}<br>
-      <strong>Objective:</strong> ${escapeHtml(nextBrief.target_objective || "Algorithmic Discovery & Direct DM Leads")}
     </div>
     <table>
-      <thead><tr><th>Scene / Timecode</th><th>Camera Action &amp; Angle</th><th>Voiceover Script</th><th>On-Screen Text</th></tr></thead>
+      <thead><tr><th>Scene / Timecode</th><th>Camera Action &amp; Cuts</th><th>Spoken Audio</th><th>On-Screen Text</th></tr></thead>
       <tbody>${storyboardRows}</tbody>
     </table>
-    <div style="margin-top:10px;">
-      <div style="font-weight:600;margin-bottom:4px;">Ready-to-Post Caption Copy:</div>
-      <pre class="bio-box">${escapeHtml(nextBrief.caption_copy || "")}</pre>
+    <div class="split-2-print" style="margin-top:12px;">
+      <div>
+        <div style="font-weight:600;margin-bottom:4px;">Ready-to-Post Caption Copy (Benefit-First Hook):</div>
+        <pre class="bio-box">${escapeHtml(nextBrief.caption_copy || "")}</pre>
+      </div>
+      <div>
+        <div style="font-weight:600;margin-bottom:4px;">Auto-DM Reply ('${escapeHtml(dmSpec.trigger_word || "STYLE")}') &amp; Stories Support:</div>
+        <pre class="bio-box">${escapeHtml(dmSpec.instant_response || "Send tracked product link, size chart & 150+ store finder link.")}</pre>
+        ${storyPlan.frame_1 ? `<div style="font-size:12px;color:#334155;margin-top:6px;"><strong>Stories Follow-up:</strong><br>&bull; ${escapeHtml(storyPlan.frame_1)}<br>&bull; ${escapeHtml(storyPlan.frame_2 || "")}</div>` : ""}
+      </div>
     </div>
+    ${preChecks.length ? `<div class="warn-box"><strong>Pre-Publish Verification Checklist:</strong><br>${preChecks.map((x) => `&bull; ${escapeHtml(x)}`).join("<br>")}</div>` : ""}
   </div>
 
   <div class="card">
-    <div class="card-title">12. 14-Day Content Calendar &amp; Scheduling Blueprint</div>
+    <div class="card-title">7. 14-Day Content Calendar (IST — Aligned with Series Cadence)</div>
     <table>
-      <thead><tr><th>Day &amp; Time</th><th>Format</th><th>Content IP Franchise</th><th>Creative Hook / Angle</th><th>Call To Action</th><th>Queue Status</th></tr></thead>
+      <thead><tr><th>Day &amp; Time (IST)</th><th>Format</th><th>Series / Pillar</th><th>Hook</th><th>CTA Keyword</th><th>Queue Status</th></tr></thead>
       <tbody>${cal14Rows}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-title">13. Competitor Benchmarking Matrix &amp; Gap Analysis</div>
-    <div class="callout-box">
-      <strong>Opportunity Gap:</strong> ${escapeHtml(cb.opportunity_gap || "Benchmarked against key direct market competitors.")}
-    </div>
-    <table>
-      <thead><tr><th>Account</th><th>Followers</th><th>Posts</th><th>Avg ER %</th><th>Save Rate %</th><th>Best Format</th><th>Top Content Pillar</th><th>Source</th></tr></thead>
-      <tbody>${compRows}</tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <div class="card-title">14. Content Format Performance vs Socialinsider Benchmarks</div>
-    <table>
-      <thead><tr><th>Format</th><th>Your Avg ER %</th><th>Industry ER %</th><th>Delta</th><th>Strategic Guidance</th></tr></thead>
-      <tbody>${indRows}</tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <div class="card-title">15. Best Posting Windows &amp; Stories Retention</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card-title">8. Posting Timing, Stories &amp; Ad Boosting Plan</div>
+    <div class="split-2-print">
       <div>
-        <div style="font-weight:600;margin-bottom:6px;">Peak Engagement Windows:</div>
-        <div style="font-size:13px;color:#334155;line-height:1.7;">
-          ${bpw.length ? bpw.map((w) => `&bull; <strong>${escapeHtml(w.day)}</strong> at <strong>${escapeHtml(w.slot)} UTC</strong> (${w.avg_er_pct}% Avg ER)`).join("<br>") : "&bull; Tuesday & Thursday 12:00-16:00 UTC (Industry peak)"}
+        <div style="font-weight:600;margin-bottom:6px;">Timing Windows &amp; Split-Test Plan (IST):</div>
+        <div style="font-size:12.5px;color:#334155;line-height:1.65;">
+          ${bpw.length ? bpw.map((w) => `&bull; <strong>${escapeHtml(w.day)}</strong> (${escapeHtml(w.slot)} IST): ${w.avg_er_pct}% sample ER`).join("<br>") : "&bull; Morning vs Evening IST test slots"}
+          <div style="margin-top:6px;color:#92400e;font-size:12px;"><em>Note: 8 posts are too few to lock one peak hour. Check Instagram Insights &rarr; Most Active Times and test 07:30 AM IST vs 07:30 PM IST over 2 weeks.</em></div>
         </div>
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:6px;">Stories Lead Funnel Telemetry:</div>
-        <div style="font-size:13px;color:#334155;line-height:1.7;">
-          &bull; Stories Analyzed: <strong>${stories.count || 0}</strong><br>
-          &bull; Avg Completion Rate: <strong>${stories.avg_completion_pct || 0}%</strong> (Target: &gt;75%)<br>
-          &bull; Inbound DM Replies: <strong>${stories.total_replies || 0}</strong> leads captured
+        <div style="font-weight:600;margin-bottom:6px;">Stories Retention Telemetry (${stories.count || 0}-Story Sample):</div>
+        <div style="font-size:12.5px;color:#334155;line-height:1.65;">
+          &bull; Stories Audited: <strong>${stories.count || 0}</strong> (directional only)<br>
+          &bull; Completion Rate: <strong>${stories.avg_completion_pct || 0}%</strong> (Benchmarked vs &gt;75% completion target, not feed ER%)<br>
+          &bull; Inbox Replies: <strong>${stories.total_replies || 0}</strong> direct DM conversations
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">16. Priority Strategic Action Matrix &amp; Paid Whitelisting</div>
-    <table>
-      <thead><tr><th style="width:50px;">Pri</th><th style="width:200px;">Focus Area</th><th>Concrete Strategic Directive</th><th style="width:220px;">Expected Impact</th></tr></thead>
-      <tbody>${actionsHtml}</tbody>
-    </table>
     ${amp.length ? `
-    <div style="margin-top:16px;">
-      <div style="font-weight:600;margin-bottom:6px;">Paid Whitelisting Opportunities (Meta Ads):</div>
+    <div style="margin-top:14px;">
+      <div style="font-weight:600;margin-bottom:6px;">Ad Boosting Candidates (Scale Organic Winners in ₹ INR):</div>
       <table>
-        <thead><tr><th>Format</th><th>ER %</th><th>Organic Hook / Asset Preview</th><th>Recommended Meta Ads Whitelist Action</th></tr></thead>
+        <thead><tr><th>Format</th><th>ER %</th><th>Organic Hook Preview</th><th>Recommended Meta Ad Action</th></tr></thead>
         <tbody>${ampHtml}</tbody>
       </table>
     </div>
@@ -1689,11 +1621,93 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">17. Complete Post-by-Post Audit (${posts.length} Items Evaluated)</div>
+    <div class="card-title">9. Post-by-Post Audit Log (${posts.length} Items Evaluated)</div>
     <table>
-      <thead><tr><th>#</th><th>Format</th><th>Pillar</th><th>Hook Preview</th><th>Likes</th><th>Comm</th><th>Saves</th><th>Shares</th><th>ER %</th><th>Hook</th><th>Tier</th><th>Format-Specific Actionable Diagnostic</th></tr></thead>
+      <thead><tr><th>#</th><th>Format</th><th>Pillar</th><th>Hook Preview</th><th>Likes</th><th>Comm</th><th>Saves</th><th>Shares</th><th>ER %</th><th>Hook</th><th>Tier</th><th>Actionable Note</th></tr></thead>
       <tbody>${postRows}</tbody>
     </table>
+  </div>
+
+  <div class="section-divider">Part 2: Fixed Brand Brief (Updated Quarterly — Agent Foundation)</div>
+
+  <div class="card">
+    <div class="card-title">10. Verified Profile Links &amp; Bio Conversion Rewrite</div>
+    <div style="margin-bottom:10px;">
+      <div style="color:var(--muted);font-size:12px;">Current Bio:</div>
+      <div style="font-style:italic;color:#334155;">&ldquo;${escapeHtml(prof.biography || "(No biography set)")}&rdquo;</div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="color:var(--muted);font-size:12px;margin-bottom:3px;">Conversion Gaps:</div>
+      ${(pa.gaps || []).length ? pa.gaps.map((g) => `<div style="color:#b91c1c;font-size:12.5px;">&bull; ${escapeHtml(g)}</div>`).join("") : `<div style="color:#059669;font-size:12.5px;">&bull; Verified destination URL set.</div>`}
+    </div>
+    <div style="font-weight:600;margin-bottom:4px;">Recommended Bio Options (All Linking to Verified Collection Pages):</div>
+    <pre class="bio-box">${escapeHtml(rec.suggested_bio || "")}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">11. Complete Apparel Catalogue (₹ INR), Services &amp; Off-Limits Guardrails</div>
+    ${catalogRows ? `<table><thead><tr><th>Category</th><th>Hero Item</th><th>Retail Price Range (₹)</th></tr></thead><tbody>${catalogRows}</tbody></table>` : `<div style="color:var(--muted);">No catalogue configured.</div>`}
+    <div class="split-2-print" style="margin-top:14px;">
+      <div>
+        <div style="font-weight:600;margin-bottom:6px;color:#059669;">Brand Services &amp; Retail Footprint:</div>
+        ${(prod.brand_services || []).map((s) => `<div style="margin-bottom:4px;">&bull; ${escapeHtml(s)}</div>`).join("") || "<div>&bull; Omnichannel store network &amp; sizing assistance.</div>"}
+      </div>
+      <div>
+        <div style="font-weight:600;margin-bottom:6px;color:#dc2626;">Off-Limits (Never Post or Claim):</div>
+        ${(prod.off_limits_items || []).map((s) => `<div style="margin-bottom:4px;">&bull; ${escapeHtml(s)}</div>`).join("") || "<div>&bull; No discount spamming or off-brand claims.</div>"}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">12. Market Positioning, Customer Segments &amp; Ideal Buyer</div>
+    <div class="split-2-print" style="margin-bottom:12px;">
+      <div>
+        <div><strong>Core Positioning:</strong> ${escapeHtml(pos.brand_white_space || "")}</div>
+        <div style="margin-top:6px;"><strong>Primary Goal:</strong> ${escapeHtml(pos.monopoly_wedge || pos.strategic_focus || "")}</div>
+      </div>
+      <div>
+        <div><strong>Target Buyer:</strong> ${escapeHtml(icp.persona_name || "")} (${escapeHtml(icp.demographics || "")})</div>
+        <div style="margin-top:4px;"><strong>Income:</strong> ${escapeHtml(icp.income_level || "")}</div>
+        <div style="margin-top:4px;color:#dc2626;"><strong>Top Objections to Solve:</strong> ${escapeHtml(Array.isArray(icp.core_objections) ? icp.core_objections.join("; ") : (icp.core_objections || ""))}</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Customer Segment</th><th>Profile</th><th>Wardrobe Need</th></tr></thead>
+      <tbody>${stpRows}</tbody>
+    </table>
+    <div class="callout-box" style="margin-top:10px;">
+      <strong>Targeting &amp; Positioning Note:</strong> ${escapeHtml(stp.targeting || "")}<br>
+      <em>&ldquo;${escapeHtml(stp.positioning_statement || "")}&rdquo;</em>
+    </div>
+  </div>
+
+  <div class="section-divider">Part 3: Directional Peer &amp; Account-Tier Benchmarks</div>
+
+  <div class="card">
+    <div class="card-title">13. Peer Comparison &amp; Format Benchmarks (500K–1M+ Accounts)</div>
+    <div class="warn-box">
+      <strong>Sample Context:</strong> ${escapeHtml(cb.opportunity_gap || "Directional peer comparison across 3–6 recent posts per account.")}
+    </div>
+    <table>
+      <thead><tr><th>Account</th><th>Followers</th><th>Items</th><th>Avg ER %</th><th>Save Rate %</th><th>Best Format</th><th>Top Pillar</th><th>Source</th></tr></thead>
+      <tbody>${compRows}</tbody>
+    </table>
+    <table style="margin-top:14px;">
+      <thead><tr><th>Format</th><th>Your Sample</th><th>Industry Benchmark</th><th>Delta</th><th>Large-Account Guidance</th></tr></thead>
+      <tbody>${indRows}</tbody>
+    </table>
+  </div>
+
+  <div class="card" style="background:#f8fafc;">
+    <div class="card-title" style="font-size:14px;">Plain-English Glossary</div>
+    <div style="font-size:12px;color:#475569;line-height:1.65;">
+      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers &bull;
+      <strong>ER by Reach:</strong> Interactions divided by how many unique people saw the post &bull;
+      <strong>Save Rate:</strong> Bookmarks divided by reach (strong indicator of shopping intent) &bull;
+      <strong>Ad Boosting:</strong> Promoting top organic posts as paid Meta Ads &bull;
+      <strong>Model Estimate:</strong> Projection derived from category patterns where live platform telemetry is unavailable.
+    </div>
   </div>
 </div>
 </body>
@@ -1913,7 +1927,7 @@ function renderInstagramReport(audit) {
   const cal14 = cmo.content_calendar_14_day || [];
   const paidPerf = cmo.paid_performance_marketing || {};
 
-  if (pill) pill.textContent = `${audit.data_source} • ${audit.post_count} items`;
+  if (pill) pill.textContent = `${cleanDataSource(audit.data_source)} • ${audit.post_count}-item sample`;
 
   execEl.innerHTML = `
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;">
@@ -1947,19 +1961,19 @@ function renderInstagramReport(audit) {
 
   // Competitor benchmarking
   const compRowsHtml = [
-    `<tr style="background:#fafafa;"><td><strong>@${escapeHtml(audit.handle)} (You)</strong></td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${audit.post_count}</td><td><strong>${ms.avg_engagement_rate_pct ?? 0}%</strong></td><td>${ms.avg_save_rate_pct ?? 0}%</td><td>${escapeHtml(ms.best_format || "-")}</td><td>-</td><td>${escapeHtml(audit.data_source)}</td></tr>`,
+    `<tr style="background:#fafafa;"><td><strong>@${escapeHtml(audit.handle)} (You)</strong></td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${audit.post_count}</td><td><strong>${ms.avg_engagement_rate_pct ?? 0}%</strong></td><td>${ms.avg_save_rate_pct ?? 0}%</td><td>${escapeHtml(cleanFormatName(ms.best_format || "-"))}</td><td>-</td><td>${escapeHtml(cleanDataSource(audit.data_source))}</td></tr>`,
     ...(cb.competitors || []).map((c) =>
-      `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(c.best_format)}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(c.data_source)}</td></tr>`
+      `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count}</td><td>${c.avg_er_pct}%</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
     ),
   ].join("");
 
   const indRowsHtml = indBench.map((b) =>
-    `<tr><td><strong>${escapeHtml(b.format)}</strong></td><td>${b.your_avg_er_pct}%</td><td>${b.industry_er_pct}%</td><td>${b.delta_pct === null ? "-" : (b.delta_pct >= 0 ? "+" + b.delta_pct + "%" : b.delta_pct + "%")}</td><td>${escapeHtml(b.guidance)}</td></tr>`
+    `<tr><td><strong>${escapeHtml(cleanFormatName(b.format))}</strong></td><td>${escapeHtml(b.your_display || (b.your_avg_er_pct + "%"))}</td><td>${escapeHtml(b.industry_display || (b.industry_er_pct + "%"))}</td><td>${b.delta_pct === null ? "-" : (b.delta_pct >= 0 ? "+" + b.delta_pct + "%" : b.delta_pct + "%")}</td><td>${escapeHtml(b.guidance)}</td></tr>`
   ).join("");
 
   // Formats and Pillars
   const fmtRows = Object.entries(ms.format_breakdown || {}).map(([fmt, st]) =>
-    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(fmt)}</strong> (${st.count} items)</span><span>ER ${st.avg_er_pct}% &bull; Save ${st.avg_save_rate_pct ?? 0}% &bull; Reach ${st.avg_reach ?? 0}</span></div>`
+    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(cleanFormatName(fmt))}</strong> (${st.count} items)</span><span>ER ${st.avg_er_pct}% &bull; Save ${st.avg_save_rate_pct ?? 0}% &bull; Reach ${st.avg_reach ?? 0}</span></div>`
   ).join("");
 
   const pillarRows = Object.entries(ms.pillar_breakdown || {}).map(([pil, st]) =>
@@ -1997,7 +2011,7 @@ function renderInstagramReport(audit) {
   const uniqFmts = [...new Set(posts.map((p) => p.media_type))];
   const uniqPils = [...new Set(posts.map((p) => p.pillar))];
   const postRowsHtml = posts.map((p) =>
-    `<tr data-fmt="${escapeHtml(p.media_type)}" data-pil="${escapeHtml(p.pillar)}" data-tier="${escapeHtml(p.tier)}"><td>#${p.index}</td><td>${escapeHtml(p.media_type)}</td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.sentiment || "-")}</td><td>${escapeHtml(p.hook_preview)}</td><td>${p.like_count}</td><td>${p.comments_count}</td><td>${p.saved}</td><td>${p.shares}</td><td><strong>${p.engagement_rate_pct}%</strong></td><td>${p.hook_score}/100</td><td><span class="pill-mode">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`
+    `<tr data-fmt="${escapeHtml(p.media_type)}" data-pil="${escapeHtml(p.pillar)}" data-tier="${escapeHtml(p.tier)}"><td>#${p.index}</td><td>${escapeHtml(cleanFormatName(p.media_type))}</td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.sentiment || "-")}</td><td>${escapeHtml(p.hook_preview)}</td><td>${p.like_count}</td><td>${p.comments_count}</td><td>${p.saved}</td><td>${p.shares}</td><td><strong>${p.engagement_rate_pct}%</strong><br><span class="muted-xs">(${p.er_by_reach_pct}% Reach)</span></td><td>${p.hook_score}/100</td><td><span class="pill-mode">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`
   ).join("");
 
   // Priority actions
@@ -2021,25 +2035,31 @@ function renderInstagramReport(audit) {
   ).join("");
 
   const kwLoseRows = (kw.losing_keywords || []).map((k) =>
-    `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${k.avg_er_pct}% ER</td><td>${k.bounce_rate_pct}%</td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+    `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${k.avg_er_pct}% ER</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
   ).join("");
 
-  // Products
+  // Products & Catalog
   const prodWinRows = (prod.winning_products || []).map((p) =>
-    `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="pill-mode">${p.save_rate_pct}% saves</span></td><td>${escapeHtml(p.aov_tier)}</td><td>${escapeHtml(p.funnel_role)}</td><td>${escapeHtml(p.why_it_converts)}</td></tr>`
+    `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="pill-mode">${escapeHtml(String(p.save_rate_pct))}${typeof p.save_rate_pct === "number" ? "% saves" : ""}</span></td><td>${escapeHtml(p.aov_tier)}</td><td>${escapeHtml(p.funnel_role)}</td><td>${escapeHtml(p.why_it_converts)}</td></tr>`
   ).join("");
 
   const prodLagRows = (prod.lagging_products || []).map((p) =>
     `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(p.underperformance_pct)}</span></td><td>${escapeHtml(p.friction_point)}</td><td>${escapeHtml(p.strategic_action)}</td></tr>`
   ).join("");
 
+  const catalogUiRows = (prod.full_catalog_apparel || []).map((c) =>
+    `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${escapeHtml(c.hero_sku)}</td><td><strong>${escapeHtml(c.price_range)}</strong></td></tr>`
+  ).join("");
+
   // Content Strategy
   const pillarRecRows = (content.recommended_pillars || []).map((pil) =>
-    `<div class="row-item"><strong>${escapeHtml(pil.pillar)}</strong> &bull; <span class="pill-mode">${pil.target_share_pct}% Target Share</span><div class="muted-sm" style="margin-top:2px;">Format: ${escapeHtml(pil.format)} &bull; Benchmark ER: ${pil.benchmark_er}%</div><div class="muted-xs">${escapeHtml(pil.rationale)}</div></div>`
+    `<div class="row-item"><strong>${escapeHtml(pil.pillar)}</strong> &bull; <span class="pill-mode">${pil.target_share_pct}% Target Share</span><div class="muted-sm" style="margin-top:2px;">Format: ${escapeHtml(cleanFormatName(pil.format || ""))}</div><div class="muted-xs">${escapeHtml(pil.execution_formula || pil.rationale || "")}</div></div>`
   ).join("");
 
   const pillarElimRows = (content.content_to_eliminate || []).map((pil) =>
-    `<div class="row-item" style="border-left:3px solid #ef4444;padding-left:10px;"><strong>${escapeHtml(pil.content_type)}</strong> &bull; <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(pil.action)}</span><div class="muted-sm" style="margin-top:2px;">Drain: ${escapeHtml(pil.performance_drain)}</div><div class="muted-xs">${escapeHtml(pil.replacement)}</div></div>`
+    typeof pil === "string"
+      ? `<div class="row-item" style="border-left:3px solid #ef4444;padding-left:10px;"><span class="muted-sm">${escapeHtml(pil)}</span></div>`
+      : `<div class="row-item" style="border-left:3px solid #ef4444;padding-left:10px;"><strong>${escapeHtml(pil.content_type || "")}</strong><div class="muted-sm">${escapeHtml(pil.performance_drain || "")}</div></div>`
   ).join("");
 
   // Patterns
@@ -2147,9 +2167,10 @@ function renderInstagramReport(audit) {
       </div>
       <div class="card">
         <div class="card-head">
-          <div class="card-title">Best Time to Post Heatmap (ER% by Day &amp; 4h UTC Window)</div>
-          <span class="pill-mode">Peak: ${(ms.best_posting_windows || []).slice(0, 2).map((w) => `${w.day} ${w.slot}`).join(" • ") || "Insufficient timestamps"}</span>
+          <div class="card-title">Best Time to Post Heatmap (ER% by Day &amp; 4h IST Window)</div>
+          <span class="pill-mode">Tentative (8-Post Sample): ${(ms.best_posting_windows || []).slice(0, 2).map((w) => `${w.day} ${w.slot} IST`).join(" • ") || "Test 07:30 AM vs 07:30 PM IST"}</span>
         </div>
+        <div class="muted-xs" style="margin-bottom:8px;">Check Instagram Insights &rarr; Most Active Times and split-test 07:30 AM IST vs 07:30 PM IST across 2 weeks.</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Day</th>${slotsOrder.map((s) => `<th>${s}</th>`).join("")}</tr></thead>
@@ -2159,12 +2180,30 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 2: CMO STRATEGY, STP & ICP -->
+    <!-- TAB 2: BRAND BRIEF, CATALOGUE & SEGMENTS -->
     <div class="ig-panel" data-ig-panel="strategy" style="display:none;gap:18px;">
       <div class="card">
         <div class="card-head">
-          <div class="card-title">STP Strategic Marketing Framework (Segmentation, Targeting, Positioning)</div>
-          <span class="pill-mode">${escapeHtml(stp.targeting?.primary_target || "Core High-AOV")}</span>
+          <div class="card-title">Fixed Brand Brief: Complete Apparel Catalogue (₹ INR), Services &amp; Guardrails</div>
+          <span class="pill-mode">Quarterly Reference</span>
+        </div>
+        ${catalogUiRows ? `<div class="table-wrap"><table><thead><tr><th>Category</th><th>Hero Item</th><th>Retail Price Range (₹)</th></tr></thead><tbody>${catalogUiRows}</tbody></table></div>` : `<div class="muted-sm">No catalogue table for this brand.</div>`}
+        <div class="split-2" style="margin-top:12px;">
+          <div>
+            <div style="font-weight:700;font-size:0.84rem;margin-bottom:4px;color:#059669;">Omnichannel Services</div>
+            ${(prod.brand_services || []).map((s) => `<div class="muted-sm">&bull; ${escapeHtml(s)}</div>`).join("") || `<div class="muted-sm">&bull; 150+ stores &amp; sizing support.</div>`}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.84rem;margin-bottom:4px;color:#b91c1c;">Off-Limits (Never Post or Claim)</div>
+            ${(prod.off_limits_items || []).map((s) => `<div class="muted-sm">&bull; ${escapeHtml(s)}</div>`).join("") || `<div class="muted-sm">&bull; No discount shouting or off-brand fabrics.</div>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Customer Segments &amp; Positioning</div>
+          <span class="pill-mode">${escapeHtml(stp.targeting?.primary_target || "Core Buyers")}</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -2173,7 +2212,7 @@ function renderInstagramReport(audit) {
           </table>
         </div>
         <div style="margin-top:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
-          <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Executive Positioning Statement</div>
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Positioning Statement</div>
           <div style="font-size:0.88rem;color:var(--ink);line-height:1.6;">${escapeHtml(stp.positioning_statement || "")}</div>
         </div>
       </div>
@@ -2181,30 +2220,30 @@ function renderInstagramReport(audit) {
       <div class="split-2">
         <div class="card form-col">
           <div class="card-head">
-            <div class="card-title">Granular Ideal Customer Profile (ICP)</div>
-            <span class="pill-mode">${escapeHtml(icp.persona_name || "Primary ICP")}</span>
+            <div class="card-title">Target Buyer Profile</div>
+            <span class="pill-mode">${escapeHtml(icp.persona_name || "Primary Buyer")}</span>
           </div>
           <div class="row-item"><strong>Demographics:</strong> ${escapeHtml(icp.demographics || "")} &bull; <strong>Income:</strong> ${escapeHtml(icp.income_level || "")}</div>
           <div class="row-item"><strong>Target Roles:</strong> ${toList(icp.roles).map((r) => `<span class="pill-mode">${escapeHtml(r)}</span>`).join(" ") || `<span class="muted-sm">Urban Professionals</span>`}</div>
-          <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Psychographic Drivers</div>
+          <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">What They Value</div>
           ${toList(icp.psychographics).map((p) => `<div class="muted-sm">&bull; ${escapeHtml(p)}</div>`).join("") || `<div class="muted-sm">&bull; Values precision and understated luxury.</div>`}
           <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Buying Triggers</div>
           ${toList(icp.buying_triggers).map((b) => `<div class="muted-sm">&bull; ${escapeHtml(b)}</div>`).join("") || `<div class="muted-sm">&bull; Key presentation and networking milestones.</div>`}
-          <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Core Objections to Bust</div>
+          <div style="font-weight:700;font-size:0.84rem;margin-top:6px;">Top Objections to Solve</div>
           ${toList(icp.core_objections).map((o) => `<div class="muted-sm" style="color:#b91c1c;">&bull; ${escapeHtml(o)}</div>`).join("") || `<div class="muted-sm" style="color:#b91c1c;">&bull; Sizing accuracy and long-term durability.</div>`}
         </div>
 
         <div class="card form-col">
-          <div class="card-title">Brand Positioning &amp; Monopoly White-Space</div>
+          <div class="card-title">Brand Positioning &amp; Market Gap</div>
           <div class="row-item"><strong>Current Market Perception:</strong><div class="muted-sm">${escapeHtml(pos.current_perception || "")}</div></div>
           <div class="row-item"><strong>Competitor Landscape:</strong><div class="muted-sm">${escapeHtml(pos.competitor_landscape || "")}</div></div>
           <div class="row-item" style="border-left:3px solid var(--accent,#059669);padding-left:10px;">
-            <strong>Brand White-Space:</strong>
+            <strong>Market White-Space:</strong>
             <div class="muted-sm">${escapeHtml(pos.brand_white_space || "")}</div>
           </div>
           <div class="row-item" style="background:#fafafa;">
-            <strong>Monopoly Wedge:</strong>
-            <div class="muted-sm" style="font-weight:600;color:var(--ink);">${escapeHtml(pos.monopoly_wedge || "")}</div>
+            <strong>Core Strategic Goal:</strong>
+            <div class="muted-sm" style="font-weight:600;color:var(--ink);">${escapeHtml(pos.monopoly_wedge || pos.strategic_focus || "")}</div>
           </div>
         </div>
       </div>
@@ -2215,7 +2254,7 @@ function renderInstagramReport(audit) {
           <div class="list-col">${trendRows || `<div class="muted-sm">No trend data.</div>`}</div>
         </div>
         <div class="card form-col">
-          <div class="card-title">Customer Desire Elements (What Buyers Demand to See)</div>
+          <div class="card-title">What Buyers Need to See in Every Post</div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Visual Element</th><th>Why Buyers Demand It</th><th>Execution Spec</th></tr></thead>
@@ -2236,7 +2275,7 @@ function renderInstagramReport(audit) {
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Keyword</th><th>ER%</th><th>Save Multiplier</th><th>Intent</th><th>Strategic Rationale</th></tr></thead>
+              <thead><tr><th>Keyword</th><th>ER%</th><th>Save Lift</th><th>Intent</th><th>Strategic Rationale</th></tr></thead>
               <tbody>${kwWinRows || `<tr><td colspan="5" class="muted-sm">No keyword data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2244,12 +2283,12 @@ function renderInstagramReport(audit) {
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Losing Keywords (Algorithmic / Commercial Drag)</div>
+            <div class="card-title">Losing Phrases to Drop (Model Estimates)</div>
             <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">Eliminate</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Keyword</th><th>ER%</th><th>Bounce%</th><th>Verdict</th><th>Rationale</th></tr></thead>
+              <thead><tr><th>Phrase</th><th>ER%</th><th>Est. Scroll-Past</th><th>Verdict</th><th>Rationale</th></tr></thead>
               <tbody>${kwLoseRows || `<tr><td colspan="5" class="muted-sm">No keyword data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2259,12 +2298,12 @@ function renderInstagramReport(audit) {
       <div class="split-2">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">High-Traction Products (Catalog Winners)</div>
+            <div class="card-title">High-Traction Products (Observed vs Model Targets)</div>
             <span class="pill-mode">Hero Merchandising</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Product Name</th><th>Save%</th><th>AOV Tier</th><th>Funnel Role</th><th>Why It Converts</th></tr></thead>
+              <thead><tr><th>Product Name</th><th>Save Rate / Target</th><th>Price Tier</th><th>Funnel Role</th><th>Why It Converts</th></tr></thead>
               <tbody>${prodWinRows || `<tr><td colspan="5" class="muted-sm">No product data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2395,10 +2434,17 @@ function renderInstagramReport(audit) {
             <tbody>${storyboardRows || `<tr><td colspan="4" class="muted-sm">No storyboard generated.</td></tr>`}</tbody>
           </table>
         </div>
-        <div style="margin-top:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
-          <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Production Caption Draft</div>
-          <pre style="margin:0;white-space:pre-wrap;font-size:0.84rem;font-family:inherit;">${escapeHtml(nextBrief.caption_copy || "")}</pre>
-          <div class="muted-xs" style="margin-top:8px;"><strong>Comment Trigger CTA:</strong> <code>${escapeHtml(nextBrief.cta_keyword || "")}</code></div>
+        <div class="split-2" style="margin-top:12px;">
+          <div style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
+            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Production Caption Draft (Hook First)</div>
+            <pre style="margin:0;white-space:pre-wrap;font-size:0.84rem;font-family:inherit;">${escapeHtml(nextBrief.caption_copy || "")}</pre>
+            <div class="muted-xs" style="margin-top:8px;"><strong>Comment Trigger CTA:</strong> <code>${escapeHtml(nextBrief.cta_keyword || "STYLE")}</code></div>
+          </div>
+          <div style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;">
+            <div style="font-weight:700;font-size:0.86rem;margin-bottom:4px;color:var(--ink);">Auto-DM Flow ('${escapeHtml(nextBrief.dm_automation_spec?.trigger_word || "STYLE")}') &amp; Pre-Publish Checks</div>
+            <pre style="margin:0;white-space:pre-wrap;font-size:0.82rem;font-family:inherit;">${escapeHtml(nextBrief.dm_automation_spec?.instant_response || "")}</pre>
+            ${(nextBrief.pre_flight_checks || []).length ? `<div style="margin-top:8px;color:#92400e;font-size:0.78rem;"><strong>Pre-Flight Checks:</strong><br>${nextBrief.pre_flight_checks.map((x) => `&bull; ${escapeHtml(x)}`).join("<br>")}</div>` : ""}
+          </div>
         </div>
       </div>
     </div>
@@ -2408,10 +2454,10 @@ function renderInstagramReport(audit) {
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">14-Day Content Calendar &amp; 1-Click Post Scheduler</div>
-            <div class="muted-xs" style="margin-top:2px;">Click <strong>Schedule Post</strong> to instantly push any blueprint to the platform's background publishing queue.</div>
+            <div class="card-title">14-Day Content Calendar &amp; 1-Click Post Scheduler (IST)</div>
+            <div class="muted-xs" style="margin-top:2px;">Click <strong>Schedule Post</strong> to move any ready draft into the publishing queue.</div>
           </div>
-          <span class="pill-mode">14 Scheduled Posts</span>
+          <span class="pill-mode">14 Drafts Ready</span>
         </div>
         <div class="table-wrap">
           <table>
