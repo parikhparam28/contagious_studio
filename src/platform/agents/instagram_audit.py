@@ -820,18 +820,29 @@ class InstagramAuditAgent:
         return cells, ranked[:3]
 
     def _build_hashtag_leaderboard(self, analyses: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        broad_tags = {"#ootd", "#fashion", "#mensfashion", "#luxuryfashion", "#style", "#instagood", "#trending"}
         tag_stats: Dict[str, List[Dict[str, Any]]] = {}
         for p in analyses:
             for tag in set(p.get("hashtags") or []):
                 tag_stats.setdefault(tag, []).append(p)
         board = []
         for tag, items in tag_stats.items():
-            avg_er = round(sum(x["engagement_rate_pct"] for x in items) / len(items), 2)
-            avg_saves = round(sum(x["saved"] for x in items) / len(items), 1)
-            avg_reach = round(sum(x["reach"] for x in items) / len(items), 1)
-            verdict = "Top Driver" if avg_er >= 5.0 else ("Solid" if avg_er >= 2.0 else "Low Impact")
-            board.append({"tag": tag, "uses": len(items), "avg_er_pct": avg_er, "avg_saves": avg_saves, "avg_reach": avg_reach, "verdict": verdict})
-        board.sort(key=lambda x: (x["avg_er_pct"], x["avg_saves"]), reverse=True)
+            uses = len(items)
+            avg_er = round(sum(x["engagement_rate_pct"] for x in items) / uses, 2)
+            avg_saves = round(sum(x["saved"] for x in items) / uses, 1)
+            avg_reach = round(sum(x["reach"] for x in items) / uses, 1)
+            if tag.lower() in broad_tags:
+                verdict = "Broad Tag (Drop — Use 3–5 Niche Tags)"
+            elif uses < 2:
+                verdict = "Single-Post Sample (Unranked)"
+            elif avg_er >= 5.0:
+                verdict = "Multi-Post Signal"
+            elif avg_er >= 2.0:
+                verdict = "Solid"
+            else:
+                verdict = "Low Impact"
+            board.append({"tag": tag, "uses": uses, "avg_er_pct": avg_er, "avg_saves": avg_saves, "avg_reach": avg_reach, "verdict": verdict})
+        board.sort(key=lambda x: (x["uses"] >= 2, x["avg_er_pct"], x["avg_saves"]), reverse=True)
         return board[:20]
 
     def _summarize_metrics(
@@ -1397,8 +1408,8 @@ class InstagramAuditAgent:
                     "day": "Day 4 (Sun)",
                     "format": "Carousels",
                     "pillar": "Capsule Wardrobe",
-                    "hook": "The 5-piece executive travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.",
-                    "cta": "Comment 'STYLE' for the 5-piece SKU list.",
+                    "hook": "The 4-piece executive travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.",
+                    "cta": "Comment 'STYLE' for the 4-piece SKU list.",
                 },
                 {
                     "day": "Day 5 (Mon)",
@@ -1411,8 +1422,8 @@ class InstagramAuditAgent:
                     "day": "Day 6 (Tue)",
                     "format": "Reels",
                     "pillar": "Customer Proof & Community",
-                    "hook": "Real Men of Rare: Studio day with Mumbai architect Rahul Sen.",
-                    "cta": "Comment 'STYLE' to shop Rahul's look.",
+                    "hook": "Daily uniform spotlight: [Verified Customer/Founder — confirm written release before filming].",
+                    "cta": "Comment 'STYLE' to shop the outfit.",
                 },
                 {
                     "day": "Day 7 (Wed)",

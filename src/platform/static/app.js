@@ -1214,15 +1214,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     const kwWinRows = (kw.winning_keywords || []).map((k) =>
-      `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="badge badge-winner">${k.avg_er_pct}% ER</span></td><td>${escapeHtml(k.save_multiplier)}</td><td><span class="badge badge-format">${escapeHtml(k.intent_level)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+      `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="badge badge-winner">${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</span></td><td>${escapeHtml(k.save_multiplier)}</td><td><span class="badge badge-format">${escapeHtml(k.intent_level)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
     ).join("");
 
     const kwLoseRows = (kw.losing_keywords || []).map((k) =>
-      `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${k.avg_er_pct}% ER</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="badge badge-opt">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+      `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="badge badge-opt">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
     ).join("");
 
     const prodWinRows = (prod.winning_products || []).map((p) =>
-      `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="badge badge-winner">${escapeHtml(String(p.save_rate_pct))}${typeof p.save_rate_pct === "number" ? "% saves" : ""}</span></td><td>${escapeHtml(p.aov_tier)}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role)}</span></td><td>${escapeHtml(p.why_it_converts)}</td></tr>`
+      `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="badge badge-winner">${escapeHtml(p.target_save_rate || "Model Est.")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role)}</span></td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
     ).join("");
 
     const prodLagRows = (prod.lagging_products || []).map((p) =>
@@ -1486,29 +1486,30 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 
   <div class="card">
-    <div class="card-title">2. Words That Work vs. Words to Drop (Copywriting Rules)</div>
-    <div style="font-weight:600;margin-bottom:6px;color:#059669;">High-Intent Keywords &amp; Hooks:</div>
+    <div class="card-title">2. Words That Work vs. Words to Drop (Copywriting Rules &amp; Search SEO)</div>
+    ${kw.sample_disclaimer ? `<div class="warn-box"><strong>Sample Caveat:</strong> ${escapeHtml(kw.sample_disclaimer)}</div>` : ""}
+    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Keywords &amp; Hooks (Measured vs Model Est.):</div>
     <table>
-      <thead><tr><th>Keyword / Hook</th><th>ER %</th><th>Save Lift</th><th>Intent Level</th><th>Why It Converts</th></tr></thead>
+      <thead><tr><th>Keyword / Hook</th><th>ER% (Source Labelled)</th><th>Save Rate / Signal</th><th>Intent Level</th><th>Notes</th></tr></thead>
       <tbody>${kwWinRows}</tbody>
     </table>
-    <div style="font-weight:600;margin:14px 0 6px 0;color:#dc2626;">Phrases to Eliminate (Model Estimates):</div>
+    <div style="font-weight:600;margin:14px 0 6px 0;color:#dc2626;">Banned Phrases to Drop (Model Hypotheses):</div>
     <table>
-      <thead><tr><th>Phrase to Cut</th><th>ER %</th><th>Est. Scroll-Past Risk</th><th>Verdict</th><th>Reason</th></tr></thead>
+      <thead><tr><th>Phrase to Cut</th><th>ER% (Model Est.)</th><th>Est. Scroll-Past Risk</th><th>Verdict</th><th>Reason</th></tr></thead>
       <tbody>${kwLoseRows}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-title">3. Hero Products &amp; Merchandising Focus (₹ INR)</div>
-    <div style="font-weight:600;margin-bottom:6px;color:#059669;">High-Traction Products (Observed in Sample vs Category Model Targets):</div>
+    <div class="card-title">3. High-Traction Products &amp; Untested Lines (₹ INR)</div>
+    <div style="font-weight:600;margin-bottom:6px;color:#059669;">Core Merchandising Focus (Measured Post Signal vs Model Target — no live Shopify click/sale sync):</div>
     <table>
-      <thead><tr><th>Product Line</th><th>Save Rate / Target</th><th>Price Tier</th><th>Role</th><th>Why It Converts</th></tr></thead>
+      <thead><tr><th>Product Line</th><th>Measured (Co-featured Post)</th><th>Target (Model Est.)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
       <tbody>${prodWinRows}</tbody>
     </table>
-    <div style="font-weight:600;margin:14px 0 6px 0;color:#dc2626;">Lower-Traction Organic Lines (Model Hypotheses):</div>
+    <div style="font-weight:600;margin:14px 0 6px 0;color:#92400e;">Untested / Low-Priority Lines (0 Posts in 8-Item Sample):</div>
     <table>
-      <thead><tr><th>Category</th><th>Sample Status</th><th>Reason</th><th>Action</th></tr></thead>
+      <thead><tr><th>Category</th><th>Sample Status</th><th>Hypothesis</th><th>Test Plan</th></tr></thead>
       <tbody>${prodLagRows}</tbody>
     </table>
   </div>
@@ -1572,6 +1573,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div>
         <div style="font-weight:600;margin-bottom:4px;">Ready-to-Post Caption Copy (Benefit-First Hook):</div>
         <pre class="bio-box">${escapeHtml(nextBrief.caption_copy || "")}</pre>
+        ${nextBrief.alt_text_seo ? `<div style="font-size:12px;color:#334155;margin-top:6px;"><strong>Alt Text &amp; Caption SEO:</strong> ${escapeHtml(nextBrief.alt_text_seo)}</div>` : ""}
       </div>
       <div>
         <div style="font-weight:600;margin-bottom:4px;">Auto-DM Reply ('${escapeHtml(dmSpec.trigger_word || "STYLE")}') &amp; Stories Support:</div>
@@ -1703,10 +1705,12 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card-title" style="font-size:14px;">Plain-English Glossary</div>
     <div style="font-size:12px;color:#475569;line-height:1.65;">
       <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers &bull;
-      <strong>ER by Reach:</strong> Interactions divided by how many unique people saw the post &bull;
-      <strong>Save Rate:</strong> Bookmarks divided by reach (strong indicator of shopping intent) &bull;
-      <strong>Ad Boosting:</strong> Promoting top organic posts as paid Meta Ads &bull;
-      <strong>Model Estimate:</strong> Projection derived from category patterns where live platform telemetry is unavailable.
+      <strong>ER by Reach:</strong> Interactions divided by how many unique accounts reached &bull;
+      <strong>Save Rate:</strong> Bookmarks divided by reach (shopping intent signal) &bull;
+      <strong>Hook:</strong> Opening 1.5 seconds of visual/text designed to stop scrolling &bull;
+      <strong>Model Est.:</strong> Directional estimate where live sample or purchase telemetry is unavailable &bull;
+      <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
+      <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
     </div>
   </div>
 </div>
@@ -2031,16 +2035,16 @@ function renderInstagramReport(audit) {
   // --- CMO INTELLIGENCE SECTIONS ---
   // Keywords
   const kwWinRows = (kw.winning_keywords || []).map((k) =>
-    `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="pill-mode">${k.avg_er_pct}% ER</span></td><td>${escapeHtml(k.save_multiplier)}</td><td>${escapeHtml(k.intent_level)}</td><td>${escapeHtml(k.rationale)}</td></tr>`
+    `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="pill-mode">${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</span></td><td>${escapeHtml(k.save_multiplier)}</td><td>${escapeHtml(k.intent_level)}</td><td>${escapeHtml(k.rationale)}</td></tr>`
   ).join("");
 
   const kwLoseRows = (kw.losing_keywords || []).map((k) =>
-    `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${k.avg_er_pct}% ER</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+    `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
   ).join("");
 
   // Products & Catalog
   const prodWinRows = (prod.winning_products || []).map((p) =>
-    `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td><span class="pill-mode">${escapeHtml(String(p.save_rate_pct))}${typeof p.save_rate_pct === "number" ? "% saves" : ""}</span></td><td>${escapeHtml(p.aov_tier)}</td><td>${escapeHtml(p.funnel_role)}</td><td>${escapeHtml(p.why_it_converts)}</td></tr>`
+    `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(p.measured_post_signal || String(p.save_rate_pct || "-"))}</td><td><span class="pill-mode">${escapeHtml(p.target_save_rate || "Model Est.")}</span></td><td>${escapeHtml(p.aov_tier)}</td><td>${escapeHtml(p.funnel_role)}</td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts)}</td></tr>`
   ).join("");
 
   const prodLagRows = (prod.lagging_products || []).map((p) =>
@@ -2267,15 +2271,16 @@ function renderInstagramReport(audit) {
 
     <!-- TAB 3: KEYWORDS & PRODUCTS -->
     <div class="ig-panel" data-ig-panel="keywords" style="display:none;gap:18px;">
+      ${kw.sample_disclaimer ? `<div style="padding:10px 14px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;color:#92400e;font-size:0.82rem;"><strong>Sample Caveat:</strong> ${escapeHtml(kw.sample_disclaimer)}</div>` : ""}
       <div class="split-2">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Winning Keywords &amp; Captions (High Intent)</div>
-            <span class="pill-mode">Double Down</span>
+            <div class="card-title">Keywords &amp; Hooks (Measured vs Model Est.)</div>
+            <span class="pill-mode">Caption &amp; Alt Text</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Keyword</th><th>ER%</th><th>Save Lift</th><th>Intent</th><th>Strategic Rationale</th></tr></thead>
+              <thead><tr><th>Keyword</th><th>ER% (Source Labelled)</th><th>Save Rate / Signal</th><th>Intent</th><th>Notes</th></tr></thead>
               <tbody>${kwWinRows || `<tr><td colspan="5" class="muted-sm">No keyword data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2283,12 +2288,12 @@ function renderInstagramReport(audit) {
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Losing Phrases to Drop (Model Estimates)</div>
-            <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">Eliminate</span>
+            <div class="card-title">Banned Phrases to Drop (Model Hypotheses)</div>
+            <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">Banned List</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Phrase</th><th>ER%</th><th>Est. Scroll-Past</th><th>Verdict</th><th>Rationale</th></tr></thead>
+              <thead><tr><th>Phrase</th><th>ER% (Model Est.)</th><th>Est. Scroll-Past</th><th>Verdict</th><th>Rationale</th></tr></thead>
               <tbody>${kwLoseRows || `<tr><td colspan="5" class="muted-sm">No keyword data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2298,26 +2303,26 @@ function renderInstagramReport(audit) {
       <div class="split-2">
         <div class="card">
           <div class="card-head">
-            <div class="card-title">High-Traction Products (Observed vs Model Targets)</div>
-            <span class="pill-mode">Hero Merchandising</span>
+            <div class="card-title">High-Traction Products (Measured Signal vs Model Target)</div>
+            <span class="pill-mode">No Sales Sync Yet</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Product Name</th><th>Save Rate / Target</th><th>Price Tier</th><th>Funnel Role</th><th>Why It Converts</th></tr></thead>
-              <tbody>${prodWinRows || `<tr><td colspan="5" class="muted-sm">No product data.</td></tr>`}</tbody>
+              <thead><tr><th>Product Line</th><th>Measured (Post Signal)</th><th>Target (Model Est.)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
+              <tbody>${prodWinRows || `<tr><td colspan="6" class="muted-sm">No product data.</td></tr>`}</tbody>
             </table>
           </div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Lagging Products &amp; Merchandising Fixes</div>
-            <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">Reposition</span>
+            <div class="card-title">Untested / Low-Priority Lines (0 Sample Posts)</div>
+            <span class="pill-mode" style="background:#fef3c7;color:#92400e;">Test 1–2 Posts First</span>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Product Name</th><th>Underperformance</th><th>Friction Point</th><th>Strategic Action</th></tr></thead>
-              <tbody>${prodLagRows || `<tr><td colspan="4" class="muted-sm">No lagging product data.</td></tr>`}</tbody>
+              <thead><tr><th>Category</th><th>Sample Status</th><th>Hypothesis</th><th>Test Plan</th></tr></thead>
+              <tbody>${prodLagRows || `<tr><td colspan="4" class="muted-sm">No untested product lines listed.</td></tr>`}</tbody>
             </table>
           </div>
         </div>
@@ -2325,19 +2330,20 @@ function renderInstagramReport(audit) {
 
       <div class="split-2">
         <div class="card form-col">
-          <div class="card-title">Content Pillars Strategy (What to Post vs Eliminate)</div>
-          <div style="font-weight:700;font-size:0.84rem;margin-bottom:6px;">Recommended Pillars to Double Down</div>
+          <div class="card-title">Content Pillars Strategy (Test Hypothesis = 100%)</div>
+          <div style="font-weight:700;font-size:0.84rem;margin-bottom:6px;">5-Pillar Mix (Includes Direct Product &amp; Proof)</div>
           ${pillarRecRows || `<div class="muted-sm">No pillar data.</div>`}
-          <div style="font-weight:700;font-size:0.84rem;margin:12px 0 6px 0;color:#991b1b;">Content Formats to Eliminate or Pivot</div>
+          <div style="font-weight:700;font-size:0.84rem;margin:12px 0 6px 0;color:#991b1b;">Formats &amp; Habits to Stop</div>
           ${pillarElimRows || `<div class="muted-sm">No elimination data.</div>`}
         </div>
 
         <div class="card form-col">
-          <div class="card-title">Hashtag &amp; Instagram SEO Performance Leaderboard</div>
+          <div class="card-title">Instagram Search SEO &amp; Tag Distribution</div>
+          <div class="muted-xs" style="margin-bottom:8px;">Instagram search relies primarily on <strong>caption keywords &amp; alt text</strong> rather than broad hashtags. Tags appearing once below reflect that post's metrics, not an independent tag ranking. Sample reach (63–94% of 785K followers) should be verified in Insights. Use 3–5 niche tags per post and drop broad ones like <code>#ootd</code>.</div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Hashtag</th><th>Uses</th><th>Avg ER%</th><th>Avg Saves</th><th>Verdict</th></tr></thead>
-              <tbody>${hashRowsHtml || `<tr><td colspan="5" class="muted-sm">No hashtags found.</td></tr>`}</tbody>
+              <thead><tr><th>Hashtag</th><th>Uses</th><th>Avg ER%</th><th>Avg Saves</th><th>Avg Reach</th><th>Status</th></tr></thead>
+              <tbody>${hashRowsHtml || `<tr><td colspan="6" class="muted-sm">No hashtags found.</td></tr>`}</tbody>
             </table>
           </div>
         </div>
@@ -2563,11 +2569,12 @@ function renderInstagramReport(audit) {
     <!-- PLAIN-ENGLISH MARKETING GLOSSARY -->
     <div style="margin-top:16px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.8rem;color:var(--muted);line-height:1.6;">
       <strong>Plain-English Marketing Glossary:</strong>
-      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments) divided by follower count &bull;
-      <strong>Save Rate:</strong> Bookmarks divided by total reach (proven leading indicator of buying intent) &bull;
-      <strong>Carousels:</strong> Multi-slide swipe posts &bull;
-      <strong>Series:</strong> Recurring weekly video franchises &bull;
-      <strong>Ad Boosting:</strong> Putting Meta ad spend behind proven organic winners to scale sales profitably.
+      <strong>ER (Engagement Rate):</strong> Total interactions (likes + comments + saves + shares) divided by followers &bull;
+      <strong>Save Rate:</strong> Bookmarks divided by reach (shopping intent signal) &bull;
+      <strong>Hook:</strong> Opening 1.5 seconds of visual/text designed to stop scrolling &bull;
+      <strong>Model Est.:</strong> Directional estimate where live sample or purchase telemetry is unavailable &bull;
+      <strong>Lookalike:</strong> Meta Ads audience expansion targeting users who resemble existing buyers &bull;
+      <strong>Ad Boosting:</strong> Promoting proven organic posts as paid Meta Ads.
     </div>
   `;
   switchIgSubTab(activeIgSubTab);

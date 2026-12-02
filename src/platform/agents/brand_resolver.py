@@ -1033,44 +1033,45 @@ def build_cmo_performance_intelligence(
     # 1. Fashion & Contemporary Menswear (e.g. Rare Rabbit, Snitch, Zara)
     if any(k in category or k in handle for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing")):
         keyword_intel = {
+            "sample_disclaimer": "Each audited keyword below appeared on 1 post in the 8-item sample unless marked Untested. Run 10–15 tracked posts with UTM links & Insights Search data before ranking winners permanently.",
             "winning_keywords": [
-                {"keyword": "Micro-collar linen", "avg_er_pct": 8.87, "save_multiplier": "High save intent (Model Est.)", "intent_level": "High Commercial Intent", "rationale": "Specific collar construction signals tailored structure and natural flax quality."},
-                {"keyword": "72-Hour travel capsule", "avg_er_pct": 9.35, "save_multiplier": "Top save rate in 8-post sample (3.29%)", "intent_level": "High Bookmark Intent", "rationale": "Appeals to business travelers; encourages multi-item outfit planning."},
-                {"keyword": "Architectural fit", "avg_er_pct": 8.20, "save_multiplier": "Strong bookmark lift (Model Est.)", "intent_level": "Brand Authority", "rationale": "Separates structured tailoring from disposable fast fashion."},
-                {"keyword": "Linen layering in winter", "avg_er_pct": 9.10, "save_multiplier": "3.09% sample save rate", "intent_level": "Educational / Utility", "rationale": "Solves cold-weather linen wearing anxiety; drives high saves for future reference."},
-                {"keyword": "Unstructured blazer", "avg_er_pct": 8.45, "save_multiplier": "High DM inquiry intent (Model Est.)", "intent_level": "High Order Value Intent", "rationale": "Hero layering piece paired with shirts and trousers for boardroom-to-evening wear."},
-                {"keyword": "100% European flax", "avg_er_pct": 7.95, "save_multiplier": "Quality proof signal (Model Est.)", "intent_level": "Price Justification", "rationale": "Justifies ₹3,495–₹4,495 pricing over synthetic-blend shirts."},
+                {"keyword": "72-Hour travel capsule", "avg_er_pct": "9.00% (Measured — Post #4, 1 post)", "save_multiplier": "3.29% save rate (Measured — Post #4)", "intent_level": "High Bookmark Intent", "rationale": "Appeals to business travelers planning multi-day outfits; top measured post in sample."},
+                {"keyword": "Linen layering in winter", "avg_er_pct": "7.33% (Measured — Post #1, 1 post)", "save_multiplier": "3.09% save rate (Measured — Post #1)", "intent_level": "Educational / Utility", "rationale": "Solves cold-weather linen wearing dilemma; second highest measured save rate."},
+                {"keyword": "Mother-of-pearl stitch / Dress shirt cut", "avg_er_pct": "8.87% (Measured — Post #2, 1 post)", "save_multiplier": "1.70% save rate (Measured — Post #2)", "intent_level": "Craftsmanship & Fit Hook", "rationale": "Measured from the cotton dress-shirt Reel (previously mislabeled under linen micro-collar)."},
+                {"keyword": "Unstructured blazer", "avg_er_pct": "9.00% co-featured (Post #4, not isolated)", "save_multiplier": "3.29% capsule post save rate (Measured)", "intent_level": "High Order Value Hypothesis", "rationale": "Co-featured in Post #4 slide 2; isolate in a standalone blazer post to verify independent pull."},
+                {"keyword": "Micro-collar linen", "avg_er_pct": "Untested (Model Est. target >7.5%)", "save_multiplier": "Untested — Bookmark target >=2.0% (Model Est.)", "intent_level": "High Intent Hypothesis", "rationale": "Specific collar construction target for tomorrow's Reel caption & alt text."},
+                {"keyword": "Architectural fit & 100% European flax", "avg_er_pct": "Untested (Model Est. target >7.5%)", "save_multiplier": "Untested — Price justification signal (Model Est.)", "intent_level": "Quality Hypothesis", "rationale": "Supports ₹3,495–₹4,495 positioning against synthetic blends; include in Reel alt text & Story copy."},
             ],
             "losing_keywords": [
-                {"keyword": "Style statement", "avg_er_pct": 1.80, "bounce_rate_pct": "74% est. scroll-past (Model)", "fatigue_verdict": "Vague Cliché", "rationale": "Generic marketing fluff ignored by shoppers and suppressed by reach algorithms."},
-                {"keyword": "Trendy fits", "avg_er_pct": 2.10, "bounce_rate_pct": "68% est. scroll-past (Model)", "fatigue_verdict": "Brand Dilution", "rationale": "Signals disposable fast fashion rather than quiet contemporary tailoring."},
-                {"keyword": "Check this out", "avg_er_pct": 1.45, "bounce_rate_pct": "82% est. scroll-past (Model)", "fatigue_verdict": "Zero Hook Value", "rationale": "Passive opener that fails to state a problem or benefit in the first 1.5 seconds."},
-                {"keyword": "New drop live now", "avg_er_pct": 2.35, "bounce_rate_pct": "65% est. scroll-past (Model)", "fatigue_verdict": "Self-Serving Announcement", "rationale": "Lacks styling value or fit context; drives very few saves or shares."},
-                {"keyword": "Must-have piece", "avg_er_pct": 1.95, "bounce_rate_pct": "71% est. scroll-past (Model)", "fatigue_verdict": "Empty Persuasion", "rationale": "Overused ad phrase; shoppers want proof of fit and fabric instead."},
+                {"keyword": "Style statement", "avg_er_pct": "1.80% (Model Est.)", "bounce_rate_pct": "74% est. scroll-past (Model Est.)", "fatigue_verdict": "Vague Cliché", "rationale": "Generic filler ignored by shoppers and suppressed by reach algorithms."},
+                {"keyword": "Trendy fits", "avg_er_pct": "2.10% (Model Est.)", "bounce_rate_pct": "68% est. scroll-past (Model Est.)", "fatigue_verdict": "Brand Dilution", "rationale": "Signals disposable fast fashion rather than quiet contemporary tailoring."},
+                {"keyword": "Check this out", "avg_er_pct": "1.45% (Model Est.)", "bounce_rate_pct": "82% est. scroll-past (Model Est.)", "fatigue_verdict": "Zero Hook Value", "rationale": "Passive opener that fails to state a problem or benefit in the first 1.5 seconds."},
+                {"keyword": "New drop live now", "avg_er_pct": "2.35% (Model Est.)", "bounce_rate_pct": "65% est. scroll-past (Model Est.)", "fatigue_verdict": "Used in Story #8 — Replace", "rationale": "Observed near-identical copy in Story #8; lacks styling value or buyer context."},
+                {"keyword": "Must-have piece", "avg_er_pct": "1.95% (Model Est.)", "bounce_rate_pct": "71% est. scroll-past (Model Est.)", "fatigue_verdict": "Empty Persuasion", "rationale": "Overused ad phrase; shoppers look for fit proof and fabric specs instead."},
             ],
             "copywriting_rules": [
-                "Rule 1: Open with a tangible styling problem or benefit hook in the first line; put the SKU name and ₹ price on line 2.",
-                "Rule 2: Replace vague adjectives ('best', 'stunning', 'trendy') with exact details ('micro-collar', '100% European flax').",
-                "Rule 3: End every post with one clear DM keyword trigger: 'Comment STYLE for SKU links & sizing chart.'",
+                "Rule 1: Open captions with a clear benefit or fit problem hook on line 1; place product name & ₹ price on line 2.",
+                "Rule 2: Put searchable product terms ('micro-collar linen', 'unstructured blazer') in BOTH caption text and image/Reel alt text.",
+                "Rule 3: Use 3–5 specific hashtags per post (drop broad #ootd), and end with one DM keyword trigger: 'Comment STYLE'.",
             ],
         }
 
         product_intel = {
             "winning_products": [
-                {"product_name": "Unstructured Italian-Flax Blazers", "save_rate_pct": "3.29% sample cap (Model Est.)", "aov_tier": "High (₹7,995 – ₹11,995)", "funnel_role": "Brand Authority & Revenue Anchor", "why_it_converts": "Featured in top-performing Travel Capsule carousel; solves boardroom-to-dinner dressing."},
-                {"product_name": "European Linen Micro-Collar Shirts", "save_rate_pct": "3.09% in sample (Model Est.)", "aov_tier": "Medium (₹3,495 – ₹4,495)", "funnel_role": "High-Velocity Repeat Purchase", "why_it_converts": "Solves stiffness of formal dress shirts; pairs directly under unstructured blazers."},
-                {"product_name": "Architectural Tapered Trousers", "save_rate_pct": "2.75% target (Model Est.)", "aov_tier": "Medium (₹3,295 – ₹4,995)", "funnel_role": "Multi-Item Order Builder", "why_it_converts": "Strong attachment potential when styled alongside blazers and shirts."},
-                {"product_name": "Curated Travel Capsule Bundles", "save_rate_pct": "3.29% measured in sample", "aov_tier": "Premium (₹18,500 – ₹24,900)", "funnel_role": "Multi-SKU Basket Driver", "why_it_converts": "Solves packing anxiety with pre-matched outfit combinations."},
-                {"product_name": "Long-Staple Cotton Dress Shirts", "save_rate_pct": "2.60% target (Model Est. — not isolated in sample)", "aov_tier": "Medium (₹2,995 – ₹3,995)", "funnel_role": "Core Workwear Foundation", "why_it_converts": "Zero-polyester natural cotton weave for daily corporate wear."},
-                {"product_name": "Fine-Gauge Silk-Merino Knitwear", "save_rate_pct": "2.85% target (Model Est. — not isolated in sample)", "aov_tier": "Medium (₹3,495 – ₹5,495)", "funnel_role": "Seasonal Layering Hero", "why_it_converts": "Lightweight layering piece underneath unlined blazers."},
+                {"product_name": "Unstructured Italian-Flax Blazers", "measured_post_signal": "3.29% in co-featured Post #4 (not isolated)", "target_save_rate": ">= 2.50% (Model Est.)", "aov_tier": "High (₹7,995 – ₹11,995)", "funnel_role": "Authority & Layering Hero", "why_it_should_convert": "Shown inside the top-performing 4-piece travel capsule carousel; solves boardroom-to-dinner layering."},
+                {"product_name": "European Linen Micro-Collar Shirts", "measured_post_signal": "3.09% in winter layering Post #1 (co-featured)", "target_save_rate": ">= 2.00% (Model Est.)", "aov_tier": "Medium (₹3,495 – ₹4,495)", "funnel_role": "Core Fit & Entry Hook", "why_it_should_convert": "Should reduce stiffness vs formal dress shirts; pairs directly under unstructured blazers."},
+                {"product_name": "Curated 4-Piece Travel Capsule", "measured_post_signal": "3.29% measured (Post #4 — 4-piece set)", "target_save_rate": ">= 3.00% (Model Est.)", "aov_tier": "Premium (₹18,500 – ₹24,900)", "funnel_role": "Multi-SKU Curation Bundle", "why_it_should_convert": "Should ease packing decisions by grouping pre-matched pieces (1 blazer, 2 shirts, 1 trouser)."},
+                {"product_name": "Architectural Tapered Trousers", "measured_post_signal": "Co-featured in Post #4 & #5 (not isolated)", "target_save_rate": ">= 2.20% (Model Est.)", "aov_tier": "Medium (₹3,295 – ₹4,995)", "funnel_role": "Outfit Pair / Add-On", "why_it_should_convert": "Should increase outfit attachment when styled alongside blazers and loafers."},
+                {"product_name": "Long-Staple Cotton Dress Shirts", "measured_post_signal": "1.70% save / 8.87% ER (Post #2 Reel)", "target_save_rate": ">= 2.00% (Model Est.)", "aov_tier": "Medium (₹2,995 – ₹3,995)", "funnel_role": "Core Workwear Foundation", "why_it_should_convert": "Appeals to daily corporate buyers wanting breathable natural-fiber comfort."},
+                {"product_name": "Fine-Gauge Silk-Merino Knitwear", "measured_post_signal": "Co-featured in Post #1 & #4 (not isolated)", "target_save_rate": ">= 2.00% (Model Est.)", "aov_tier": "Medium (₹3,495 – ₹5,495)", "funnel_role": "Transitional Layering Piece", "why_it_should_convert": "Fits smoothly under unlined blazers for cooler evenings and AC offices."},
             ],
             "lagging_products": [
-                {"product_name": "Printed Graphic Casual T-Shirts", "underperformance_pct": "Model Hypothesis (0 posts in 8-item sample)", "friction_point": "Dilutes quiet luxury positioning; resembles lower-priced fast-fashion tees.", "strategic_action": "Keep off the organic feed; restrict to retargeting or seasonal sale channels."},
-                {"product_name": "Basic Solid Undergarments & Loungewear", "underperformance_pct": "Model Hypothesis (0 posts in 8-item sample)", "friction_point": "Low organic save and share appeal on discovery feeds.", "strategic_action": "Feature inside cart-page upsells and email retention flows instead of organic Reels."},
+                {"product_name": "Printed Graphic Casual T-Shirts", "underperformance_pct": "Untested (0 posts in 8-item sample)", "friction_point": "Hypothesis: May sit further from quiet luxury tailoring positioning.", "strategic_action": "Untested / low priority: Run 1–2 styled Reels or Carousels first to collect real ER & save data before deciding."},
+                {"product_name": "Basic Solid Loungewear & Essentials", "underperformance_pct": "Untested (0 posts in 8-item sample)", "friction_point": "Hypothesis: Basics often generate fewer organic bookmarks than outerwear.", "strategic_action": "Untested / low priority: Test 1–2 comfort/travel Reels before confining to checkout upsells."},
             ],
             "full_catalog_apparel": [
                 {"category": "Linen Shirts", "price_range": "₹3,495 – ₹4,495", "hero_sku": "European Flax Micro-Collar Shirt in Oatmeal (₹4,295)"},
-                {"category": "Cotton Dress Shirts", "price_range": "₹2,995 – ₹3,995", "hero_sku": "Long-Staple Cotton Mechanical-Stretch Shirt (₹3,695) — verify mill certificate"},
+                {"category": "Cotton Dress Shirts", "price_range": "₹2,995 – ₹3,995", "hero_sku": "Long-Staple Mechanical-Stretch Shirt (₹3,695) — verify mill certificate"},
                 {"category": "Tailored Blazers", "price_range": "₹7,995 – ₹11,995", "hero_sku": "Unstructured Italian-Flax Navy Blazer (₹7,995)"},
                 {"category": "Trousers & Chinos", "price_range": "₹3,295 – ₹4,995", "hero_sku": "Architectural Pleated Tapered Chino (₹3,995)"},
                 {"category": "Knitwear & Polos", "price_range": "₹3,495 – ₹5,495", "hero_sku": "Fine-Gauge Brushed Silk-Blend Polo (₹3,995)"},
@@ -1087,23 +1088,24 @@ def build_cmo_performance_intelligence(
                 "Aggressive clearance discount shouting (e.g. 'FLAT 50% OFF' weakens brand perception)",
             ],
             "merchandising_strategy": [
-                "Feature the Unstructured Blazer (₹7,995) layered over hero shirts in top-of-funnel Reels to lift average order value.",
-                "Cross-merchandise shirts with trousers inside slide 3–4 of carousels (Model target: +25–35% multi-item baskets).",
-                "Group outfits into numbered travel/seasonal capsules ('72-Hour Capsule') to encourage multi-piece orders.",
+                "Feature the Unstructured Blazer (₹7,995) layered over hero shirts in top-of-funnel Reels (track UTMs per post to verify order lift).",
+                "Cross-merchandise shirts with trousers inside slide 3–4 of carousels to drive multi-item cart interest (connect Shopify UTMs to measure).",
+                "Group outfits into 4-piece capsules ('4-Piece Travel Capsule') consistent across posts and landing pages.",
             ],
         }
 
         content_strategy = {
             "recommended_pillars": [
-                {"pillar": "Styling Teardowns & Fit Math", "target_share_pct": 35, "format": "9:16 Reels & Carousels", "execution_formula": "Highlight 1 common fit mistake (e.g. shoulder drop, collar droop) and show the crisp alternative."},
-                {"pillar": "Fabric & Craftsmanship Macro", "target_share_pct": 25, "format": "4:5 Portrait Carousels", "execution_formula": "Close-up daylight shots of flax weave density, clean internal stitching, and mother-of-pearl buttons."},
-                {"pillar": "Capsule Wardrobe Math (1 Item, 4 Looks)", "target_share_pct": 20, "format": "9:16 Reels with Quick Cuts", "execution_formula": "Take 1 hero blazer and transition through formal, smart-casual, weekend, and evening looks."},
-                {"pillar": "Real Customer & Founder Profiles", "target_share_pct": 20, "format": "Reels & Carousels", "execution_formula": "Feature architects, founders, and designers wearing Rare Rabbit as their daily uniform."},
+                {"pillar": "Fit Math & Styling Teardowns", "target_share_pct": 30, "format": "9:16 Reels & Carousels", "execution_formula": "Highlight 1 common fit mistake (shoulder seam, collar droop, hem length) and show the sharp cut fix."},
+                {"pillar": "Product Drops, Restocks & Social Proof", "target_share_pct": 20, "format": "Reels, Carousels & Stories", "execution_formula": "Direct selling pillar: new capsule drops, size restocks across 150+ stores, and verified customer reviews."},
+                {"pillar": "Capsule Wardrobe Math (4-Piece Sets)", "target_share_pct": 20, "format": "Carousels & 9:16 Reels", "execution_formula": "Best capsule post (#4 = 9.00% ER) was a Carousel — rotate both formats showing 1 hero blazer across 4+ looks."},
+                {"pillar": "Fabric & Craftsmanship Details", "target_share_pct": 15, "format": "Reels & 4:5 Carousels (No static stills)", "execution_formula": "Post #6 macro static image scored lowest (2.12% ER) — deliver weave/button proof inside motion Reels or Carousels."},
+                {"pillar": "Real Customer & Founder Profiles", "target_share_pct": 15, "format": "Reels & Carousels", "execution_formula": "Spotlight real customers, founders, or architects with verified permission and written release only (no invented names)."},
             ],
             "content_to_eliminate": [
-                "Static pack-shots of folded shirts on blank white backgrounds (lowest reach in 8-post sample).",
-                "Uncaptioned model walks with zero on-screen hook or styling utility.",
-                "Generic sale countdown banners without outfit context.",
+                "Static single-image grid posts (Post #3 editorial = 2.57% ER, Post #6 macro = 2.12% ER — lowest reach in 8-item sample; convert stills into Carousels or short Reels).",
+                "Broad generic hashtags (#ootd) and filler slogans ('New drop live now', 'Must-have piece') that add zero search or buyer utility.",
+                "Posts missing explicit DM/shop CTA (67% of audited feed posts missed a direct conversion step).",
             ],
         }
 
@@ -1134,9 +1136,9 @@ def build_cmo_performance_intelligence(
 
         working_ips = [
             {"ip_title": "The 3-Minute Fit Fix", "series_premise": "Teardown of 1 specific tailoring mistake (shoulder seam, collar roll, trouser break) and how to fix it.", "target_er_pct": 8.80, "recommended_cadence": "Weekly on Thursdays (07:30 AM IST)", "first_episode_concept": "3 Linen Fit Mistakes (and the mid-zipper hem rule)."},
-            {"ip_title": "Under The Macro Lens", "series_premise": "Daylight macro inspection of weave breathability, mother-of-pearl buttons, and collar interlining.", "target_er_pct": 8.40, "recommended_cadence": "Weekly on Saturdays (10:30 AM IST)", "first_episode_concept": "European flax vs synthetic poly-blends: Breathability & drape test."},
-            {"ip_title": "The 72-Hour Travel Capsule", "series_premise": "How 5 interchangeable garments pack into one cabin bag for 8 boardroom-to-dinner outfits.", "target_er_pct": 9.35, "recommended_cadence": "Weekly on Sundays (07:30 PM IST)", "first_episode_concept": "3-day executive travel capsule under 5kg."},
-            {"ip_title": "Real Men of Rare", "series_premise": "Short profiles featuring founders, architects, and creative directors in their daily workwear uniform.", "target_er_pct": 7.60, "recommended_cadence": "Weekly on Tuesdays (07:30 PM IST)", "first_episode_concept": "Studio day with Mumbai architect Rahul Sen on precision design."},
+            {"ip_title": "Under The Macro Lens", "series_premise": "Daylight macro inspection of weave breathability, mother-of-pearl buttons, and collar interlining (via Reels/Carousels).", "target_er_pct": 7.50, "recommended_cadence": "Weekly on Saturdays (10:30 AM IST)", "first_episode_concept": "European flax vs synthetic poly-blends: Breathability & drape test."},
+            {"ip_title": "The 72-Hour Travel Capsule", "series_premise": "How 4 interchangeable pieces pack into one cabin bag for 8 boardroom-to-dinner outfits (Carousels & Reels).", "target_er_pct": 9.00, "recommended_cadence": "Weekly on Sundays (07:30 PM IST)", "first_episode_concept": "4-piece executive travel capsule for a 3-day trip."},
+            {"ip_title": "Real Men of Rare", "series_premise": "Short profiles of verified customers, founders, or architects in their daily uniform (requires written talent consent).", "target_er_pct": 7.60, "recommended_cadence": "Weekly on Tuesdays (07:30 PM IST)", "first_episode_concept": "[Verified Customer / Studio Founder — confirm name & written release]."},
         ]
 
         market_trends = [
@@ -1258,8 +1260,9 @@ def build_cmo_performance_intelligence(
                 "Layered here under our Unstructured Navy Blazer (₹7,995).\n"
                 "Model: 6'1\" | 39\" chest | Wearing Size 40 (L).\n\n"
                 "Comment 'STYLE' and we'll DM you the product link, size chart & nearest store (150+ nationwide).\n\n"
-                "#thehouseofrare #rarerabbit #linenfit #menswear #tailoring"
+                "#rarerabbit #microcollarlinen #unstructuredblazer #tailoredmenswear"
             ),
+            "alt_text_seo": "Side-by-side comparison and daylight walking clip showing the Oatmeal micro-collar linen shirt (₹4,295) layered under a Navy unstructured blazer (₹7,995) by Rare Rabbit.",
             "cta_keyword": "STYLE",
             "pre_flight_checks": [
                 "Verify Oatmeal Micro-Collar Shirt (₹4,295) & Navy Unstructured Blazer (₹7,995) price and live stock on thehouseofrare.com.",
@@ -1293,9 +1296,9 @@ def build_cmo_performance_intelligence(
             {"day": "Day 1 (Thu, Dec 3)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "The 3-Minute Fit Fix", "pillar": "Styling & Lookbooks", "hook": "3 fit mistakes men make with linen shirts (and the mid-zipper hem rule).", "caption": "Linen that holds its shape — not pyjamas. Oatmeal Micro-Collar Shirt (₹4,295)...", "cta": "Comment 'STYLE' for link & size chart.", "status": "Draft (Ready to Queue)"},
             {"day": "Day 2 (Fri, Dec 4)", "scheduled_time": "07:30 PM IST", "format": "Stories", "ip_title": "Interactive Sizing Concierge", "pillar": "Community & Poll", "hook": "Quick Poll: Unstructured blazer in Navy or Olive for evening wear?", "caption": "Vote below + tap the link sticker to shop both colors.", "cta": "Vote in Story Poll + Tap Link Sticker", "status": "Draft (Ready to Queue)"},
             {"day": "Day 3 (Sat, Dec 5)", "scheduled_time": "10:30 AM IST", "format": "Carousels", "ip_title": "Under The Macro Lens", "pillar": "Fabric & Craftsmanship", "hook": "4 construction details that separate European flax from mass fast fashion.", "caption": "Daylight weave inspection: mother-of-pearl buttons, fused collars & clean seams...", "cta": "Save this guide + Comment 'STYLE' for SKUs.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 4 (Sun, Dec 6)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "ip_title": "The 72-Hour Travel Capsule", "pillar": "Capsule Wardrobe", "hook": "The 5-piece travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.", "caption": "Pack lighter without sacrificing tailoring precision. Breakdown on slides 2–5...", "cta": "Comment 'STYLE' for the 5-piece SKU list.", "status": "Draft (Ready to Queue)"},
+            {"day": "Day 4 (Sun, Dec 6)", "scheduled_time": "07:30 PM IST", "format": "Carousels", "ip_title": "The 72-Hour Travel Capsule", "pillar": "Capsule Wardrobe", "hook": "The 4-piece travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.", "caption": "Pack lighter without sacrificing tailoring precision. Breakdown on slides 2–5...", "cta": "Comment 'STYLE' for the 4-piece SKU list.", "status": "Draft (Ready to Queue)"},
             {"day": "Day 5 (Mon, Dec 7)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "Styling & Fit Essentials", "pillar": "Styling & Lookbooks", "hook": "Trouser break guide: Full break vs half break vs no break on leather loafers.", "caption": "Why trousers bunch at your ankles and the exact hem measurement to ask for...", "cta": "Comment 'STYLE' for our trouser sizing guide.", "status": "Draft (Ready to Queue)"},
-            {"day": "Day 6 (Tue, Dec 8)", "scheduled_time": "07:30 PM IST", "format": "Reels", "ip_title": "Real Men of Rare", "pillar": "Customer Proof & Community", "hook": "Studio day with Mumbai architect Rahul Sen on wearing quiet tailoring daily.", "caption": "How architects and founders dress for site visits and client reviews...", "cta": "Comment 'STYLE' to shop Rahul's look.", "status": "Draft (Ready to Queue)"},
+            {"day": "Day 6 (Tue, Dec 8)", "scheduled_time": "07:30 PM IST", "format": "Reels", "ip_title": "Real Men of Rare", "pillar": "Customer Proof & Community", "hook": "Daily uniform spotlight: [Verified Founder/Architect — confirm written consent before filming].", "caption": "How verified professionals wear breathable tailored pieces through busy workdays...", "cta": "Comment 'STYLE' to shop the outfit.", "status": "Draft (Ready to Queue)"},
             {"day": "Day 7 (Wed, Dec 9)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "The 1-Item 4-Looks Series", "pillar": "Capsule Wardrobe", "hook": "1 Unstructured Navy Blazer (₹7,995), 4 settings: desk, flight, dinner, weekend.", "caption": "Stretch your cost-per-wear across four outfits using one breathable jacket...", "cta": "Comment 'STYLE' for blazer link & sizing.", "status": "Draft (Ready to Queue)"},
             {"day": "Day 8 (Thu, Dec 10)", "scheduled_time": "07:30 AM IST", "format": "Reels", "ip_title": "The 3-Minute Fit Fix", "pillar": "Styling & Lookbooks", "hook": "Sleeve length math: How much shirt cuff should show beneath a blazer?", "caption": "Half an inch of cuff transforms an off-the-rack jacket into tailored precision...", "cta": "Comment 'STYLE' for shirt & blazer pairings.", "status": "Draft (Ready to Queue)"},
             {"day": "Day 9 (Fri, Dec 11)", "scheduled_time": "07:30 PM IST", "format": "Stories", "ip_title": "Interactive Sizing Concierge", "pillar": "Product Drop Spotlight", "hook": "Restock check: Oatmeal linen & Slate pleated trousers back in sizes 38–44.", "caption": "Available online and across 150+ stores nationwide.", "cta": "Tap Link Sticker to check your store stock.", "status": "Draft (Ready to Queue)"},
@@ -1618,10 +1621,11 @@ def build_cmo_performance_intelligence(
         "paid_performance_marketing": paid_performance,
         "plain_english_glossary": (
             "ER (Engagement Rate) = (Likes + Comments + Saves + Shares) / Followers • "
-            "ER by Reach = Total Interactions / Reach • "
-            "Save Rate = Bookmarks / Reach (Indicates high purchase intent) • "
-            "Carousels = Multi-slide swipe posts • "
-            "Series = Recurring weekly content show • "
-            "Ad Boosting = Running paid Meta ads behind proven organic winners."
+            "ER by Reach = Total Interactions / Unique Accounts Reached • "
+            "Save Rate = Bookmarks / Reach (Indicates shopping intent) • "
+            "Model Est. = Directional estimate where sample or platform sales data is not available • "
+            "Hook = Opening line or visual in the first 1.5 seconds designed to stop scrolling • "
+            "Lookalike = Meta Ads audience targeting new users who resemble existing buyers • "
+            "Ad Boosting = Running paid Meta ads behind proven organic posts."
         ),
     }
