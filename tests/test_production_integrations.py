@@ -583,6 +583,16 @@ class TestProductionIntegrations(unittest.TestCase):
         self.assertEqual(m2_code, 200)
         self.assertFalse(json.loads(m2_body.decode("utf-8"))["result"]["isError"])
 
+        # 5. Verify full-caption CTA detection (>300 chars) & zero platform leak in customer copy
+        long_cap = (
+            "Detailed winter layering teardown covering shoulder seam pitch, collar interlining structure, and natural drape across studio daylight shots. "
+            * 3
+            + "\nDM us the word RARELINEN for direct blazer and shirt links."
+        )
+        self.assertGreater(len(long_cap), 300)
+        self.assertEqual(self.router.supervisor.instagram_agent._detect_cta(long_cap), "DM Keyword")
+        self.assertNotIn("Shopify", audit["recommendations"]["cmo_intelligence"]["suggestive_next_post_plan"].get("caption_copy", ""))
+
 
 if __name__ == "__main__":
     unittest.main()

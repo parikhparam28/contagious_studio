@@ -648,8 +648,8 @@ class InstagramAuditAgent:
         raw_first_line = caption.splitlines()[0].strip() if caption.strip() else ""
         if not raw_first_line:
             hook_line = "(No caption)"
-        elif len(raw_first_line) > 110:
-            hook_line = raw_first_line[:107].rsplit(" ", 1)[0] + "..."
+        elif len(raw_first_line) > 240:
+            hook_line = raw_first_line[:237].rsplit(" ", 1)[0] + "..."
         else:
             hook_line = raw_first_line
         hook_score = self._score_hook(caption)
@@ -1226,7 +1226,7 @@ class InstagramAuditAgent:
         if any(w in bio.lower() for w in ("dm", "shop", "collection", "lookbook", "try", "book", "get", "start", "free", "click")):
             score += 12
         else:
-            cta_cue = "DM 'RARELINEN' for direct product links & size chart" if any(x in profile.get("category", "").lower() for x in ("fashion", "menswear", "apparel")) else "DM 'VIP' or tap below to shop"
+            cta_cue = "DM 'RAREGUIDE' for bestsellers & sizing help" if any(x in profile.get("category", "").lower() for x in ("fashion", "menswear", "apparel")) else "DM 'VIP' or tap below to shop"
             gaps.append(f"Bio lacks a high-intent conversion trigger (e.g. {cta_cue}).")
         if is_ws_match or bio:
             score += 8
@@ -1341,7 +1341,7 @@ class InstagramAuditAgent:
                 f"Option 2 (Direct Conversion & Concierge Styling):\n"
                 f"{brand} • Contemporary Menswear\n"
                 f"Tailored silhouettes & breathable natural-fiber fabrics.\n"
-                f"DM 'RARELINEN' for direct /products/ links & sizing chart\n"
+                f"DM 'RAREGUIDE' for direct links & sizing help\n"
                 f"Explore new arrivals ↓\n"
                 f"{target_link}"
             )
@@ -1460,13 +1460,13 @@ class InstagramAuditAgent:
                 },
                 {
                     "priority": "P0",
-                    "area": "Bio Link Hub (December Edit) & Distinct DM Keyword ('RARELINEN')",
-                    "why_evidence": "Root bio link suffers a -15 score penalty; 67% of audited posts lacked a prompt, and generic 'FIT'/'STYLE' words trigger false DMs. Segment: Workday & Cocktail men (25–42 est.).",
-                    "metric_target": "Profile clicks: Unmeasured -> Captured in GA4 (Dec 9); DM 'RARELINEN' orders: 0 -> >= 1.5%",
+                    "area": "Bio Link Hub & Distinct Bio Keyword ('RAREGUIDE')",
+                    "why_evidence": "Root bio link suffers a -15 score penalty; 67% of audited posts lacked a prompt, and using a separate bio keyword ('RAREGUIDE') keeps bio DMs cleanly separated from Dec 3 post DMs ('RARELINEN').",
+                    "metric_target": "Profile clicks: Unmeasured -> Captured in GA4 (Dec 9); Bio DM 'RAREGUIDE' tracked separately from post 'RARELINEN'",
                     "owner": "Brand Manager",
                     "by_when": "Dec 4, 2026",
-                    "recommendation": f"Point bio to {winter_edit_link} (or a 2–3 link edit covering blazers, wedding wear & layering) and wire automated DM ('RARELINEN') with per-post UTM /products/ links.",
-                    "expected_impact": "Measures profile clicks and attributes every DM sale back to its exact post",
+                    "recommendation": f"Point bio to {winter_edit_link} and wire bio DM keyword 'RAREGUIDE' separately from per-post keywords ('RARELINEN', 'RARECRAFT').",
+                    "expected_impact": "Measures profile clicks cleanly without mixing bio conversions with individual post DMs",
                 },
                 {
                     "priority": "P0",
@@ -1485,7 +1485,7 @@ class InstagramAuditAgent:
                     "metric_target": "All formats Save Rate: 2.02% -> >= 3.0% (Dec 31); Reels 3s Hold Rate: Unknown -> >= 55% (Insights)",
                     "owner": "Creator & Video Editor",
                     "by_when": "Dec 5 -> Dec 31",
-                    "recommendation": "Open Reels in 1–2s with a contrast hook (timed <= 2.8 words/sec), align with official Shopify chest/shoulder charts, and end Carousels/Reels with 'Save this check + Comment RARELINEN'.",
+                    "recommendation": "Open Reels in 1–2s with a contrast hook (timed <= 2.8 words/sec), align sizing visuals with the product-page chest/shoulder size chart, and end Carousels/Reels with 'Save this check + Comment RARELINEN'.",
                     "expected_impact": "Lifts Reels 3-second hold and pushes Save Rate toward top 3.29% sample performance",
                 },
                 {
@@ -1913,6 +1913,31 @@ class InstagramAuditAgent:
         ]
         for row in recommendations.get("next_7_posts", []):
             lines.append(f"| {row.get('day')} | {clean_format_name(row.get('format', ''))} | {row.get('pillar')} | {row.get('hook', '').replace('|', '/')} | {row.get('cta', '').replace('|', '/')} |")
+
+        cmo_intel = recommendations.get("cmo_intelligence") or {}
+        nxt = cmo_intel.get("suggestive_next_post_plan") or {}
+        car_slides = (nxt.get("carousel_auto_publish_tier") or {}).get("slides") or []
+        if car_slides:
+            lines += [
+                "",
+                f"## 5b. Dec 3 Zero-Shoot 5-Slide Carousel Plan ({nxt.get('title', 'Next Post')})",
+                f"- **Product Tags:** {nxt.get('product_tags', '-')}",
+                "",
+                "| Slide | Overlay Headline | Existing Studio Photo / Visual |",
+                "|---:|---|---|",
+            ]
+            for s in car_slides:
+                lines.append(f"| {s.get('slide')} | {s.get('headline', '').replace('|', '/')} | {s.get('visual', '').replace('|', '/')} |")
+        reel_scenes = nxt.get("storyboard") or []
+        if reel_scenes:
+            lines += [
+                "",
+                f"## 5c. Dec 5 Creator Shoot Reel Spec ({nxt.get('pacing_spec', '')})",
+                "| Scene | Timecode | Visual Direction | Voiceover | On-Screen Text |",
+                "|---:|---|---|---|---|",
+            ]
+            for sc in reel_scenes:
+                lines.append(f"| {sc.get('scene')} | {sc.get('timecode')} | {sc.get('visual_action', '').replace('|', '/')} | {sc.get('audio_script', '').replace('|', '/')} | {sc.get('on_screen_text', '').replace('|', '/')} |")
 
         lines += [
             "",

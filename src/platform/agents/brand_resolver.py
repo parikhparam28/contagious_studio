@@ -1337,9 +1337,9 @@ def build_cmo_performance_intelligence(
                 "scene": 5,
                 "timecode": "0:17 - 0:23",
                 "duration_sec": 6,
-                "visual_action": "Hold verified product-page chest & shoulder measurement graphic over natural daylight full-body fit frame.",
-                "audio_script": "Check your exact chest and shoulder width against our Shopify size guide.",
-                "on_screen_text": "MATCH CHEST & SHOULDER SIZE CHART"
+                "visual_action": "Hold chest & shoulder measurement graphic pulled from the product-page Size Chart over daylight full-body frame.",
+                "audio_script": "Match your chest and shoulder width against the size chart on our product page.",
+                "on_screen_text": "MATCH PRODUCT-PAGE SIZE CHART"
             },
             {
                 "scene": 6,
@@ -1515,11 +1515,11 @@ def build_cmo_performance_intelligence(
         _caption_draft = (
             "Save these 3 blazer fit checks before ordering online.\n"
             "Unstructured Blazer in Navy (₹7,995) layered over Micro-Collar Shirt in Oatmeal (₹4,295).\n\n"
-            "3 checks from our official sizing & tailoring guide:\n"
+            "3 quick checks using our product photos & size chart:\n"
             "1. Shoulder seam sits squarely on the shoulder bone (no droop).\n"
-            "2. Structured shirt collar stays upright beneath unlined blazer lapels.\n"
-            "3. Match your flat chest & shoulder width to the Shopify size chart (sizes 38–44 — confirm in-stock before publish).\n\n"
-            "Tap the Instagram Product Tags or comment 'RARELINEN' for direct product links & the official size chart.\n\n"
+            "2. Shirt collar stays upright beneath unlined blazer lapels.\n"
+            "3. Clean mid-hip jacket drape — match your flat chest & shoulder width to the size chart on the product page (Saturday's daylight Reel adds our live 5-second sit & crease-recovery test).\n\n"
+            "Tap the Instagram Product Tags or comment 'RARELINEN' for direct blazer & shirt links + sizing chart.\n\n"
             "#rarerabbit #unstructuredblazer #menswearindia #tailoringguide"
         )
         _unverified_claims_used = [
@@ -1559,10 +1559,10 @@ def build_cmo_performance_intelligence(
             "selected_episode": "The 3-Minute Fit Fix — Dec 3 Zero-Shoot Carousel (Follow-up Dec 5 Reel)",
             "title": "1 Navy Blazer: 3 Fit Checks Before You Buy",
             "owner_card": {
-                "post_this": "Today (Thu Dec 3, 7:30 AM IST): 5-slide Zero-Shoot Carousel ('1 Navy Blazer: 3 Fit Checks Before You Buy') using existing studio stills of Unstructured Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) + official Shopify size chart. Reply 'RARELINEN' for direct product links.",
+                "post_this": "Today (Thu Dec 3, 7:30 AM IST): 5-slide Zero-Shoot Carousel ('1 Navy Blazer: 3 Fit Checks Before You Buy') built strictly from existing studio photos of Unstructured Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295) + the size chart on the product page. Live 5s sit-and-crease Reel drops Saturday Dec 5.",
                 "why": "Educational styling & fit carousels lead saves in the sample (3.09%–3.29% vs 2.02% avg), and 4 of 6 sample posts miss a clear shopping CTA.",
-                "expected_result": "Target >= 2.8% saves (beating 2.02% sample baseline), >= 60 DM 'RARELINEN' replies, and >= 3 tracked Shopify orders within 48 hours.",
-                "what_we_need_from_you": "1) Verify exact live Shopify product URLs, ₹7,995 / ₹4,295 pricing & in-stock sizes, 2) Upload/confirm official size chart measurements for Slide 4, 3) Click Approve for Dec 3 Carousel (no shoot needed; Dec 5 Reel adds the live sit test).",
+                "expected_result": "Target >= 2.8% saves (beating 2.02% sample baseline), >= 60 DM 'RARELINEN' replies, and >= 3 tracked orders within 48 hours.",
+                "what_we_need_from_you": "1) Verify exact live Shopify product URLs, ₹7,995 / ₹4,295 pricing & in-stock sizes, 2) Pull the verified chest/shoulder numbers from the product-page size chart for Slide 4, 3) Click Approve for Dec 3 Carousel (no shoot needed; Dec 5 Reel shoots the sit test).",
             },
             "product_tags": "Tag Unstructured Blazer in Navy (₹7,995) and Micro-Collar Shirt in Oatmeal (₹4,295) via Instagram Shopping Product Tags on Slide 1 & Slide 5 (confirm live Shopify catalog links first).",
             "goal_metric": "Maximize Saves & DMs -> Target Save Rate >= 2.8% + >= 60 DM 'RARELINEN' replies (>= 1.5% tracked link order rate)",
@@ -1580,16 +1580,16 @@ def build_cmo_performance_intelligence(
             "avoid_list": "Logo intro, single static photo, unverified '150+ stores' or 'wrinkle-free' claims, guessed height-to-size brackets, commercial music, collection-page links.",
             "success_target": "Beat 2.02% Save Rate baseline (>= 2.8% Save Rate) + >= 60 DM 'RARELINEN' conversations, >= 3.5% Add-to-Cart rate & >= 1.5% UTM Order conversion in 48h.",
             "boost_trigger": "ONLY after P0 Meta Insights & Pixel/CAPI verify active: test ₹500–₹1,000/day for 3–5 days (₹2,500–₹5,000 cap) if 48h post finishes top 20% (>= 2.8% Save Rate & >= 55% 3s Hold); stop below your break-even ROAS floor (compute from margin & AOV) or if frequency > 2.2.",
-            "pinned_comment": "Official Chest & Shoulder Fit Chart linked in our DM! Comment 'RARELINEN' for direct product links & exact measurements (or reply with your chest size for help).",
+            "pinned_comment": "Check the Size Guide on the product page! Comment 'RARELINEN' and we'll DM direct blazer & shirt links (or reply with your chest size for help).",
             "carousel_auto_publish_tier": {
-                "tier_label": "Dec 3 Publish Spec — Zero-Shoot 5-Slide Carousel (Requires 1-Click Human Approval)",
-                "scheduled_slot": "Thu Dec 3 (07:30 AM IST — Ready Using Studio Stills)",
+                "tier_label": "Dec 3 Publish Spec — Zero-Shoot 5-Slide Carousel (Built Strictly From Existing Studio Photos)",
+                "scheduled_slot": "Thu Dec 3 (07:30 AM IST — Requires 1-Click Approval)",
                 "slides": [
-                    {"slide": 1, "headline": "1 Navy Blazer: 3 Fit Checks Before You Buy", "visual": "Existing studio still: Unstructured Navy Blazer (₹7,995) over Oatmeal Shirt (₹4,295) + IG Product Tags."},
-                    {"slide": 2, "headline": "Check 1: Shoulder Seam Ends Square on the Bone", "visual": "Studio shoulder close-up with clean vector guide showing proper seam line vs overhang."},
-                    {"slide": 3, "headline": "Check 2: Shirt Collar Stays Upright Under Lapels", "visual": "Existing collar PDP close-up highlighting clean stand beneath the blazer lapel (zero sag)."},
-                    {"slide": 4, "headline": "Check 3: Match Chest & Shoulder to Official Size Chart", "visual": "Graphic table pulled directly from the live Shopify size chart (Chest, Shoulder, Back Length — verify live before publish) + care note."},
-                    {"slide": 5, "headline": "Save This Checklist + Comment 'RARELINEN'", "visual": "Summary card with IG Product Tags + prompt to comment RARELINEN for direct /products/ links & size guide."},
+                    {"slide": 1, "headline": "1 Navy Blazer: 3 Fit Checks Before You Buy", "visual": "Existing front studio still of Unstructured Navy Blazer (₹7,995) over Oatmeal Shirt (₹4,295) + IG Product Tags + subline: '3 visual fit checks + Sat Dec 5 live sit test'."},
+                    {"slide": 2, "headline": "Check 1: Shoulder Seam Sits Square on the Bone", "visual": "Existing studio shoulder crop with clean vector arrow showing exact seam line (no shoot needed)."},
+                    {"slide": 3, "headline": "Check 2: Shirt Collar Stays Upright Under Lapels", "visual": "Existing studio collar close-up showing crisp stand beneath the Navy blazer lapel (zero sag)."},
+                    {"slide": 4, "headline": "Check 3: Mid-Hip Drape & Size Chart on Product Page", "visual": "Existing studio front/side silhouette showing jacket hem length + measurement graphic pulled from the product-page size chart (Chest, Shoulder, Back Length) + note: 'Watch Sat Dec 5 Reel for our live 5-second sit & crease-recovery test.'"},
+                    {"slide": 5, "headline": "Save Before Ordering + Comment 'RARELINEN'", "visual": "3-check summary card with IG Product Tags + prompt: Comment RARELINEN for direct /products/ links & size chart (separate from bio keyword RAREGUIDE)."},
                 ],
             },
             "creator_shoot_tier_label": "Dec 5 Production Spec — Creator Shoot 30s Reel (Adds Sit-Test Footage)",
@@ -1608,11 +1608,11 @@ def build_cmo_performance_intelligence(
                     "Here are your direct product links & official sizing guide (verify live URLs before publishing):\n\n"
                     f"🧥 Unstructured Navy Blazer (₹7,995): {_hero_blazer_url}?utm_source=instagram&utm_medium=dm&utm_campaign=day1_dec3_rarelinen\n"
                     f"👔 Oatmeal Micro-Collar Shirt (₹4,295): {_hero_shirt_url}?utm_source=instagram&utm_medium=dm&utm_campaign=day1_dec3_rarelinen\n"
-                    "📏 How to Pick Your Size (Official Shopify Size Chart):\n"
-                    "• Measure a well-fitting blazer/shirt flat across the chest & shoulder seam and match it to the Size Guide tab on the product page above.\n"
-                    "• Prefer a relaxed layer over knitwear? Check sleeve and chest tolerance in the chart.\n"
-                    "🔗 Store Locator: https://thehouseofrare.com/pages/stores (confirm active store link)\n\n"
-                    "Reply with your chest size (inches/cm) if you'd like help matching the chart!"
+                    "📏 How to Pick Your Size (Size Chart on the Product Page):\n"
+                    "• Measure a well-fitting blazer or shirt flat across the chest and shoulder seam and match it to the Size Chart on the product pages above.\n"
+                    "• Layering over knitwear? Compare sleeve and chest measurements in the Size Guide.\n"
+                    "🔗 Store Locator: https://thehouseofrare.com/pages/stores (confirm active link)\n\n"
+                    "Reply with your chest measurement (inches/cm) if you'd like help matching the size chart!"
                 )
             },
             "story_support_plan": {
