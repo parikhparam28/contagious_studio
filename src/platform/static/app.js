@@ -1909,12 +1909,8 @@ let activeIgSubTab = "overview";
 
 function switchIgSubTab(tabId) {
   activeIgSubTab = tabId;
-  document.querySelectorAll("[data-ig-tab]").forEach((btn) => {
-    btn.className = btn.getAttribute("data-ig-tab") === tabId ? "btn-accent" : "btn-ghost";
-  });
-  document.querySelectorAll(".ig-panel").forEach((panel) => {
-    panel.style.display = panel.getAttribute("data-ig-panel") === tabId ? "grid" : "none";
-  });
+  const target = document.querySelector(`.ig-panel[data-ig-panel="${tabId}"]`);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function filterIgPostsTable() {
@@ -2328,21 +2324,24 @@ function renderInstagramReport(audit) {
   ).join("");
 
   wrap.style.display = "grid";
+  wrap.style.gap = "24px";
   wrap.innerHTML = `
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-      <button type="button" data-ig-tab="overview" onclick="switchIgSubTab('overview')" class="btn-accent">Overview &amp; Bio</button>
-      <button type="button" data-ig-tab="strategy" onclick="switchIgSubTab('strategy')" class="btn-ghost">Brand Strategy &amp; Customer Segments</button>
-      <button type="button" data-ig-tab="keywords" onclick="switchIgSubTab('keywords')" class="btn-ghost">Keywords &amp; Products</button>
-      <button type="button" data-ig-tab="patterns" onclick="switchIgSubTab('patterns')" class="btn-ghost">Retention Patterns &amp; Series</button>
-      <button type="button" data-ig-tab="next_post" onclick="switchIgSubTab('next_post')" class="btn-ghost">Next Post Anatomy &amp; Brief</button>
-      <button type="button" data-ig-tab="calendar" onclick="switchIgSubTab('calendar')" class="btn-ghost">14-Day Calendar &amp; Scheduler</button>
-      <button type="button" data-ig-tab="performance" onclick="switchIgSubTab('performance')" class="btn-ghost">Paid Ads &amp; Amplification</button>
-      <button type="button" data-ig-tab="competitors" onclick="switchIgSubTab('competitors')" class="btn-ghost">Competitors &amp; Benchmarks</button>
-      <button type="button" data-ig-tab="posts" onclick="switchIgSubTab('posts')" class="btn-ghost">All Posts (${posts.length})</button>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.78rem;">
+      <span class="muted-xs" style="font-weight:700;margin-right:4px;">Sections:</span>
+      <a href="#ig-sec-overview" class="pill-mode" style="text-decoration:none;cursor:pointer;">1. Overview &amp; Bio</a>
+      <a href="#ig-sec-strategy" class="pill-mode" style="text-decoration:none;cursor:pointer;">2. Strategy &amp; Segments</a>
+      <a href="#ig-sec-keywords" class="pill-mode" style="text-decoration:none;cursor:pointer;">3. Keywords &amp; Products</a>
+      <a href="#ig-sec-patterns" class="pill-mode" style="text-decoration:none;cursor:pointer;">4. Patterns &amp; Series</a>
+      <a href="#ig-sec-next_post" class="pill-mode" style="text-decoration:none;cursor:pointer;">5. Next Post Brief</a>
+      <a href="#ig-sec-calendar" class="pill-mode" style="text-decoration:none;cursor:pointer;">6. 14-Day Calendar</a>
+      <a href="#ig-sec-performance" class="pill-mode" style="text-decoration:none;cursor:pointer;">7. Paid Ads &amp; Roadmap</a>
+      <a href="#ig-sec-competitors" class="pill-mode" style="text-decoration:none;cursor:pointer;">8. Competitors</a>
+      <a href="#ig-sec-posts" class="pill-mode" style="text-decoration:none;cursor:pointer;">9. All Posts (${posts.length})</a>
     </div>
 
-    <!-- TAB 1: OVERVIEW & BIO -->
-    <div class="ig-panel" data-ig-panel="overview" style="display:grid;gap:18px;">
+    <!-- SECTION 1: OVERVIEW & BIO -->
+    <div class="ig-panel" id="ig-sec-overview" data-ig-panel="overview" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">1. Overview &amp; Bio</div>
       <div class="split-2">
         <div class="card form-col">
           <div class="card-title">Bio Audit &amp; Conversion Rewrite (@${escapeHtml(audit.handle)})</div>
@@ -2394,8 +2393,9 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 2: BRAND BRIEF, CATALOGUE & SEGMENTS -->
-    <div class="ig-panel" data-ig-panel="strategy" style="display:none;gap:18px;">
+    <!-- SECTION 2: BRAND BRIEF, CATALOGUE & SEGMENTS -->
+    <div class="ig-panel" id="ig-sec-strategy" data-ig-panel="strategy" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">2. Brand Strategy &amp; Customer Segments</div>
       <div class="card">
         <div class="card-head">
           <div class="card-title">Illustrative Product Catalogue (₹ INR — Verify Live Shopify URLs &amp; Stock)</div>
@@ -2512,8 +2512,9 @@ function renderInstagramReport(audit) {
       </div>` : ""}
     </div>
 
-    <!-- TAB 3: KEYWORDS & PRODUCTS -->
-    <div class="ig-panel" data-ig-panel="keywords" style="display:none;gap:18px;">
+    <!-- SECTION 3: KEYWORDS & PRODUCTS -->
+    <div class="ig-panel" id="ig-sec-keywords" data-ig-panel="keywords" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">3. Keywords &amp; Products</div>
       ${kw.sample_disclaimer ? `<div style="padding:10px 14px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;color:#92400e;font-size:0.82rem;"><strong>Sample Caveat:</strong> ${escapeHtml(kw.sample_disclaimer)}</div>` : ""}
       <div class="split-2">
         <div class="card">
@@ -2593,10 +2594,11 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 4: PATTERNS & CONTENT SERIES -->
-    <div class="ig-panel" data-ig-panel="patterns" style="display:none;gap:18px;">
+    <!-- SECTION 4: RETENTION PATTERNS & SERIES -->
+    <div class="ig-panel" id="ig-sec-patterns" data-ig-panel="patterns" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">4. Retention Patterns &amp; Series</div>
       <div class="muted-xs" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:#fafafa;">
-        <strong>Focus:</strong> Only signals that shape your next post live here (Account Health metrics like Bio Score, Sync Score, and Share Rate stay on the <strong>Overview</strong> tab).
+        <strong>Focus:</strong> Only signals that shape your next post live here (Account Health metrics stay in <strong>1. Overview &amp; Bio</strong> above).
       </div>
       <div class="split-2">
         <div class="card">
@@ -2641,8 +2643,9 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 5: SUGGESTED NEXT POST BRIEF (OWNER DECISION CARD + AGENT APPENDIX) -->
-    <div class="ig-panel" data-ig-panel="next_post" style="display:none;gap:18px;">
+    <!-- SECTION 5: SUGGESTED NEXT POST BRIEF (OWNER DECISION CARD + AGENT APPENDIX) -->
+    <div class="ig-panel" id="ig-sec-next_post" data-ig-panel="next_post" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">5. Next Post Anatomy &amp; Brief</div>
       ${nextBrief.product_featured ? `
       <div class="card">
         <div class="card-head">
@@ -2757,8 +2760,9 @@ function renderInstagramReport(audit) {
       </details>
     </div>
 
-    <!-- TAB 6: 14-DAY CONTENT CALENDAR & GATED POST SCHEDULER -->
-    <div class="ig-panel" data-ig-panel="calendar" style="display:none;gap:18px;">
+    <!-- SECTION 6: 14-DAY CONTENT CALENDAR & GATED POST SCHEDULER -->
+    <div class="ig-panel" id="ig-sec-calendar" data-ig-panel="calendar" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">6. 14-Day Calendar &amp; Scheduler</div>
       <div class="card">
         <div class="card-head">
           <div>
@@ -2779,8 +2783,9 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 7: PAID PERFORMANCE & AMPLIFICATION -->
-    <div class="ig-panel" data-ig-panel="performance" style="display:none;gap:18px;">
+    <!-- SECTION 7: PAID PERFORMANCE & AMPLIFICATION -->
+    <div class="ig-panel" id="ig-sec-performance" data-ig-panel="performance" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">7. Paid Ads &amp; Amplification</div>
       <div class="card">
         <div class="card-head">
           <div class="card-title">Paid Performance Marketing &amp; Ad Boosting Matrix</div>
@@ -2833,8 +2838,9 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 8: COMPETITORS & BENCHMARKS -->
-    <div class="ig-panel" data-ig-panel="competitors" style="display:none;gap:18px;">
+    <!-- SECTION 8: COMPETITORS & BENCHMARKS -->
+    <div class="ig-panel" id="ig-sec-competitors" data-ig-panel="competitors" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">8. Competitors &amp; Benchmarks</div>
       <div class="card">
         <div class="card-head">
           <div class="card-title">Side-by-Side Competitor Benchmarking Matrix</div>
@@ -2858,8 +2864,9 @@ function renderInstagramReport(audit) {
       </div>
     </div>
 
-    <!-- TAB 9: ALL AUDITED POSTS -->
-    <div class="ig-panel" data-ig-panel="posts" style="display:none;gap:18px;">
+    <!-- SECTION 9: ALL AUDITED POSTS -->
+    <div class="ig-panel" id="ig-sec-posts" data-ig-panel="posts" style="display:grid;gap:18px;scroll-margin-top:16px;">
+      <div style="font-weight:800;font-size:1.05rem;color:var(--ink);border-bottom:2px solid var(--border);padding-bottom:6px;">9. All Posts (${posts.length})</div>
       <div class="card">
         <div class="card-head" style="flex-wrap:wrap;">
           <div class="card-title">All ${posts.length} Posts Analyzed</div>
@@ -2888,5 +2895,4 @@ function renderInstagramReport(audit) {
       <strong>Tracked Orders / ROAS:</strong> Sales from ads &amp; &#8377; earned per &#8377;1 spent.
     </div>
   `;
-  switchIgSubTab(activeIgSubTab);
 }
