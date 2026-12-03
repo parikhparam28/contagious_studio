@@ -1212,7 +1212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const erW = Math.max(4, Math.round((x.er / maxChartEr) * 100));
       const saveW = Math.max(2, Math.round((x.save / maxChartEr) * 100));
       return `<div style="margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><strong>${escapeHtml(x.label)} (${x.count} items)</strong><span>ER: <strong>${x.er}%</strong> &bull; Saves: <strong>${x.save}%</strong></span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><strong>${escapeHtml(x.label)} (${x.count} items)</strong><span>Est. Interaction: <strong>${x.er}%</strong> &bull; Saves: <strong>${x.save}%</strong></span></div>
         <div style="height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden;margin-bottom:2px;"><div style="width:${erW}%;height:100%;background:#0f172a;"></div></div>
         <div style="height:6px;background:#f1f5f9;border-radius:4px;overflow:hidden;"><div style="width:${saveW}%;height:100%;background:#059669;"></div></div>
       </div>`;
@@ -1247,11 +1247,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     const kwWinRows = (kw.winning_keywords || []).map((k) =>
-      `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="badge badge-winner">${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</span></td><td>${escapeHtml(k.save_multiplier)}</td><td><span class="badge badge-format">${escapeHtml(k.intent_level)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+      `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="badge badge-winner">${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% Est. Interaction" : escapeHtml(k.avg_er_pct)}</span></td><td>${escapeHtml(k.save_multiplier)}</td><td><span class="badge badge-format">${escapeHtml(k.intent_level)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
     ).join("");
 
     const kwLoseRows = (kw.losing_keywords || []).map((k) =>
-      `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="badge badge-opt">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+      `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% Est. Interaction" : escapeHtml(k.avg_er_pct)}</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="badge badge-opt">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
     ).join("");
 
     const prodWinRows = (prod.winning_products || []).map((p) => {
@@ -1288,7 +1288,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
 
     const ipRows = (ips || []).map((ip) => {
-      const erText = typeof ip.target_er_pct === "number" ? `${ip.target_er_pct}% ER` : escapeHtml(ip.target_er_pct || "");
+      const erText = typeof ip.target_er_pct === "number" ? `${ip.target_er_pct}% Est. Interaction` : escapeHtml(ip.target_er_pct || "");
       return `<tr><td><strong>${escapeHtml(ip.ip_title)}</strong></td><td>${escapeHtml(ip.recommended_cadence)}</td><td><span class="badge badge-winner">${erText}</span></td><td>${escapeHtml(ip.series_premise)}</td><td><em>${escapeHtml(ip.first_episode_concept)}</em></td></tr>`;
     }).join("");
 
@@ -1316,7 +1316,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
 
     const ampHtml = amp.map((row) =>
-      `<tr><td><strong>${escapeHtml(cleanFormatName(row.media_type))}</strong></td><td><span class="badge badge-winner">${row.engagement_rate_pct}% ER</span></td><td>${escapeHtml(row.hook_preview)}</td><td>${escapeHtml(row.recommended_action)}</td></tr>`
+      `<tr><td><strong>${escapeHtml(cleanFormatName(row.media_type))}</strong></td><td><span class="badge badge-winner">${row.engagement_rate_pct}% Est. Interaction</span></td><td>${escapeHtml(row.hook_preview)}</td><td>${escapeHtml(row.recommended_action)}</td></tr>`
     ).join("");
 
     const postRows = posts.map((p) => {
@@ -1326,7 +1326,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (p.tier === "Needs Optimization") tierBadge = "badge-opt";
 
       const erCell = p.media_type === "STORIES"
-        ? `<strong>${p.completion_rate_pct ?? 0}% finished</strong><br><span style="font-size:10px;color:#64748b;">${p.replies || 0} DM replies (no ER)</span>`
+        ? `<strong>${p.completion_rate_pct ?? 0}% finished</strong><br><span style="font-size:10px;color:#64748b;">${p.replies || 0} DM replies (Stories)</span>`
         : `<strong>${p.public_er_pct ?? p.engagement_rate_pct}% public</strong><br><span style="font-size:10px;color:#64748b;">(${p.engagement_rate_pct}% incl. est. saves)</span>`;
 
       return `<tr><td>#${p.index}</td><td><span class="badge badge-format">${escapeHtml(cleanFormatName(p.media_type))}</span></td><td>${escapeHtml(p.pillar)}</td><td>${escapeHtml(p.hook_preview)}</td><td>${Number(p.like_count || 0).toLocaleString()}</td><td>${p.comments_count || 0}</td><td>${p.saved || 0}</td><td>${p.shares || 0}</td><td>${erCell}</td><td>${p.hook_score}/100</td><td><span class="badge ${tierBadge}">${escapeHtml(p.tier)}</span></td><td>${escapeHtml(p.recommendation)}</td></tr>`;
@@ -1490,7 +1490,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Public ER (Likes + Comm)</div>
+      <div class="kpi-label">Public Interaction (Likes + Comm)</div>
       <div class="kpi-val">${ms.avg_public_er_pct ?? 0}%</div>
       <div class="kpi-sub">Total Est. Interaction: ${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
     </div>
@@ -1500,24 +1500,24 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="kpi-sub">${isEstHtml ? "Connect live IG Insights + Tracking Pixel for a real score" : escapeHtml(sc.grade || "Verified")}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Reach Engagement %</div>
+      <div class="kpi-label">Interactions per View %</div>
       <div class="kpi-val">${ms.avg_er_by_reach_pct || 0}%${estBadge}</div>
-      <div class="kpi-sub">${isEstHtml ? "Estimated interactions / reach" : "Total interactions / reach"}</div>
+      <div class="kpi-sub">${isEstHtml ? "Estimated interactions / est. views" : "Total interactions / views"}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Save Rate</div>
       <div class="kpi-val">${ms.avg_save_rate_pct || 0}%${estBadge}</div>
-      <div class="kpi-sub">${isEstHtml ? "Estimated bookmarks / reach" : "Bookmarks / reach (interest signal)"}</div>
+      <div class="kpi-sub">${isEstHtml ? "Estimated bookmarks / est. views" : "Bookmarks / views (interest signal)"}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Share Rate</div>
       <div class="kpi-val">${ms.avg_share_rate_pct || 0}%${estBadge}</div>
-      <div class="kpi-sub">${isEstHtml ? "Estimated shares / reach" : "Shares / reach"}</div>
+      <div class="kpi-sub">${isEstHtml ? "Estimated shares / est. views" : "Shares / views"}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Top Format</div>
       <div class="kpi-val" style="font-size:17px;">${escapeHtml(bestFmtClean)}</div>
-      <div class="kpi-sub">Feed post ER comparison</div>
+      <div class="kpi-sub">Feed post interaction comparison</div>
     </div>
   </div>
 
@@ -1525,11 +1525,11 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card-title">Visual Performance Overview (${a.post_count}-Item Directional Sample)</div>
     <div class="split-2-print">
       <div>
-        <div style="font-weight:600;margin-bottom:8px;">Engagement Rate (Black) vs. Save Rate (Green) by Format</div>
+        <div style="font-weight:600;margin-bottom:8px;">Est. Interaction (Black) vs. Save Rate (Green) by Format</div>
         ${fmtChartHtml || `<div style="color:var(--muted);">No format breakdown available.</div>`}
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:8px;">Post-by-Post ER% Across Sample</div>
+        <div style="font-weight:600;margin-bottom:8px;">Post-by-Post % Interacted Across Sample</div>
         ${postChartHtml || `<div style="color:var(--muted);">No feed post telemetry available.</div>`}
       </div>
     </div>
@@ -1597,7 +1597,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div style="margin-top:14px;">
       <div style="font-weight:600;margin-bottom:6px;">Content Series Strategy (Pick 1 Episode Below for the Next Post):</div>
       <table>
-        <thead><tr><th>Series Title</th><th>Suggested Rotation</th><th>Est. Interaction Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
+        <thead><tr><th>Series Title</th><th>Suggested Rotation</th><th>Sample Evidence (Not a Forecast)</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
         <tbody>${ipRows}</tbody>
       </table>
     </div>
@@ -1706,7 +1706,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="font-weight:600;margin-bottom:6px;">Posting Timing Gate (20-Post Minimum):</div>
         <div style="font-size:12.5px;color:#334155;line-height:1.65;">
           ${bpw.length && (ms.feed_post_count || 0) >= 20
-            ? bpw.map((w) => `&bull; <strong>${escapeHtml(w.day)}</strong> (${escapeHtml(w.slot)} IST): ${w.avg_er_pct}% sample ER`).join("<br>")
+            ? bpw.map((w) => `&bull; <strong>${escapeHtml(w.day)}</strong> (${escapeHtml(w.slot)} IST): ${w.avg_er_pct}% sample interaction`).join("<br>")
             : `<div style="color:#92400e;">${escapeHtml(ms.timing_note || `Timing leaderboard is hidden until 20+ real feed posts are audited (currently ${ms.feed_post_count || 0} feed posts). Single-post timing buckets distort averages. Check Instagram Insights → Most Active Times instead.`)}</div>`
           }
         </div>
@@ -1715,7 +1715,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="font-weight:600;margin-bottom:6px;">Stories Completion &amp; Replies (${stories.count || 0}-Story Sample):</div>
         <div style="font-size:12.5px;color:#334155;line-height:1.65;">
           &bull; Stories Audited: <strong>${stories.count || 0}</strong> (directional only)<br>
-          &bull; Completion Rate: <strong>${stories.avg_completion_pct || 0}%</strong> (Benchmarked vs &gt;75% completion target, not feed ER%)<br>
+          &bull; Completion Rate: <strong>${stories.avg_completion_pct || 0}%</strong> (Benchmarked vs &gt;75% completion target, not feed % Interacted)<br>
           &bull; Inbox Replies: <strong>${stories.total_replies || 0}</strong> direct DM conversations
         </div>
       </div>
@@ -1724,7 +1724,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div style="margin-top:14px;">
       <div style="font-weight:600;margin-bottom:6px;">Ad Boosting Candidates (Scale Organic Winners in ₹ INR):</div>
       <table>
-        <thead><tr><th>Format</th><th>ER %</th><th>Organic Hook Preview</th><th>Recommended Meta Ad Action</th></tr></thead>
+        <thead><tr><th>Format</th><th>% Interacted</th><th>Organic Hook Preview</th><th>Recommended Meta Ad Action</th></tr></thead>
         <tbody>${ampHtml}</tbody>
       </table>
     </div>
@@ -1835,7 +1835,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card-title" style="font-size:14px;">Plain-English Key</div>
     <div style="font-size:12px;color:#475569;line-height:1.6;">
       <strong>% Who Interacted (Public):</strong> Likes + Comments &divide; Followers &bull;
-      <strong>Saved for Later:</strong> Bookmarks &divide; Reach (top buying-intent clue) &bull;
+      <strong>Saved for Later:</strong> Bookmarks &divide; Views (top buying-intent clue) &bull;
       <strong>Tier A / Zero Shoot:</strong> Carousel/Story using existing studio photos &bull;
       <strong>Content Type:</strong> Post focus (Education, Craft, Product, Proof) &bull;
       <strong>Ready Without Shoot:</strong> Existing studio photos ready to approve &bull;
@@ -2129,11 +2129,11 @@ function renderInstagramReport(audit) {
 
   // Formats and Pillars
   const fmtRows = Object.entries(ms.format_breakdown || {}).map(([fmt, st]) =>
-    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(cleanFormatName(fmt))}</strong> (${st.count} items)</span><span>ER ${st.avg_er_pct}% &bull; Save ${st.avg_save_rate_pct ?? 0}% &bull; Reach ${st.avg_reach ?? 0}</span></div>`
+    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(cleanFormatName(fmt))}</strong> (${st.count} items)</span><span>Est. Interaction ${st.avg_er_pct}% &bull; Save Rate ${st.avg_save_rate_pct ?? 0}% &bull; Est. Views ${st.avg_reach ?? 0}</span></div>`
   ).join("");
 
   const pillarRows = Object.entries(ms.pillar_breakdown || {}).map(([pil, st]) =>
-    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(pil)}</strong> (${st.count} &bull; ${st.share_pct ?? 0}%)</span><span>ER ${st.avg_er_pct}% &bull; Saves ${st.avg_saves ?? 0}</span></div>`
+    `<div class="row-item" style="display:flex;justify-content:space-between;"><span><strong>${escapeHtml(pil)}</strong> (${st.count} &bull; ${st.share_pct ?? 0}%)</span><span>Est. Interaction ${st.avg_er_pct}% &bull; Avg Saves ${st.avg_saves ?? 0}</span></div>`
   ).join("");
 
   // Demographics
@@ -2203,11 +2203,11 @@ function renderInstagramReport(audit) {
   // --- CMO INTELLIGENCE SECTIONS ---
   // Keywords
   const kwWinRows = (kw.winning_keywords || []).map((k) =>
-    `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="pill-mode">${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</span></td><td>${escapeHtml(k.save_multiplier)}</td><td>${escapeHtml(k.intent_level)}</td><td>${escapeHtml(k.rationale)}</td></tr>`
+    `<tr><td><strong>${escapeHtml(k.keyword)}</strong></td><td><span class="pill-mode">${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% Est. Interaction" : escapeHtml(k.avg_er_pct)}</span></td><td>${escapeHtml(k.save_multiplier)}</td><td>${escapeHtml(k.intent_level)}</td><td>${escapeHtml(k.rationale)}</td></tr>`
   ).join("");
 
   const kwLoseRows = (kw.losing_keywords || []).map((k) =>
-    `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% ER" : escapeHtml(k.avg_er_pct)}</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
+    `<tr><td><del>${escapeHtml(k.keyword)}</del></td><td>${typeof k.avg_er_pct === "number" ? k.avg_er_pct + "% Est. Interaction" : escapeHtml(k.avg_er_pct)}</td><td>${escapeHtml(String(k.bounce_rate_pct || "-"))}</td><td><span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(k.fatigue_verdict)}</span></td><td>${escapeHtml(k.rationale)}</td></tr>`
   ).join("");
 
   // Products & Catalog
@@ -2258,7 +2258,7 @@ function renderInstagramReport(audit) {
 
   // Series
   const ipRows = (ips || []).map((ip) => {
-    const erText = typeof ip.target_er_pct === "number" ? `${ip.target_er_pct}% ER` : escapeHtml(ip.target_er_pct || "");
+    const erText = typeof ip.target_er_pct === "number" ? `${ip.target_er_pct}% Est. Interaction` : escapeHtml(ip.target_er_pct || "");
     const srcCls = ip.source_label === "From your posts" ? "background:#dcfce7;color:#166534;" : "";
     return `<tr><td><strong>${escapeHtml(ip.ip_title)}</strong>${ip.source_label ? `<div style="margin-top:3px;"><span class="pill-mode" style="${srcCls}">${escapeHtml(ip.source_label)}</span></div>` : ""}</td><td>${escapeHtml(ip.recommended_cadence)}</td><td><span class="pill-mode">${erText}</span></td><td>${escapeHtml(ip.series_premise)}</td><td><em>${escapeHtml(ip.first_episode_concept)}</em></td></tr>`;
   }).join("");
@@ -2374,7 +2374,7 @@ function renderInstagramReport(audit) {
         </div>
         <div class="card form-col">
           <div class="card-title">Instagram Stories Analytics (Retention &amp; Direct Response)</div>
-          <div class="row-item"><strong>Tracked Stories:</strong> ${storiesSum.count || 0} &bull; <strong>Avg Reach:</strong> ${storiesSum.avg_reach || 0}</div>
+          <div class="row-item"><strong>Tracked Stories:</strong> ${storiesSum.count || 0} &bull; <strong>Avg Est. Views:</strong> ${storiesSum.avg_reach || 0}</div>
           <div class="row-item"><strong>Avg Completion Rate:</strong> ${storiesSum.avg_completion_pct || 0}% &bull; <strong>Inbox Replies:</strong> ${storiesSum.total_replies || 0} &bull; <strong>Taps Back:</strong> ${storiesSum.total_taps_back || 0}</div>
           <div class="muted-xs">${escapeHtml(storiesSum.retention_advantage || "")}</div>
         </div>
@@ -2395,7 +2395,7 @@ function renderInstagramReport(audit) {
         ` : `
           <div style="padding:10px 12px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.82rem;line-height:1.5;">
             <strong>Timing Heatmap Omitted Until 20+ Feed Posts Are Audited:</strong>
-            ${escapeHtml(ms.timing_note || `Only ${ms.feed_post_count || 0} feed posts are in this sample. Weekday/hour ER% cells backed by 1 post swing unpredictably and cannot prove best posting hours. Check Instagram Insights → Most Active Times directly.`)}
+            ${escapeHtml(ms.timing_note || `Only ${ms.feed_post_count || 0} feed posts are in this sample. Weekday/hour interaction cells backed by 1 post swing unpredictably and cannot prove best posting hours. Check Instagram Insights → Most Active Times directly.`)}
           </div>
         `}
       </div>
@@ -2591,10 +2591,10 @@ function renderInstagramReport(audit) {
 
         <div class="card form-col">
           <div class="card-title">Instagram Search SEO &amp; Tag Distribution</div>
-          <div class="muted-xs" style="margin-bottom:8px;">Instagram search relies primarily on <strong>caption keywords &amp; alt text</strong> rather than broad hashtags. Tags appearing once below reflect that post's metrics, not an independent tag ranking. Sample reach (63–94% of 785K followers) should be verified in Insights. Use 3–5 niche tags per post and drop broad ones like <code>#ootd</code>.</div>
+          <div class="muted-xs" style="margin-bottom:8px;">Instagram search relies primarily on <strong>caption keywords &amp; alt text</strong> rather than broad hashtags. Tags appearing once below reflect that post's metrics, not an independent tag ranking. Estimated views (63–94% of 785K followers) should be verified in Insights. Use 3–5 niche tags per post and drop broad ones like <code>#ootd</code>.</div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Hashtag</th><th>Uses</th><th>Avg ER%</th><th>Avg Saves</th><th>Avg Reach</th><th>Status</th></tr></thead>
+              <thead><tr><th>Hashtag</th><th>Uses</th><th>Avg % Interacted</th><th>Avg Saves</th><th>Avg Est. Views</th><th>Status</th></tr></thead>
               <tbody>${hashRowsHtml || `<tr><td colspan="6" class="muted-sm">No hashtags found.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2644,7 +2644,7 @@ function renderInstagramReport(audit) {
         ${patterns.capacity_note ? `<div style="margin-bottom:10px;padding:9px 12px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.8rem;">${escapeHtml(patterns.capacity_note)}</div>` : ""}
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Series Name</th><th>Suggested Rotation</th><th>Est. Interaction Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
+            <thead><tr><th>Series Name</th><th>Suggested Rotation</th><th>Sample Evidence (Not a Forecast)</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
             <tbody>${ipRows || `<tr><td colspan="5" class="muted-sm">No series data.</td></tr>`}</tbody>
           </table>
         </div>
@@ -2898,7 +2898,7 @@ function renderInstagramReport(audit) {
     <div style="margin-top:14px;padding:9px 14px;border:1px solid var(--border);border-radius:10px;background:#fafafa;font-size:0.78rem;color:var(--muted);line-height:1.5;">
       <strong>Quick Key:</strong>
       <strong>% Interacted:</strong> Likes + Comments &divide; Followers (Est. adds guessed saves/shares) &bull;
-      <strong>Saved for Later:</strong> Bookmarks &divide; Reach &bull;
+      <strong>Saved for Later:</strong> Bookmarks &divide; Views &bull;
       <strong>Ready Without Shoot:</strong> Existing studio photos ready to approve &bull;
       <strong>Ad Return:</strong> Sales earned per &#8377;1 ad spend.
     </div>
