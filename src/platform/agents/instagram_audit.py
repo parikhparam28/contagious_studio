@@ -184,17 +184,6 @@ class InstagramAuditAgent:
             metrics_summary=metrics_summary,
             post_analyses=post_analyses,
         )
-        bench_peers = [f"@{c['handle']}" for c in (competitor_benchmark.get("competitors") or [])]
-        if bench_peers and isinstance(cmo_intel.get("brand_positioning"), dict):
-            has_budget_override = any(x in ",".join(bench_peers).lower() for x in ("souled", "bewakoof"))
-            cmo_intel["brand_positioning"]["competitor_landscape"] = (
-                f"Benchmarked peer set in this report: {', '.join(bench_peers)}. "
-                + (
-                    "Note: Custom handles from your input field replaced the default menswear cohort — leave Competitors blank to use @snitch.co.in, @vanheusenind, @allensollyindia, @jackjonesindia, @marksandspencerindia."
-                    if has_budget_override
-                    else "Indian smart-casual & menswear peer set (connect live Business Discovery API to verify follower counts & rates)."
-                )
-            )
         recommendations["cmo_intelligence"] = cmo_intel
 
         report_markdown = self._render_markdown_report(

@@ -1424,9 +1424,23 @@ def build_cmo_performance_intelligence(
             {"trend_title": "Direct Message (DM) Shopping", "consumer_behavior": "Comment-to-DM replies deliver direct product links and size-chart guidance inside chat without forcing viewers back to the bio link.", "growth_opportunity": "Assign one distinctive keyword per post (e.g. 'RARELINEN' for Dec 3) wired to direct /products/ links + official Shopify size chart."},
         ]
 
+        _bench_peers = [f"@{c['handle']}" for c in ((metrics_summary or {}).get("competitor_benchmark", {}).get("competitors") or [])]
+        if _bench_peers:
+            _has_budget = any(x in ",".join(_bench_peers).lower() for x in ("souled", "bewakoof"))
+            _comp_landscape = (
+                f"Benchmarked peer set in this report: {', '.join(_bench_peers)}. "
+                + (
+                    "Note: Custom handles from your input field replaced the default menswear cohort — leave Competitors blank to use @snitch.co.in, @vanheusenind, @allensollyindia, @jackjonesindia, @marksandspencerindia."
+                    if _has_budget
+                    else "Indian smart-casual & menswear peer set (connect live Business Discovery API to verify follower counts & rates)."
+                )
+            )
+        else:
+            _comp_landscape = "Indian smart-casual & menswear peer set: @snitch.co.in, @vanheusenind, @allensollyindia, @jackjonesindia, @marksandspencerindia."
+
         brand_positioning = {
             "current_perception": "Contemporary menswear known for clean tailoring aesthetics, retail presence, and natural-fiber shirts/blazers.",
-            "competitor_landscape": "Cross-shopped against Indian smart-casual & menswear peers (Van Heusen, Allen Solly, Jack & Jones, Marks & Spencer India, Snitch) — distinct from budget graphic-tee brands.",
+            "competitor_landscape": _comp_landscape,
             "brand_white_space": "Accessible Contemporary Quiet Luxury: ready-to-wear architectural cuts in natural fibers priced ₹2,995–₹11,995 (confirm store services & mill certs in register).",
             "monopoly_wedge": "Measurable Objective: First capture verified baselines in Meta Insights & Shopify GA4, then grow tracked IG link clicks, 'RARELINEN' DM conversations, and attributed Shopify orders per month by Q1 2027.",
         }
