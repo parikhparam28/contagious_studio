@@ -1997,7 +1997,10 @@ function renderInstagramAudits() {
       sel.innerHTML = `<option value="">Select prior audit (or run new below)</option>`;
     } else {
       sel.innerHTML = `<option value="">Select saved audit (${appState.igAudits.length} runs)</option>` + appState.igAudits
-        .map((a) => `<option value="${escapeHtml(a.id)}" ${appState.activeIgAudit?.id === a.id ? "selected" : ""}>@${escapeHtml(a.handle)} (${a.overall_score}/100 &bull; ${a.post_count} items)</option>`)
+        .map((a) => {
+          const scoreLabel = a.data_source === "brand_intelligence_benchmark" ? "Playbook Mode (Est.)" : `${a.overall_score}/100`;
+          return `<option value="${escapeHtml(a.id)}" ${appState.activeIgAudit?.id === a.id ? "selected" : ""}>@${escapeHtml(a.handle)} (${scoreLabel} &bull; ${a.post_count} items)</option>`;
+        })
         .join("");
       if (appState.activeIgAudit) sel.value = appState.activeIgAudit.id;
     }
@@ -2183,10 +2186,14 @@ function renderInstagramReport(audit) {
     </tr>`;
   }).join("");
 
-  // 1-Click Paid Amplification & Hooks
-  const ampHtml = (rec.amplification_plan || []).map((amp) =>
-    `<div class="row-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><strong>${escapeHtml(amp.media_type)} &bull; ${amp.engagement_rate_pct}% ER</strong><div class="muted-sm">${escapeHtml(amp.hook_preview)}</div><div class="muted-xs">${escapeHtml(amp.recommended_action)}</div></div><button type="button" class="btn-accent" onclick="igQuickBoostWinner(${JSON.stringify(amp.hook_preview || "")})">Launch Meta Ad</button></div>`
-  ).join("");
+  // 1-Click Paid Amplification & Hooks (disabled until Insights + shopping CTA verify live)
+  const ampHtml = (rec.amplification_plan || []).map((amp) => {
+    const needsCtaOrLive = isEst || /first add/i.test(amp.recommended_action || "");
+    const btnHtml = needsCtaOrLive
+      ? `<button type="button" class="btn-mini" disabled style="opacity:0.55;cursor:not-allowed;" title="Disabled until live Insights tracking &amp; shopping CTA confirm active">Needs Tracking + CTA</button>`
+      : `<button type="button" class="btn-accent" onclick="igQuickBoostWinner(${JSON.stringify(amp.hook_preview || "")})">Launch Meta Ad</button>`;
+    return `<div class="row-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><strong>${escapeHtml(amp.media_type)} &bull; ${amp.engagement_rate_pct}% Est. Interaction</strong><div class="muted-sm">${escapeHtml(amp.hook_preview)}</div><div class="muted-xs">${escapeHtml(amp.recommended_action)}</div></div>${btnHtml}</div>`;
+  }).join("");
 
   const untappedHooksHtml = (align.unused_creative_hooks || []).map((hk) =>
     `<div class="row-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;"><span>&ldquo;${escapeHtml(hk)}&rdquo;</span><button type="button" class="btn-mini primary" onclick="igQuickCreateCreative(${JSON.stringify(hk)})">Create 9:16 Reel</button></div>`
@@ -2362,7 +2369,7 @@ function renderInstagramReport(audit) {
         <div class="card form-col">
           <div class="card-title">Cross-Format Performance</div>
           ${fmtRows || `<div class="muted-sm">No format data.</div>`}
-          <div class="row-item"><strong>Organic vs Boosted Split</strong><div class="muted-sm">Organic: ${ovb.organic_count || 0} posts (${ovb.organic_avg_er_pct || 0}% ER) &bull; Boosted/Ad-Linked: ${ovb.boosted_count || 0} posts (${ovb.boosted_avg_er_pct || 0}% ER)</div></div>
+          <div class="row-item"><strong>Organic vs Paid Split</strong><div class="muted-sm">${isEst || (ovb.boosted_count || 0) <= 1 ? "No reliable paid vs organic split yet (connect Meta Ads Manager with 5+ boosted posts to compare)." : `Organic: ${ovb.organic_count || 0} posts (${ovb.organic_avg_er_pct || 0}%) &bull; Boosted: ${ovb.boosted_count || 0} posts (${ovb.boosted_avg_er_pct || 0}%)`}</div></div>
         </div>
         <div class="card form-col">
           <div class="card-title">Instagram Stories Analytics (Retention &amp; Direct Response)</div>
@@ -2789,7 +2796,7 @@ function renderInstagramReport(audit) {
       <div class="card">
         <div class="card-head">
           <div class="card-title">Paid Performance Marketing &amp; Ad Boosting Matrix</div>
-          <span class="pill-mode" style="background:#fef3c7;color:#92400e;">Gated on Insights + CAPI</span>
+          <span class="pill-mode" style="background:#fef3c7;color:#92400e;">Gated on Insights + Tracking</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
@@ -2801,16 +2808,16 @@ function renderInstagramReport(audit) {
             <strong style="font-size:0.95rem;">Top 20% after 2–3 real posts</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">${termTip("Target ROAS", "Return on Ad Spend (Attributed Revenue / Ad Spend)")}</div>
-            <strong style="font-size:1.1rem;">${paidPerf.target_roas || "3.6x - 5.2x"}</strong>
+            <div class="muted-xs">${termTip("Break-Even Floor", "Minimum ₹ earned per ₹1 ad spend after product cost & shipping")}</div>
+            <strong style="font-size:0.92rem;">${escapeHtml(paidPerf.target_roas || "Compute from margin & order value")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Fatigue Threshold</div>
-            <strong style="font-size:1.1rem;">${paidPerf.fatigue_threshold || "Freq > 2.5"}</strong>
+            <div class="muted-xs">Stop Rule</div>
+            <strong style="font-size:0.92rem;">${escapeHtml(paidPerf.fatigue_threshold || "Stop after 5d or freq > 2.2")}</strong>
           </div>
         </div>
         <div class="row-item"><strong>Ad Boosting Rule:</strong> ${escapeHtml(paidPerf.whitelisting_criteria || "")}</div>
-        <div class="row-item"><strong>Targeting Audiences (${termTip("CAPI", "Meta Conversions API tracking site orders")}):</strong> ${escapeHtml(paidPerf.targeting_audiences || "")}</div>
+        <div class="row-item"><strong>Targeting Audiences (Requires Website Purchase Tracking):</strong> ${escapeHtml(Array.isArray(paidPerf.targeting_audiences) ? paidPerf.targeting_audiences.join(" | ") : (paidPerf.targeting_audiences || ""))}</div>
       </div>
 
       <div class="split-2">
@@ -2891,8 +2898,8 @@ function renderInstagramReport(audit) {
       <strong>Quick Key:</strong>
       <strong>% Interacted:</strong> Likes + Comments &divide; Followers (Est. adds guessed saves/shares) &bull;
       <strong>Saved for Later:</strong> Bookmarks &divide; Reach &bull;
-      <strong>Tier A / Zero Shoot:</strong> Existing studio photos ready to approve &bull;
-      <strong>Tracked Orders / ROAS:</strong> Sales from ads &amp; &#8377; earned per &#8377;1 spent.
+      <strong>Ready Without Shoot:</strong> Existing studio photos ready to approve &bull;
+      <strong>Ad Return:</strong> Sales earned per &#8377;1 ad spend.
     </div>
   `;
 }

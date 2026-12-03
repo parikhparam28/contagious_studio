@@ -1257,22 +1257,43 @@ class InstagramAuditAgent:
                 "icp_alignment_pct": 0.0,
             }
 
+        handle = (profile.get("username") or "").lower()
+        ws_name = (internal_ctx.get("brand_name") or "").lower()
+        is_mock_ws = any(x in ws_name for x in ("acme", "glow", "default", "skincare"))
+        is_ws_match = bool(internal_ctx.get("enabled") and ws_name and not is_mock_ws and (handle in ws_name or ws_name in handle))
+        if not is_ws_match:
+            return {
+                "alignment_score": 50,
+                "unused_creative_hooks": [],
+                "landing_page_gap": "No dedicated tracked landing page is linked in your bio yet — connect website analytics and point bio to a verified collection URL.",
+                "paid_social_synergy": "No live paid Meta Ads data connected for this brand yet — verify website purchase tracking before boosting posts.",
+                "compliance_violations": sum(1 for p in analyses if not p["compliance_ok"]),
+                "icp_alignment_pct": round((sum(1 for p in analyses if p["icp_aligned"]) / max(1, len(analyses))) * 100.0, 1),
+            }
+
         all_captions = " ".join((p.get("hook_preview") or "") for p in analyses).lower()
-        unused_hooks = [h for h in (internal_ctx.get("top_hooks") or []) if h and h[:20].lower() not in all_captions]
+        unused_hooks = [
+            h for h in (internal_ctx.get("top_hooks") or [])
+            if h
+            and h[:20].lower() not in all_captions
+            and not any(bad in h.lower() for bad in ("vitamin c", "serum", "acmeglow"))
+            and not re.search(r"\b\d{1,3}%\s+of\b", h, re.I)
+        ]
         pages = internal_ctx.get("landing_pages") or []
         website = (profile.get("website") or "").lower()
-        if pages and not any((pg.get("slug") or "") in website for pg in pages):
-            landing_gap = f"Published CAPI page '{pages[0].get('live_url')}' exists internally but isn't linked in IG bio."
+        first_page_url = (pages[0].get("live_url") or pages[0].get("slug") or "") if pages else ""
+        if pages and first_page_url and not any((pg.get("slug") or "") in website for pg in pages):
+            landing_gap = f"Published landing page '{first_page_url}' exists internally but isn't linked in IG bio."
         elif not pages:
-            landing_gap = "No Contagious CAPI landing page is published yet to capture Instagram bio traffic."
+            landing_gap = "No tracked landing page is published yet to capture Instagram bio traffic."
         else:
-            landing_gap = "Instagram bio link matches your tracked Contagious landing page."
+            landing_gap = "Instagram bio link matches your tracked landing page."
 
         best_ch = internal_ctx.get("best_channel")
         if best_ch:
-            synergy = f"Best paid channel is {best_ch['channel']} ({best_ch['roas']:.2f}x ROAS); highest-ER IG format is {metrics_summary['best_format']}."
+            synergy = f"Best paid channel is {best_ch['channel']} ({best_ch['roas']:.2f}x return on spend); highest-engagement IG format is {metrics_summary['best_format']}."
         else:
-            synergy = f"No live paid spend yet; boost top {metrics_summary['best_format']} winners as Meta Ads tests."
+            synergy = f"No live paid spend yet; test top {metrics_summary['best_format']} winners only after live tracking connects."
 
         violations = sum(1 for p in analyses if not p["compliance_ok"])
         icp_ratio = sum(1 for p in analyses if p["icp_aligned"]) / max(1, len(analyses))
@@ -1445,77 +1466,77 @@ class InstagramAuditAgent:
         cb_pub_str = f"{snitch_comp.get('avg_public_er_pct', snitch_comp.get('avg_er_pct', 0)):.2f}%" if snitch_comp else "~4.3%"
 
         # Domain-aware strategic roadmap actions (6-column CMO table: Priority, Action, Why/Evidence, Metric Baseline->Target, Owner, By When)
-        winter_edit_link = "https://thehouseofrare.com/?utm_source=instagram&utm_medium=bio&utm_campaign=dec_profile (confirm final Shopify collection URL)" if "rarerabbit" in clean_handle else target_link
+        bio_collection_target = f"{target_link} (verify this collection/bestsellers URL live before saving bio)"
         if "fashion" in category.lower() or "menswear" in category.lower() or "rarerabbit" in clean_handle:
             actions = [
                 {
                     "priority": "P0",
-                    "area": "Connect Instagram Insights API & Verify Pixel/CAPI Tracking",
+                    "area": "Connect Instagram Insights & Verify Website Purchase Tracking",
                     "why_evidence": "Currently in Playbook Mode (8 estimated items): saves, shares, reach, and 3s hold cannot be confirmed, and paid boosting cannot measure sales until tracking works.",
-                    "metric_target": "Verified live metrics: 0% confirmed -> 100% live Insights & CAPI active",
+                    "metric_target": "Verified live data: 0% confirmed -> 100% live Insights & website purchase tracking active",
                     "owner": "Founder / Tech Lead",
                     "by_when": "Dec 5, 2026",
-                    "recommendation": "Connect Instagram Insights & verify Shopify Pixel/CAPI before trusting reach/save numbers or running paid ads.",
+                    "recommendation": "Connect Instagram Insights & verify website checkout tracking before trusting reach/save numbers or running paid ads.",
                     "expected_impact": "Replaces estimated metrics with verified saves, reach, hourly peaks & checkout attribution",
                 },
                 {
                     "priority": "P0",
-                    "area": "Bio Link Hub & Distinct Bio Keyword ('RAREGUIDE')",
-                    "why_evidence": "Root bio link suffers a -15 score penalty; 67% of audited posts lacked a prompt, and using a separate bio keyword ('RAREGUIDE') keeps bio DMs cleanly separated from Dec 3 post DMs ('RARELINEN').",
-                    "metric_target": "Profile clicks: Unmeasured -> Captured in GA4 (Dec 9); Bio DM 'RAREGUIDE' tracked separately from post 'RARELINEN'",
+                    "area": "Fix Bio Destination URL & Distinct Bio Keyword ('RAREGUIDE')",
+                    "why_evidence": "Current root homepage link loses conversion focus (-15 bio score); 67% of audited posts lacked a prompt, and separate keywords ('RAREGUIDE' for bio vs 'RARELINEN' for Dec 3 post) prevent mixing traffic.",
+                    "metric_target": "Profile clicks: Unmeasured -> Tracked in website analytics (Dec 9); Bio DM 'RAREGUIDE' tracked separately from post 'RARELINEN'",
                     "owner": "Brand Manager",
                     "by_when": "Dec 4, 2026",
-                    "recommendation": f"Point bio to {winter_edit_link} and wire bio DM keyword 'RAREGUIDE' separately from per-post keywords ('RARELINEN', 'RARECRAFT').",
-                    "expected_impact": "Measures profile clicks cleanly without mixing bio conversions with individual post DMs",
+                    "recommendation": f"Replace the root homepage bio link with verified destination {bio_collection_target} and wire bio DM keyword 'RAREGUIDE' separately from per-post keywords ('RARELINEN', 'RARECRAFT').",
+                    "expected_impact": "Routes profile clicks to the same verified destination shown in Bio Options and tracks bio DMs separately",
                 },
                 {
-                    "priority": "P0",
+                    "priority": "P1",
                     "area": "Separate Format Goals & Run 4-Week Morning vs. Evening Test",
-                    "why_evidence": "Reels (8.23%) and Carousels (8.16%) are virtually tied in the 6-post sample, and past time slots varied by post topic. Segment: All 4 occasions.",
-                    "metric_target": "Content mix: ~35% Reels (reach non-followers), ~35% Carousels (saves), ~30% Stories (clicks); 6 matching posts/slot -> >= 15% lift rule",
-                    "owner": "AI Agent + Social Coordinator",
+                    "why_evidence": "Reels (8.23%) and Carousels (8.16%) are virtually tied in the 6-post sample, and past time slots varied by post topic. 4-week test should run after Insights connects.",
+                    "metric_target": "Content mix: ~35% Reels (non-follower reach), ~35% Carousels (saves), ~30% Stories (link taps); 6 matching posts/slot -> >= 15% lift rule",
+                    "owner": "Social Coordinator + Agent",
                     "by_when": "Dec 6 – Jan 2",
                     "recommendation": "Assign separate goals by format (~35% Reels reach, ~35% Carousels saves, ~30% Stories clicks) and compare 07:30 AM IST vs 07:30 PM IST on 6 similar posts per slot.",
                     "expected_impact": "Proves true time-slot winners without confusing topic changes with posting hour",
                 },
                 {
                     "priority": "P1",
-                    "area": "Speed Up Reel Openings (<= 2.8 w/s) & Log Real Save Rate Baselines",
+                    "area": "Speed Up Reel Openings (<= 2.8 words/sec) & Log Real Save Rate Baselines",
                     "why_evidence": "Sample Save Rate is ~2.02% Est. (best sample post hit 3.29%). Avoid locking hard % targets until 2–3 real posts run with Insights connected.",
                     "metric_target": "Save Rate & 3s Hold: Unmeasured -> Capture real 48h baseline across 2–3 posts, then set targets",
                     "owner": "Creator & Video Editor",
-                    "by_when": "Dec 5 -> Dec 31",
+                    "by_when": "Dec 6 – Dec 31",
                     "recommendation": "Open Reels in 1–2s with a contrast hook (timed <= 2.8 words/sec), align sizing visuals with the product-page chest/shoulder size chart, and end Carousels/Reels with 'Save this check + Comment RARELINEN'.",
                     "expected_impact": "Lifts Reels 3-second hold and lets you set real Save Rate targets from measured posts",
                 },
                 {
                     "priority": "P1",
-                    "area": "Align 4 Stories with In-Stock SKUs & Direct Link Stickers",
-                    "why_evidence": "Calendar schedules 4 Stories (Days 2, 6, 9, 14) with poll + link stickers pointed straight to /products/... URLs once inventory verifies live.",
-                    "metric_target": "Clickable Story link sticker CTR & replies: Unmeasured -> Capture 24h baseline across 2–3 Stories",
+                    "area": "Align 4 Stories with In-Stock Products & Direct Link Stickers",
+                    "why_evidence": "Calendar schedules 4 Stories (Days 2, 6, 9, 14) with poll + link stickers pointed straight to verified product pages once inventory confirms live.",
+                    "metric_target": "Clickable Story link sticker taps & replies: Unmeasured -> Capture 24h baseline across 2–3 Stories",
                     "owner": "Social Coordinator",
                     "by_when": "Dec 4 (First Story)",
-                    "recommendation": "Publish scheduled Polls followed by clickable Story link stickers pointed directly to verified product pages with UTM tags.",
+                    "recommendation": "Publish scheduled Polls followed by clickable Story link stickers pointed directly to verified product pages with tracking tags.",
                     "expected_impact": "Eliminates extra collection clicks and captures Story click baselines",
                 },
                 {
                     "priority": "P1",
                     "area": "Test Pre-Pause December Evening Capsule (Once Insights & Stock Verify)",
                     "why_evidence": "Dec 3–13 is the early-December cocktail window before the mid-Dec pause. Simulated peer snapshots (such as @snitch.co.in) are illustrative only — measure real post saves and bundle clicks once Insights connects.",
-                    "metric_target": "Baseline capture first: log saves, DM replies & bundle clicks across 2–3 real posts (no peer ER target until live Insights connects)",
+                    "metric_target": "Baseline capture first: log saves, DM replies & bundle clicks across 2–3 real posts (no peer target until live Insights connects)",
                     "owner": "Merchandising Lead + Agent",
                     "by_when": "Dec 5 – Dec 13",
-                    "recommendation": "Feature a December Evening Capsule (Navy Blazer ₹7,995 + Silk-Merino Polo ₹3,995) with clear product-page measurements once live stock is confirmed.",
+                    "recommendation": "Feature a December Evening Capsule (Navy Linen-Wool Blazer ₹7,995 + Silk-Merino Polo ₹3,995) with clear product-page measurements once live stock is confirmed.",
                     "expected_impact": "Captures baseline demand during the pre-pause evening window without relying on simulated peer scores",
                 },
                 {
                     "priority": "P2",
-                    "area": "Micro-Budget Paid Boosting Test (Gated on Live Insights & CAPI)",
-                    "why_evidence": "Never spend ₹3k–5k/day on an 8-post estimate without live attribution. Require verified P0 Insights + top 20% 48h Save/Hold winner first. Segment: Men 26–42 site visitors + lookalikes.",
-                    "metric_target": "Meta Ads cost per order: No baseline -> Test ₹500–₹1,000/day for 3–5 days (max ₹5,000); stop below margin break-even ROAS floor (compute from gross margin & AOV) or freq > 2.2",
+                    "area": "Micro-Budget Paid Boosting Test (Gated on Live Insights & Tracking)",
+                    "why_evidence": "Never spend ₹3k–5k/day on an 8-post estimate without live attribution. Require verified P0 Insights + 2–3 real baseline posts first.",
+                    "metric_target": "Meta Ads cost per order: No baseline -> Test ₹500–₹1,000/day for 3–5 days (max ₹5,000); stop below margin break-even return on ad spend (compute from gross margin & average order value) or frequency > 2.2",
                     "owner": "Performance Marketer",
                     "by_when": "Dec 10 – Dec 24 (Post-Insights)",
-                    "recommendation": "After P0 Insights & Pixel/CAPI verify live and 2–3 posts set a baseline, test top-20% 48h organic winners at ₹500–₹1,000/day for 3–5 days (₹5,000 cap).",
+                    "recommendation": "After P0 Insights & website purchase tracking verify live and 2–3 posts set a baseline, test top-20% 48h organic winners at ₹500–₹1,000/day for 3–5 days (₹5,000 cap).",
                     "expected_impact": "Prevents wasted ad spend while establishing a verified Meta cost-per-order baseline",
                 },
             ]
