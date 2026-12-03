@@ -1495,9 +1495,9 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="kpi-sub">Total Est. ER: ${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">IG Score Range</div>
-      <div class="kpi-val">${escapeHtml(sc.score_display || (sc.overall_score || a.overall_score) + "/100")}${estBadge}</div>
-      <div class="kpi-sub">${escapeHtml(sc.grade || "Playbook Mode")} &bull; Setup Sync: ${sc.internal_data_alignment_score ?? 0}/100</div>
+      <div class="kpi-label">${isEstHtml ? "Account Data Mode" : "Instagram Score"}</div>
+      <div class="kpi-val" style="${isEstHtml ? "font-size:15px;line-height:1.25;color:#b45309;" : ""}">${isEstHtml ? "Playbook Only (Est.)" : escapeHtml(sc.score_display || (sc.overall_score || a.overall_score) + "/100")}</div>
+      <div class="kpi-sub">${isEstHtml ? "Connect live IG Insights + Tracking Pixel for a real score" : escapeHtml(sc.grade || "Verified")}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Reach Engagement %</div>
@@ -2105,7 +2105,7 @@ function renderInstagramReport(audit) {
       </div>
     </div>
     <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
-    <div class="muted-xs">IG Scorecard Range (30% Bio / 40% Engagement / 30% CTA): <strong>${escapeHtml(sc.score_display || ((sc.overall_score ?? audit.overall_score) + "/100"))}</strong> &bull; IG Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; Setup Sync (non-IG): ${sc.internal_data_alignment_score ?? 0}/100 &bull; ${ms.posts_per_week ?? 0} posts/wk</div>
+    <div class="muted-xs">${isEst ? `<strong>Playbook Mode:</strong> Real Instagram score &amp; tracking readiness unlock once Meta Insights &amp; Pixel/CAPI connect &bull; ` : `IG Score: <strong>${escapeHtml(sc.score_display || ((sc.overall_score ?? audit.overall_score) + "/100"))}</strong> &bull; IG Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; `}${ms.posts_per_week ?? 0} posts/wk</div>
   `;
 
   // Timeline
