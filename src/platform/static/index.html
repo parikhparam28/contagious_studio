@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contagious — Autonomous AI CMO</title>
-  <link rel="stylesheet" href="/platform-static/styles.css" />
+  <link rel="stylesheet" href="/platform-static/styles.css?v=20261203n" />
 </head>
 <body>
   <div class="shell" id="app-shell">
@@ -472,7 +472,7 @@
             <h1>Instagram Page Intelligence &amp; Benchmarking</h1>
             <p class="sub">Playbook Mode &amp; Live Instagram Intelligence (connect Instagram API above to replace estimates with live Saves, Reach, Hourly Heatmap &amp; conversion results).</p>
           </div>
-          <div class="head-actions">
+          <div class="head-actions no-print">
             <select id="ig-audit-history-select" style="min-width:200px;"></select>
             <button type="button" class="btn-ghost" id="btn-ig-export-csv">Export CSV</button>
             <button type="button" class="btn-ghost" id="btn-ig-download-md">Download .MD</button>
@@ -480,8 +480,8 @@
           </div>
         </div>
 
-        <div class="split-2">
-          <form class="card form-col" id="instagram-audit-form">
+        <div class="split-2" id="ig-top-split">
+          <form class="card form-col no-print" id="instagram-audit-form">
             <div class="card-head">
               <div class="card-title">1. Page, Competitors &amp; Post Ingestion</div>
               <div style="display:flex;gap:6px;align-items:center;">
@@ -494,12 +494,12 @@
                 <input type="text" id="ig-handle" placeholder="@contagiousstudio or https://instagram.com/..." />
               </label>
               <label>Competitor @Handles (Comma-separated, up to 5)
-                <input type="text" id="ig-competitors" placeholder="@competitor1, @competitor2" />
+                <input type="text" id="ig-competitors" placeholder="snitch.co.in, vanheusenind, allensollyindia, jackjonesindia, marksandspencerindia" />
               </label>
             </div>
             <div class="grid-2">
               <label>Current Followers (Optional override)
-                <input type="number" id="ig-followers" min="1" placeholder="Auto-fetched if IG Graph API connected" />
+                <input type="number" id="ig-followers" min="1" placeholder="Verify real follower count in Insights before running" />
               </label>
               <label>Current Bio &amp; Profile Link (Optional override)
                 <input type="text" id="ig-bio" placeholder="Paste current IG bio if not connected via Graph API" />
@@ -542,11 +542,11 @@
             <div id="ig-scorecard-summary" class="muted-sm">
               Run an audit on the left (via Meta/Instagram Graph API, CSV/JSON upload, or workspace telemetry) to unlock competitor benchmarking, format/Stories analytics, best-time heatmap, hashtag SEO, and 1-click CMO actions.
             </div>
-            <form id="ig-ask-form" class="chat-bar" style="margin-top:auto;">
+            <form id="ig-ask-form" class="chat-bar no-print" style="margin-top:auto;">
               <input type="text" id="ig-ask-input" placeholder="Ask from this report (e.g. timing, CTAs, peers)" />
               <button type="submit" class="btn-ghost">Ask AI</button>
             </form>
-            <div id="ig-ask-answer" class="muted-sm" style="display:none;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fafafa;color:var(--ink);"></div>
+            <div id="ig-ask-answer" class="muted-sm no-print" style="display:none;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fafafa;color:var(--ink);"></div>
           </div>
         </div>
 
@@ -786,6 +786,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/platform-static/app.js?v=20261203m"></script>
+  <script src="/platform-static/app.js?v=20261203n"></script>
 </body>
 </html>

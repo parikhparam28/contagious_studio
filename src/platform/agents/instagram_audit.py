@@ -1482,7 +1482,7 @@ class InstagramAuditAgent:
                 {
                     "priority": "P0",
                     "area": "Fix Bio Destination URL & Distinct Bio Keyword ('RAREGUIDE')",
-                    "why_evidence": "Current root homepage link loses conversion focus (-15 bio score); 67% of audited posts lacked a prompt, and separate keywords ('RAREGUIDE' for bio vs 'RARELINEN' for Dec 3 post) prevent mixing traffic.",
+                    "why_evidence": "Current root homepage link loses conversion focus (-15 bio score); 67% of audited posts lacked a prompt, and separate keywords ('RAREGUIDE' for bio vs 'RARELINEN' for Fri, Dec 4 post) prevent mixing traffic.",
                     "metric_target": "Profile clicks: Unmeasured -> Tracked in website analytics (Dec 9); Bio DM 'RAREGUIDE' tracked separately from post 'RARELINEN'",
                     "owner": "Brand Manager",
                     "by_when": "Dec 4, 2026",

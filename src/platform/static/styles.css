@@ -602,3 +602,83 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
   .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cmd-grid, .split-2, .studio-grid, .stage-active, .plans-row { grid-template-columns: 1fr; }
 }
+
+/* IG Intelligence Two-Layer Cards & Print/PDF Optimization */
+.cal-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cal-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.cal-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.layer-divider {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #09090b;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.table-balanced {
+  width: 100%;
+  table-layout: fixed;
+}
+.table-balanced th,
+.table-balanced td {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.pill-mode, .badge {
+  white-space: nowrap;
+  break-inside: avoid;
+}
+@media (max-width: 720px) {
+  .cal-cards-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  @page { margin: 10mm 11mm; }
+  body { background: #ffffff !important; color: #09090b !important; font-size: 11px !important; line-height: 1.42 !important; }
+  .sidebar, .topbar, .mobile-tabs, .no-print, #ig-section-nav, #ig-posts-filters,
+  .head-actions, #instagram-audit-form, #ig-ask-form, #ig-ask-answer,
+  .cal-card button, .btn-mini, .btn-ghost, .btn-accent {
+    display: none !important;
+  }
+  .shell, .shell.sidebar-collapsed { display: block !important; grid-template-columns: 1fr !important; }
+  .workspace { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+  .page-head { margin-bottom: 8px !important; padding-bottom: 6px !important; }
+  #ig-top-split { display: block !important; }
+  #ig-executive-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; padding: 10px 12px !important; margin-bottom: 10px !important; }
+  #ig-report-container { gap: 10px !important; margin-top: 8px !important; }
+  .ig-panel { gap: 8px !important; }
+  .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 10px 12px !important; margin-bottom: 6px !important; break-inside: avoid; page-break-inside: avoid; }
+  .cal-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .cal-card { border: 1px solid #cbd5e1 !important; padding: 8px 10px !important; font-size: 10.5px !important; break-inside: avoid; page-break-inside: avoid; }
+  .row-item, .kpi-card, tr { break-inside: avoid; page-break-inside: avoid; }
+  .split-2 { gap: 10px !important; }
+  thead { display: table-header-group; }
+  th, td { padding: 5px 7px !important; font-size: 10.5px !important; }
+  .layer-divider { background: #09090b !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page-break-before { break-before: page; page-break-before: always; }
+  details.ig-ref-details > summary { font-weight: 800; margin-bottom: 6px; }
+}
