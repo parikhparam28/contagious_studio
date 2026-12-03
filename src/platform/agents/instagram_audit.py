@@ -184,6 +184,17 @@ class InstagramAuditAgent:
             metrics_summary=metrics_summary,
             post_analyses=post_analyses,
         )
+        bench_peers = [f"@{c['handle']}" for c in (competitor_benchmark.get("competitors") or [])]
+        if bench_peers and isinstance(cmo_intel.get("brand_positioning"), dict):
+            has_budget_override = any(x in ",".join(bench_peers).lower() for x in ("souled", "bewakoof"))
+            cmo_intel["brand_positioning"]["competitor_landscape"] = (
+                f"Benchmarked peer set in this report: {', '.join(bench_peers)}. "
+                + (
+                    "Note: Custom handles from your input field replaced the default menswear cohort — leave Competitors blank to use @snitch.co.in, @vanheusenind, @allensollyindia, @jackjonesindia, @marksandspencerindia."
+                    if has_budget_override
+                    else "Indian smart-casual & menswear peer set (connect live Business Discovery API to verify follower counts & rates)."
+                )
+            )
         recommendations["cmo_intelligence"] = cmo_intel
 
         report_markdown = self._render_markdown_report(
@@ -1594,45 +1605,45 @@ class InstagramAuditAgent:
             return [
                 {
                     "day": "Day 1 (Thu)",
-                    "format": "Carousels (Auto-Ready)",
-                    "pillar": "Capsule & Layering",
-                    "hook": "1 Navy Blazer (₹7,995), 3 December settings — 3 layering & fit checks.",
-                    "cta": "Save this check + Comment 'FIT' for product links & sizing chart.",
+                    "format": "Carousels (Zero Shoot)",
+                    "pillar": "Fit & Layering",
+                    "hook": "1 Navy Blazer (₹7,995): 3 Visual Fit Checks Before You Buy (Shoulder, Collar, Mid-Hip Drape).",
+                    "cta": "IG Product Tags + Comment 'RARELINEN' for direct links & product-page size chart.",
+                },
+                {
+                    "day": "Day 2 (Fri)",
+                    "format": "Stories (Zero Shoot)",
+                    "pillar": "Drop & Sizing Poll",
+                    "hook": "Poll: Crisp Oatmeal shirt or Silk-Merino Polo under an evening jacket?",
+                    "cta": "Poll + direct /products/ link sticker (verify sizes pre-post).",
                 },
                 {
                     "day": "Day 3 (Sat)",
                     "format": "Reels (Creator Shoot)",
-                    "pillar": "Capsule & Layering",
-                    "hook": "Standing-to-sitting layering test: Navy Blazer (₹7,995) + Oatmeal Shirt (₹4,295).",
-                    "cta": "Save this check + Comment 'FIT' for product links & sizing chart.",
+                    "pillar": "Craft & Crease Proof",
+                    "hook": "Open-shade weave inspection + honest 5-second sit & stand crease test.",
+                    "cta": "IG Product Tags + Comment 'RARECRAFT' for direct links & sizing guide.",
                 },
                 {
                     "day": "Day 4 (Sun)",
                     "format": "Carousels",
                     "pillar": "Capsule Wardrobe",
-                    "hook": "The 4-piece executive travel capsule: 1 cabin bag, 8 distinct boardroom-to-dinner looks.",
-                    "cta": "Comment 'FIT' for product links & sizing chart.",
-                },
-                {
-                    "day": "Day 5 (Mon)",
-                    "format": "Reels",
-                    "pillar": "Occasion Tailoring",
-                    "hook": "December wedding & cocktail dress code: Silk-merino polo + Navy Blazer (₹7,995).",
-                    "cta": "Comment 'FIT' for product links & sizing chart.",
+                    "hook": "The 5-piece executive travel capsule: 1 cabin bag, 8 boardroom-to-dinner looks.",
+                    "cta": "IG Product Tags + Comment 'RARECAPSULE' for capsule links.",
                 },
                 {
                     "day": "Day 6 (Tue)",
-                    "format": "Reels",
+                    "format": "Stories (Consent Gate)",
                     "pillar": "Customer Proof & Community",
-                    "hook": "Daily uniform spotlight: [Verified Customer — confirm written release before filming].",
-                    "cta": "Comment 'FIT' for product links & sizing chart.",
+                    "hook": "Verified buyer spotlight — held until signed customer release & photos are approved.",
+                    "cta": "Link sticker + DM 'RAREPROOF' (once release is signed).",
                 },
                 {
-                    "day": "Day 7 (Wed)",
-                    "format": "Reels",
-                    "pillar": "Capsule Wardrobe",
-                    "hook": "1 Unstructured Navy Blazer (₹7,995), 4 settings from boardroom to cocktail evening.",
-                    "cta": "Comment 'FIT' for product links & sizing chart.",
+                    "day": "Day 8 (Thu)",
+                    "format": "Reels (Creator Shoot)",
+                    "pillar": "Cocktail & Wedding Prep",
+                    "hook": "Before the mid-December wedding pause: clean evening blazer layering check.",
+                    "cta": "IG Product Tags + Comment 'RAREEVENING' for evening look links.",
                 },
             ]
         elif "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle:

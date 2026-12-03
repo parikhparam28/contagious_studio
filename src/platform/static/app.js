@@ -1256,7 +1256,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const prodWinRows = (prod.winning_products || []).map((p) => {
       const sigTxt = p.measured_post_signal || (p.save_rate_pct !== undefined ? `${p.save_rate_pct}%` : "-");
-      const tgtTxt = p.target_save_rate || "Assumption";
+      const tgtTxt = p.target_save_rate || "Set after 2–3 baseline posts";
       return `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(sigTxt)}</td><td><span class="badge badge-winner">${escapeHtml(tgtTxt)}</span></td><td>${escapeHtml(p.aov_tier || "-")}</td><td><span class="badge badge-format">${escapeHtml(p.funnel_role || "-")}</span></td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts || "-")}</td></tr>`;
     }).join("");
 
@@ -1565,7 +1565,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="card-title">3. High-Traction Products &amp; Untested Lines (₹ INR)</div>
     <div style="font-weight:600;margin-bottom:6px;color:#059669;">Core Merchandising Focus (Sample Signal vs Assumption — no live Shopify click/sale sync):</div>
     <table>
-      <thead><tr><th>Product Line</th><th>Sample Signal (Co-featured)</th><th>48h Target (Assumption)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
+      <thead><tr><th>Product Line</th><th>Sample Signal (Co-featured)</th><th>Target Rule</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
       <tbody>${prodWinRows}</tbody>
     </table>
     <div style="font-weight:600;margin:14px 0 6px 0;color:#92400e;">Untested / Low-Priority Lines (0 Posts in 8-Item Sample):</div>
@@ -1657,7 +1657,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <tr><td><strong>Instagram Product Tags</strong></td><td>${escapeHtml(nextBrief.product_tags || "Tag Navy Blazer & Oatmeal Shirt directly on post")}</td></tr>
           <tr><td><strong>Format &amp; Lead Time</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
           <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
-          <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+          <tr><td><strong>Body (3 Checks)</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
           <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
           <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &rarr; Automated DM with direct product links &amp; sizing chart</td></tr>
           <tr><td><strong>Post Time</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
@@ -2209,7 +2209,7 @@ function renderInstagramReport(audit) {
   // Products & Catalog
   const prodWinRows = (prod.winning_products || []).map((p) => {
     const sigTxt = p.measured_post_signal || (p.save_rate_pct !== undefined ? `${p.save_rate_pct}%` : "-");
-    const tgtTxt = p.target_save_rate || "Assumption";
+    const tgtTxt = p.target_save_rate || "Set after 2–3 baseline posts";
     return `<tr><td><strong>${escapeHtml(p.product_name)}</strong></td><td>${escapeHtml(sigTxt)}</td><td><span class="pill-mode">${escapeHtml(tgtTxt)}</span></td><td>${escapeHtml(p.aov_tier || "-")}</td><td>${escapeHtml(p.funnel_role || "-")}</td><td>${escapeHtml(p.why_it_should_convert || p.why_it_converts || "-")}</td></tr>`;
   }).join("");
 
@@ -2551,7 +2551,7 @@ function renderInstagramReport(audit) {
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Product Line</th><th>Sample Signal</th><th>48h Target (Assumption)</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
+              <thead><tr><th>Product Line</th><th>Sample Signal</th><th>Target Rule</th><th>Price Tier</th><th>Role</th><th>Why It Should Convert (Hypothesis)</th></tr></thead>
               <tbody>${prodWinRows || `<tr><td colspan="6" class="muted-sm">No product data.</td></tr>`}</tbody>
             </table>
           </div>
@@ -2709,7 +2709,7 @@ function renderInstagramReport(audit) {
               <tr><td><strong>Instagram Product Tags</strong></td><td>${escapeHtml(nextBrief.product_tags || "")}</td></tr>
               <tr><td><strong>Two-Tier Format</strong></td><td>${escapeHtml(nextBrief.format || nextAnat.format || "")}</td></tr>
               <tr><td><strong>Hook Options</strong></td><td>${escapeHtml(nextBrief.hook_summary || nextBrief.hook_scene || "")}</td></tr>
-              <tr><td><strong>Body &amp; Dual Heights</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
+              <tr><td><strong>Body (3 Checks)</strong></td><td>${escapeHtml(nextBrief.body_summary || "")}</td></tr>
               <tr><td><strong>Proof Element</strong></td><td>${escapeHtml(nextBrief.proof_element || nextBrief.visual_direction || "")}</td></tr>
               <tr><td><strong>One Clear CTA</strong></td><td><code>${escapeHtml(nextBrief.cta_keyword || "RARELINEN")}</code> &mdash; Automated DM with direct /products/ links &amp; sizing chart</td></tr>
               <tr><td><strong>Post Time &amp; Lead Check</strong></td><td>${escapeHtml(nextBrief.post_time_slot || "Thu Dec 3 (07:30 AM IST)")}</td></tr>
