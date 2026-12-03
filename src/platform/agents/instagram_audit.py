@@ -1354,16 +1354,10 @@ class InstagramAuditAgent:
         # High-converting strategic bio suggestions tailored to industry
         if "rarerabbit" in clean_handle or "fashion" in category.lower() or "apparel" in category.lower() or "menswear" in category.lower():
             suggested_bio = (
-                f"Option 1 (Brand Authority & Precision Tailoring):\n"
+                f"Recommended Bio (Conversion & Concierge Styling):\n"
                 f"{brand} | The House of Rare\n"
                 f"Defined by understated luxury, precision tailoring & natural-fiber menswear.\n"
-                f"Tailored Linens, Blazers & Shirts • Explore Stores & Online ↓\n"
-                f"{target_link}\n\n"
-                f"Option 2 (Direct Conversion & Concierge Styling):\n"
-                f"{brand} • Contemporary Menswear\n"
-                f"Tailored silhouettes & breathable natural-fiber fabrics.\n"
-                f"DM 'RAREGUIDE' for direct links & sizing help\n"
-                f"Explore new arrivals ↓\n"
+                f"DM 'RAREGUIDE' for direct links & sizing help • Tailored Blazers & Shirts ↓\n"
                 f"{target_link}"
             )
         elif "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle:
@@ -1512,10 +1506,10 @@ class InstagramAuditAgent:
                 {
                     "priority": "P1",
                     "area": "Align 4 Stories with In-Stock Products & Direct Link Stickers",
-                    "why_evidence": "Calendar schedules 4 Stories (Days 2, 6, 9, 14) with poll + link stickers pointed straight to verified product pages once inventory confirms live.",
+                    "why_evidence": "Calendar schedules 4 Stories (Day 1 Evening, Day 5, Day 8, Day 13) with poll + link stickers pointed straight to verified product pages once inventory confirms live.",
                     "metric_target": "Clickable Story link sticker taps & replies: Unmeasured -> Capture 24h baseline across 2–3 Stories",
                     "owner": "Social Coordinator",
-                    "by_when": "Dec 4 (First Story)",
+                    "by_when": "Fri, Dec 4 PM (First Story)",
                     "recommendation": "Publish scheduled Polls followed by clickable Story link stickers pointed directly to verified product pages with tracking tags.",
                     "expected_impact": "Eliminates extra collection clicks and captures Story click baselines",
                 },

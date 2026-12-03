@@ -638,6 +638,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
   text-transform: uppercase;
   break-inside: avoid;
   page-break-inside: avoid;
+  break-after: avoid;
+  page-break-after: avoid;
 }
 .table-balanced {
   width: 100%;
@@ -658,7 +660,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
 
 @media print {
   @page { margin: 10mm 11mm; }
-  body { background: #ffffff !important; color: #09090b !important; font-size: 11px !important; line-height: 1.42 !important; }
+  body { background: #ffffff !important; color: #09090b !important; font-size: 11px !important; line-height: 1.4 !important; }
   .sidebar, .topbar, .mobile-tabs, .no-print, #ig-section-nav, #ig-posts-filters,
   .head-actions, #instagram-audit-form, #ig-ask-form, #ig-ask-answer,
   .cal-card button, .btn-mini, .btn-ghost, .btn-accent {
@@ -666,19 +668,21 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); box-shadow
   }
   .shell, .shell.sidebar-collapsed { display: block !important; grid-template-columns: 1fr !important; }
   .workspace { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-  .page-head { margin-bottom: 8px !important; padding-bottom: 6px !important; }
+  .page-head { margin-bottom: 6px !important; padding-bottom: 4px !important; break-after: avoid; page-break-after: avoid; }
   #ig-top-split { display: block !important; }
-  #ig-executive-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; padding: 10px 12px !important; margin-bottom: 10px !important; }
-  #ig-report-container { gap: 10px !important; margin-top: 8px !important; }
+  #ig-executive-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; padding: 9px 12px !important; margin-bottom: 8px !important; break-inside: avoid; page-break-inside: avoid; }
+  #ig-report-container { gap: 8px !important; margin-top: 6px !important; }
   .ig-panel { gap: 8px !important; }
-  .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 10px 12px !important; margin-bottom: 6px !important; break-inside: avoid; page-break-inside: avoid; }
-  .cal-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-  .cal-card { border: 1px solid #cbd5e1 !important; padding: 8px 10px !important; font-size: 10.5px !important; break-inside: avoid; page-break-inside: avoid; }
+  .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; padding: 9px 12px !important; margin-bottom: 6px !important; }
+  .card-head, .card-title, details.ig-ref-details > summary { break-after: avoid !important; page-break-after: avoid !important; }
+  .cal-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
+  .cal-card, .post-card { border: 1px solid #cbd5e1 !important; padding: 7px 9px !important; font-size: 10.5px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
   .row-item, .kpi-card, tr { break-inside: avoid; page-break-inside: avoid; }
-  .split-2 { gap: 10px !important; }
-  thead { display: table-header-group; }
+  .split-2 { gap: 8px !important; }
+  thead { display: table-header-group; break-after: avoid; page-break-after: avoid; }
   th, td { padding: 5px 7px !important; font-size: 10.5px !important; }
-  .layer-divider { background: #09090b !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .page-break-before { break-before: page; page-break-before: always; }
+  .layer-divider { background: #09090b !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-after: avoid !important; page-break-after: avoid !important; margin-top: 6px !important; }
+  .ig-ref-group { break-before: page; page-break-before: always; display: grid; gap: 8px; }
+  .ig-ref-group > .layer-divider { break-after: avoid !important; page-break-after: avoid !important; }
   details.ig-ref-details > summary { font-weight: 800; margin-bottom: 6px; }
 }
