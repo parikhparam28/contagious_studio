@@ -1146,17 +1146,17 @@ class InstagramAuditAgent:
         if closest and abs(own_public_er - closest.get("avg_public_er_pct", closest["avg_er_pct"])) <= 0.35:
             gap_msg = (
                 f"Simulated sample check: roughly tied with peer template @{closest['handle']} ({pub_cmp}); "
-                f"peer average is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER) across {sample_rng} template posts per peer. Connect Meta Business Discovery API to verify live handles & follower counts."
+                f"peer average is {peer_avg_er}% total Est. Interaction ({peer_avg_public_er}% public likes+comments) across {sample_rng} template posts per peer. Connect Meta Business Discovery API to verify live handles & follower counts."
             )
         elif closest and "snitch" in closest["handle"].lower():
             gap_msg = (
                 f"Simulated sample check against @{closest['handle']}: {pub_cmp}; "
-                f"peer average across the {len(comp_rows)} templates is {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER). Connect Meta Business Discovery API to verify live accounts."
+                f"peer average across the {len(comp_rows)} templates is {peer_avg_er}% total Est. Interaction ({peer_avg_public_er}% public). Connect Meta Business Discovery API to verify live accounts."
             )
         elif er_delta >= 0:
-            gap_msg = f"Directional sample ({own_public_er:.2f}% public ER / {own_er}% total Est. ER vs {peer_avg_er}% peer avg across {sample_rng} posts per peer); validate with full 90-day Meta tracking."
+            gap_msg = f"Directional sample ({own_public_er:.2f}% public / {own_er}% total Est. Interaction vs {peer_avg_er}% peer avg across {sample_rng} posts per peer); validate with full 90-day Meta tracking."
         else:
-            gap_msg = f"Peers average {peer_avg_er}% total Est. ER ({peer_avg_public_er}% public ER) vs your {own_er}% ({own_public_er:.2f}% public) on this directional sample ({sample_rng} posts per peer)."
+            gap_msg = f"Peers average {peer_avg_er}% total Est. Interaction ({peer_avg_public_er}% public) vs your {own_er}% ({own_public_er:.2f}% public) on this directional sample ({sample_rng} posts per peer)."
         return {
             "competitors": comp_rows,
             "peer_avg_er_pct": peer_avg_er,
@@ -1448,7 +1448,7 @@ class InstagramAuditAgent:
         reel_er = (fmt_bd.get("REELS") or {}).get("avg_er_pct")
         car_er = (fmt_bd.get("CAROUSEL_ALBUM") or {}).get("avg_er_pct")
         if reel_er is not None and car_er is not None and abs(reel_er - car_er) <= 0.30:
-            fmt_sentence = f"Reels and Carousels perform about the same ({reel_er:.2f}% vs {car_er:.2f}% Est. ER)."
+            fmt_sentence = f"Reels and Carousels perform about the same ({reel_er:.2f}% vs {car_er:.2f}% Est. Interaction)."
         else:
             fmt_sentence = f"{metrics_summary.get('best_format_display', clean_format_name(best_fmt))} leads performance in this sample."
 
@@ -1475,7 +1475,7 @@ class InstagramAuditAgent:
                     "why_evidence": "Currently in Playbook Mode (8 estimated items): saves, shares, reach, and 3s hold cannot be confirmed, and paid boosting cannot measure sales until tracking works.",
                     "metric_target": "Verified live data: 0% confirmed -> 100% live Insights & website purchase tracking active",
                     "owner": "Founder / Tech Lead",
-                    "by_when": "Dec 5, 2026",
+                    "by_when": "ASAP (Before Ads)",
                     "recommendation": "Connect Instagram Insights & verify website checkout tracking before trusting reach/save numbers or running paid ads.",
                     "expected_impact": "Replaces estimated metrics with verified saves, reach, hourly peaks & checkout attribution",
                 },
@@ -1525,7 +1525,7 @@ class InstagramAuditAgent:
                     "why_evidence": "Dec 3–13 is the early-December cocktail window before the mid-Dec pause. Simulated peer snapshots (such as @snitch.co.in) are illustrative only — measure real post saves and bundle clicks once Insights connects.",
                     "metric_target": "Baseline capture first: log saves, DM replies & bundle clicks across 2–3 real posts (no peer target until live Insights connects)",
                     "owner": "Merchandising Lead + Agent",
-                    "by_when": "Dec 5 – Dec 13",
+                    "by_when": "Dec 6 – Dec 13",
                     "recommendation": "Feature a December Evening Capsule (Navy Linen-Wool Blazer ₹7,995 + Silk-Merino Polo ₹3,995) with clear product-page measurements once live stock is confirmed.",
                     "expected_impact": "Captures baseline demand during the pre-pause evening window without relying on simulated peer scores",
                 },
@@ -1834,7 +1834,7 @@ class InstagramAuditAgent:
                 "engagement_rate_pct": p["engagement_rate_pct"],
                 "recommended_action": (
                     f"{'First add Instagram Product Tags & a DM keyword CTA (current post lacks a shopping CTA); then, after ' if p.get('cta_type') in ('None', 'Comment Prompt', 'Save / Share Prompt') else 'After '}"
-                    f"Insights & Pixel/CAPI confirm active: test ₹500–₹1,000/day for 3–5 days (max ₹5,000) targeting {target_audience}; stop below margin break-even ROAS floor"
+                    f"Insights & website purchase tracking confirm active: test ₹500–₹1,000/day for 3–5 days (max ₹5,000) targeting {target_audience}; stop below margin break-even return floor"
                 ),
             }
             for p in winners
@@ -1953,7 +1953,7 @@ class InstagramAuditAgent:
         if reel_scenes:
             lines += [
                 "",
-                f"## 5c. Dec 5 Creator Shoot Reel Spec ({nxt.get('pacing_spec', '')})",
+                f"## 5c. Follow-Up Creator Shoot Reel Spec ({nxt.get('pacing_spec', '')})",
                 "| Scene | Timecode | Visual Direction | Voiceover | On-Screen Text |",
                 "|---:|---|---|---|---|",
             ]

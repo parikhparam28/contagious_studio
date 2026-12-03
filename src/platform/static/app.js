@@ -1492,7 +1492,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="kpi-card">
       <div class="kpi-label">Public ER (Likes + Comm)</div>
       <div class="kpi-val">${ms.avg_public_er_pct ?? 0}%</div>
-      <div class="kpi-sub">Total Est. ER: ${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
+      <div class="kpi-sub">Total Est. Interaction: ${ms.avg_engagement_rate_pct || 0}%${estBadge}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">${isEstHtml ? "Account Data Mode" : "Instagram Score"}</div>
@@ -1597,7 +1597,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div style="margin-top:14px;">
       <div style="font-weight:600;margin-bottom:6px;">Content Series Strategy (Pick 1 Episode Below for the Next Post):</div>
       <table>
-        <thead><tr><th>Series Title</th><th>Suggested Rotation</th><th>Est. ER Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
+        <thead><tr><th>Series Title</th><th>Suggested Rotation</th><th>Est. Interaction Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
         <tbody>${ipRows}</tbody>
       </table>
     </div>
@@ -1712,7 +1712,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:6px;">Stories Retention Telemetry (${stories.count || 0}-Story Sample):</div>
+        <div style="font-weight:600;margin-bottom:6px;">Stories Completion &amp; Replies (${stories.count || 0}-Story Sample):</div>
         <div style="font-size:12.5px;color:#334155;line-height:1.65;">
           &bull; Stories Audited: <strong>${stories.count || 0}</strong> (directional only)<br>
           &bull; Completion Rate: <strong>${stories.avg_completion_pct || 0}%</strong> (Benchmarked vs &gt;75% completion target, not feed ER%)<br>
@@ -1838,7 +1838,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <strong>Saved for Later:</strong> Bookmarks &divide; Reach (top buying-intent clue) &bull;
       <strong>Tier A / Zero Shoot:</strong> Carousel/Story using existing studio photos &bull;
       <strong>Content Type:</strong> Post focus (Education, Craft, Product, Proof) &bull;
-      <strong>Tracked Orders / ROAS:</strong> Sales tracked from ads &amp; &#8377; earned per &#8377;1 spent.
+      <strong>Ready Without Shoot:</strong> Existing studio photos ready to approve &bull;
+      <strong>Tracked Orders / Ad Return:</strong> Sales tracked from ads &amp; &#8377; earned per &#8377;1 spent.
     </div>
   </div>
 </div>
@@ -2104,7 +2105,7 @@ function renderInstagramReport(audit) {
       </div>
     </div>
     <p style="margin:0 0 6px 0;color:var(--ink);">${escapeHtml(rec.executive_summary || "")}</p>
-    <div class="muted-xs">${isEst ? `<strong>Playbook Mode:</strong> Real Instagram score &amp; tracking readiness unlock once Meta Insights &amp; Pixel/CAPI connect &bull; ` : `IG Score: <strong>${escapeHtml(sc.score_display || ((sc.overall_score ?? audit.overall_score) + "/100"))}</strong> &bull; IG Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; `}${ms.posts_per_week ?? 0} posts/wk</div>
+    <div class="muted-xs">${isEst ? `<strong>Playbook Mode:</strong> Real score &amp; tracking readiness unlock once Meta Insights &amp; website purchase tracking connect &bull; ` : `IG Score: <strong>${escapeHtml(sc.score_display || ((sc.overall_score ?? audit.overall_score) + "/100"))}</strong> &bull; IG Bio: ${sc.profile_conversion_score ?? pa.bio_score ?? 0}/100 &bull; `}${ms.posts_per_week ?? 0} posts/wk</div>
   `;
 
   // Timeline
@@ -2359,10 +2360,10 @@ function renderInstagramReport(audit) {
           <pre style="margin:0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fafafa;white-space:pre-wrap;font-size:0.84rem;">${escapeHtml(rec.suggested_bio || "")}</pre>
         </div>
         <div class="card form-col">
-          <div class="card-title">Engagement Rate Trend &amp; Internal Telemetry Sync</div>
+          <div class="card-title">Interaction Trend &amp; Account Sync</div>
           <div style="display:grid;gap:6px;">${timelineHtml || `<div class="muted-sm">No dated timeline yet.</div>`}</div>
           <div class="row-item" style="margin-top:6px;"><strong>Paid &amp; Channel Synergy</strong><div class="muted-sm">${escapeHtml(align.paid_social_synergy || "")}</div></div>
-          <div class="row-item"><strong>Landing Page &amp; CAPI Funnel</strong><div class="muted-sm">${escapeHtml(align.landing_page_gap || "")}</div></div>
+          <div class="row-item"><strong>Landing Page &amp; Conversion Funnel</strong><div class="muted-sm">${escapeHtml(align.landing_page_gap || "")}</div></div>
         </div>
       </div>
       <div class="split-2">
@@ -2643,7 +2644,7 @@ function renderInstagramReport(audit) {
         ${patterns.capacity_note ? `<div style="margin-bottom:10px;padding:9px 12px;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;color:#92400e;font-size:0.8rem;">${escapeHtml(patterns.capacity_note)}</div>` : ""}
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Series Name</th><th>Suggested Rotation</th><th>Est. ER Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
+            <thead><tr><th>Series Name</th><th>Suggested Rotation</th><th>Est. Interaction Range</th><th>Show Premise</th><th>Episode Concept</th></tr></thead>
             <tbody>${ipRows || `<tr><td colspan="5" class="muted-sm">No series data.</td></tr>`}</tbody>
           </table>
         </div>
@@ -2827,7 +2828,7 @@ function renderInstagramReport(audit) {
         </div>
         <div class="card form-col">
           <div class="card-title">Untested Creative Studio Hooks &rarr; 1-Click Reel Script</div>
-          <div class="list-col">${untappedHooksHtml || `<div class="muted-sm">All top Creative Studio hooks have been tested organically!</div>`}</div>
+          <div class="list-col">${untappedHooksHtml || `<div class="muted-sm">No brand-matched untested hooks available yet.</div>`}</div>
         </div>
       </div>
 
