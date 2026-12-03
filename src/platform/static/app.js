@@ -2784,16 +2784,16 @@ function renderInstagramReport(audit) {
       <div class="card">
         <div class="card-head">
           <div class="card-title">Paid Performance Marketing &amp; Ad Boosting Matrix</div>
-          <span class="pill-mode">Meta Ads Ready</span>
+          <span class="pill-mode" style="background:#fef3c7;color:#92400e;">Gated on Insights + CAPI</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
             <div class="muted-xs">Daily Test Budget</div>
-            <strong style="font-size:1.05rem;">${escapeHtml(paidPerf.daily_test_budget || "₹3,000 – ₹5,500/day")}</strong>
+            <strong style="font-size:0.95rem;">${escapeHtml(paidPerf.daily_test_budget || "₹500–₹1,000/day (3–5d cap)")}</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
-            <div class="muted-xs">Scaling Threshold</div>
-            <strong style="font-size:1.1rem;">&ge; 2.8% ${termTip("Save Rate", "Bookmarks / reach")}</strong>
+            <div class="muted-xs">Boost Rule</div>
+            <strong style="font-size:0.95rem;">Top 20% after 2–3 real posts</strong>
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;padding:9px;background:#fafafa;">
             <div class="muted-xs">${termTip("Target ROAS", "Return on Ad Spend (Attributed Revenue / Ad Spend)")}</div>
