@@ -1158,30 +1158,6 @@ document.addEventListener("DOMContentLoaded", () => {
     URL.revokeObjectURL(url);
   });
 
-  function computeIgVerdictSummary(posts, ms, cmo) {
-    const feedOnly = (posts || []).filter((p) => String(p.media_type || "").toUpperCase() !== "STORIES");
-    const sorted = [...feedOnly].sort((a, b) => Number(b.engagement_rate_pct || 0) - Number(a.engagement_rate_pct || 0));
-    const top1 = sorted[0];
-    const top2 = sorted[1];
-    const bottom = sorted[sorted.length - 1];
-    const topStr = top1
-      ? `${cleanFormatName(top1.media_type)} (${Number(top1.engagement_rate_pct || 0).toFixed(1)}%${top2 ? ` / #${top2.index} ${cleanFormatName(top2.media_type)} ${Number(top2.engagement_rate_pct || 0).toFixed(1)}%` : ""})`
-      : (ms.best_format_display || "Carousels & Reels");
-    const bottomStr = bottom
-      ? `${cleanFormatName(bottom.media_type)} without specs or CTA (${Number(bottom.engagement_rate_pct || 0).toFixed(1)}%)`
-      : "Single static photos without clear CTA";
-    const dataGate = (cmo && cmo.data_sufficiency) || {};
-    const gatePassed = dataGate.gate_passed !== false;
-    return {
-      topStr,
-      bottomStr,
-      gatePassed,
-      gateStatus: dataGate.status || "Needs input: product list, prices, claims",
-      missingInputs: dataGate.missing_inputs || [],
-      requiredActions: dataGate.required_actions || [],
-    };
-  }
-
   document.getElementById("btn-ig-download-html")?.addEventListener("click", () => {
     const a = appState.activeIgAudit;
     if (!a) { showToast("Run or select an Instagram audit first."); return; }
@@ -1858,6 +1834,30 @@ function renderInstagramAudits() {
       `;
     }
   }
+}
+
+function computeIgVerdictSummary(posts, ms, cmo) {
+  const feedOnly = (posts || []).filter((p) => String(p.media_type || "").toUpperCase() !== "STORIES");
+  const sorted = [...feedOnly].sort((a, b) => Number(b.engagement_rate_pct || 0) - Number(a.engagement_rate_pct || 0));
+  const top1 = sorted[0];
+  const top2 = sorted[1];
+  const bottom = sorted[sorted.length - 1];
+  const topStr = top1
+    ? `${cleanFormatName(top1.media_type)} (${Number(top1.engagement_rate_pct || 0).toFixed(1)}%${top2 ? ` / #${top2.index} ${cleanFormatName(top2.media_type)} ${Number(top2.engagement_rate_pct || 0).toFixed(1)}%` : ""})`
+    : (ms.best_format_display || "Carousels & Reels");
+  const bottomStr = bottom
+    ? `${cleanFormatName(bottom.media_type)} without specs or CTA (${Number(bottom.engagement_rate_pct || 0).toFixed(1)}%)`
+    : "Single static photos without clear CTA";
+  const dataGate = (cmo && cmo.data_sufficiency) || {};
+  const gatePassed = dataGate.gate_passed !== false;
+  return {
+    topStr,
+    bottomStr,
+    gatePassed,
+    gateStatus: dataGate.status || "Needs input: product list, prices, claims",
+    missingInputs: dataGate.missing_inputs || [],
+    requiredActions: dataGate.required_actions || [],
+  };
 }
 
 function renderInstagramReport(audit) {
