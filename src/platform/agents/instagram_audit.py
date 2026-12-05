@@ -98,7 +98,9 @@ class InstagramAuditAgent:
             clean_handle = brand_slug or "brand_official"
 
         comp_handles = self._parse_competitor_list(competitors, competitors_raw, clean_handle)
-        pillar_rules = self._merged_pillar_rules(custom_pillars_raw)
+        from src.platform.agents.brand_resolver import _classify_industry_heuristic
+        inferred_cat = _classify_industry_heuristic(clean_handle, internal_notes)
+        pillar_rules = self._merged_pillar_rules(custom_pillars_raw, category=inferred_cat, clean_handle=clean_handle)
 
         ingested = self._ingest_instagram_data(
             workspace_id=workspace_id,
@@ -147,6 +149,13 @@ class InstagramAuditAgent:
         metrics_summary["competitor_benchmark"] = competitor_benchmark
         metrics_summary["industry_benchmarks"] = self._compare_industry_benchmarks(metrics_summary)
 
+        from src.platform.agents.brand_resolver import resolve_brand_profile, build_cmo_performance_intelligence, fetch_website_catalog_preview
+        bp = resolve_brand_profile(clean_handle, internal_notes=internal_notes, internal_ctx=internal_ctx)
+        website_cat = (
+            {"fetched": False, "products": [], "collections": [], "site_tagline": "", "source_note": ""}
+            if "rarerabbit" in clean_handle
+            else fetch_website_catalog_preview(bp.get("website") or profile.get("website") or "")
+        )
         profile_audit = self._audit_profile(profile, internal_ctx, goal)
         internal_alignment = self._evaluate_internal_alignment(profile, post_analyses, metrics_summary, internal_ctx)
         recommendations = self._synthesize_recommendations(
@@ -159,6 +168,7 @@ class InstagramAuditAgent:
             internal_ctx=internal_ctx,
             goal=goal,
             internal_notes=internal_notes,
+            website_catalog=website_cat,
         )
 
         overall_score = self._compute_overall_score(profile_audit, metrics_summary, internal_alignment)
@@ -178,8 +188,6 @@ class InstagramAuditAgent:
             "internal_data_alignment_score": internal_alignment["alignment_score"],
         }
 
-        from src.platform.agents.brand_resolver import resolve_brand_profile, build_cmo_performance_intelligence
-        bp = resolve_brand_profile(clean_handle, internal_notes=internal_notes, internal_ctx=internal_ctx)
         cmo_intel = build_cmo_performance_intelligence(
             brand_profile=bp,
             metrics_summary=metrics_summary,
@@ -187,6 +195,7 @@ class InstagramAuditAgent:
             data_source=data_source,
             internal_notes=internal_notes,
             competitor_benchmark=competitor_benchmark,
+            website_catalog=website_cat,
         )
         recommendations["cmo_intelligence"] = cmo_intel
         recommendations["quality_gate_report"] = self._validate_report_quality(
@@ -362,9 +371,31 @@ class InstagramAuditAgent:
         return cleaned[:5]
 
     @staticmethod
-    def _merged_pillar_rules(custom_pillars_raw: str) -> Dict[str, Tuple[str, ...]]:
+    def _merged_pillar_rules(
+        custom_pillars_raw: str,
+        category: str = "",
+        clean_handle: str = "",
+    ) -> Dict[str, Tuple[str, ...]]:
         merged = dict(parse_custom_pillars(custom_pillars_raw))
-        for k, v in PILLAR_KEYWORDS.items():
+        cat_l = (category or "").lower()
+        h_l = (clean_handle or "").lower()
+        if "fragrance" in cat_l or any(k in h_l for k in ("perfum", "fragrance", "scent", "attar", "parfum", "isak", "naso", "boond", "ajmal", "neesh", "bellavita")):
+            domain_defaults: Dict[str, Tuple[str, ...]] = {
+                "Scent Notes & Education": ("notes", "pyramid", "top notes", "heart notes", "base notes", "guide", "how to", "blind-buy", "discovery", "layering", "pairing", "scent"),
+                "Wear Tests & Craft": ("wear check", "wear", "spray", "extraction", "botanical", "maceration", "flacon", "concentration", "craftsmanship", "craft", "batch"),
+                "Product & Discovery Offers": ("poll", "shop", "price", "kit", "vial", "offer", "set"),
+                "Buyer Proof": ("review", "testimonial", "case study", "customer", "ugc"),
+            }
+        elif any(k in cat_l or k in h_l for k in ("fashion", "apparel", "menswear", "womenswear", "clothing", "rabbit", "snitch", "souled", "bewakoof")):
+            domain_defaults = PILLAR_KEYWORDS
+        else:
+            domain_defaults = {
+                "Guides & Education": ("rules", "how to", "step", "guide", "tip", "mistake", "checklist", "routine"),
+                "Specs & Craft": ("macro", "ingredient", "formula", "craftsmanship", "craft", "material", "testing", "quality"),
+                "Product & Offers": ("poll", "drop", "shop", "off", "price", "bundle", "offer", "new arrivals", "link sticker"),
+                "Buyer Proof": ("review", "testimonial", "case study", "customer", "ugc"),
+            }
+        for k, v in domain_defaults.items():
             merged.setdefault(k, v)
         return merged
 
@@ -729,13 +760,15 @@ class InstagramAuditAgent:
         elif mtype == "CAROUSEL_ALBUM":
             cap_low = caption.lower()
             if "72-hour" in cap_low or "4-piece" in cap_low:
-                rec_diagnostic = f"Top save-rate leader ({save_rate_pct}% saves, {er_followers_pct}% ER) — repeat multi-piece capsule format and add Instagram Product Tags + a DM keyword CTA on slide 5."
-            elif any(k in cap_low for k in ("scent", "note", "perfum", "fragrance", "ml", "discovery", "edp", "extrait")):
-                rec_diagnostic = f"High-save scent breakdown ({save_rate_pct}% saves, {er_followers_pct}% ER) — confirm bottle ml, exact note pyramid & Discovery Set link before scheduling."
-            elif any(k in cap_low for k in ("layering", "collar", "blazer", "linen", "trouser", "shirt")) and save_rate_pct >= 2.0:
-                rec_diagnostic = f"Strong layering & fit saves ({save_rate_pct}% saves, {er_followers_pct}% ER) — sharpen slide 1 fit check and pair bio link with a final-slide DM keyword."
+                rec_diagnostic = f"Top save-rate leader ({save_rate_pct}% saves, {er_followers_pct}% % interacted) — repeat multi-piece capsule format and add Instagram Product Tags + a DM keyword CTA on slide 5."
+            elif "layering" in cap_low or "pairing" in cap_low:
+                rec_diagnostic = f"Strong 2-scent pairing saves ({save_rate_pct}% saves, {er_followers_pct}% % interacted) — name both verified SKU bottles, confirm ml & any duo offer (if applicable), and wire a pairing DM keyword."
+            elif any(k in cap_low for k in ("pyramid", "blind-buy", "top note", "heart note", "base note", "scent", "perfum", "fragrance", "ml", "discovery", "edp", "extrait")):
+                rec_diagnostic = f"High-save note pyramid guide ({save_rate_pct}% saves, {er_followers_pct}% % interacted) — attach verified Hero SKU name, ml, ₹ price & trial option (if offered) before scheduling."
+            elif any(k in cap_low for k in ("collar", "blazer", "linen", "trouser", "shirt")) and save_rate_pct >= 2.0:
+                rec_diagnostic = f"Strong layering & fit saves ({save_rate_pct}% saves, {er_followers_pct}% % interacted) — sharpen slide 1 fit check and pair bio link with a final-slide DM keyword."
             elif save_rate_pct >= 2.0:
-                rec_diagnostic = f"Strong bookmark intent ({save_rate_pct}% saves, {er_followers_pct}% ER) — turn slide 1 into a specific buyer check and pair with verified SKU price & DM keyword."
+                rec_diagnostic = f"Strong bookmark intent ({save_rate_pct}% saves, {er_followers_pct}% % interacted) — turn slide 1 into a specific buyer check and pair with verified SKU price & DM keyword."
             elif cta_type == "None":
                 rec_diagnostic = "Strong swipe-through on carousel — add a clear 'Save this guide' prompt and verified SKU DM keyword on the final slide."
             else:
@@ -1122,6 +1155,7 @@ class InstagramAuditAgent:
 
         snap_map = {normalize_instagram_handle(s["profile"]["username"]): s for s in comp_snapshots}
         comp_rows: List[Dict[str, Any]] = []
+        peer_fmt_public: Dict[str, List[float]] = {}
         for idx, ch in enumerate(targets[:5]):
             if ch == own_h:
                 continue
@@ -1146,6 +1180,8 @@ class InstagramAuditAgent:
             pils: Dict[str, List[float]] = {}
             for x in analyzed_c:
                 fmts.setdefault(x["media_type"], []).append(x["engagement_rate_pct"])
+                if x["media_type"] != "STORIES":
+                    peer_fmt_public.setdefault(x["media_type"], []).append(x.get("public_er_pct", x["engagement_rate_pct"]))
                 pils.setdefault(x["pillar"], []).append(x["engagement_rate_pct"])
             raw_best_f = max(fmts.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[0]
             top_p = max(pils.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))[0]
@@ -1177,22 +1213,29 @@ class InstagramAuditAgent:
             pub_cmp = ""
         if closest and abs(own_public_er - closest.get("avg_public_er_pct", closest["avg_er_pct"])) <= 0.35:
             gap_msg = (
-                f"Simulated sample check: roughly tied with peer template @{closest['handle']} ({pub_cmp}); "
-                f"peer average is {peer_avg_er}% total Est. Interaction ({peer_avg_public_er}% public likes+comments) across {sample_rng} template posts per peer. Connect Meta Business Discovery API to verify live handles & follower counts."
+                f"Simulated sample comparison (unverified templates — connect Graph API for live counts): roughly tied with @{closest['handle']} ({pub_cmp}); "
+                f"peer templates average {peer_avg_er}% Est. Interaction ({peer_avg_public_er}% public likes+comments) across {sample_rng} template posts per peer."
             )
         elif closest and "snitch" in closest["handle"].lower():
             gap_msg = (
-                f"Simulated sample check against @{closest['handle']}: {pub_cmp}; "
-                f"peer average across the {len(comp_rows)} templates is {peer_avg_er}% total Est. Interaction ({peer_avg_public_er}% public). Connect Meta Business Discovery API to verify live accounts."
+                f"Simulated sample comparison (unverified templates — connect Graph API): @{closest['handle']} ({pub_cmp}); "
+                f"peer templates average {peer_avg_er}% Est. Interaction ({peer_avg_public_er}% public) across {len(comp_rows)} accounts."
             )
         elif er_delta >= 0:
-            gap_msg = f"Directional sample ({own_public_er:.2f}% public / {own_er}% total Est. Interaction vs {peer_avg_er}% peer avg across {sample_rng} posts per peer); validate with full 90-day Meta tracking."
+            gap_msg = (
+                f"Simulated sample comparison (unverified templates — connect Graph API for real counts): "
+                f"{own_public_er:.2f}% public ({own_er}% Est. Interaction) vs {peer_avg_er}% simulated peer avg across {sample_rng} template posts per peer."
+            )
         else:
-            gap_msg = f"Peers average {peer_avg_er}% total Est. Interaction ({peer_avg_public_er}% public) vs your {own_er}% ({own_public_er:.2f}% public) on this directional sample ({sample_rng} posts per peer)."
+            gap_msg = (
+                f"Simulated sample comparison (unverified templates — connect Graph API for real counts): "
+                f"peer templates average {peer_avg_er}% Est. Interaction ({peer_avg_public_er}% public) vs your {own_er}% ({own_public_er:.2f}% public) across {sample_rng} template posts per peer."
+            )
         return {
             "competitors": comp_rows,
             "peer_avg_er_pct": peer_avg_er,
             "peer_avg_public_er_pct": peer_avg_public_er,
+            "peer_format_public_avgs": {k: round(sum(v) / len(v), 2) for k, v in peer_fmt_public.items() if v},
             "er_delta_vs_peers": er_delta,
             "opportunity_gap": gap_msg,
         }
@@ -1201,6 +1244,7 @@ class InstagramAuditAgent:
         rows: List[Dict[str, Any]] = []
         fmt_b = metrics_summary.get("format_breakdown") or {}
         stories_sum = metrics_summary.get("stories_summary") or {}
+        peer_fmt_avgs = (metrics_summary.get("competitor_benchmark") or {}).get("peer_format_public_avgs") or {}
         for fmt, bench in INDUSTRY_FORMAT_BENCHMARKS.items():
             if fmt == "STORIES":
                 comp_pct = stories_sum.get("avg_completion_pct")
@@ -1210,22 +1254,28 @@ class InstagramAuditAgent:
                     "your_avg_er_pct": comp_pct if comp_pct is not None else 0.0,
                     "your_display": f"{comp_pct or 0}% completion ({stories_sum.get('count', 0)} Stories — small sample)",
                     "industry_er_pct": target_comp,
-                    "industry_display": f">{target_comp}% completion",
+                    "industry_display": f">{target_comp}% completion (Rule)",
                     "delta_pct": round((comp_pct - target_comp), 1) if comp_pct is not None else None,
                     "guidance": bench["note"],
                 })
                 continue
             pub_actual = (fmt_b.get(fmt) or {}).get("avg_public_er_pct")
             est_actual = (fmt_b.get(fmt) or {}).get("avg_er_pct")
-            ind = bench["industry_er_pct"]
+            peer_cohort_val = peer_fmt_avgs.get(fmt)
+            if peer_cohort_val is not None:
+                ind = peer_cohort_val
+                ind_disp = f"{ind}% (Simulated Peer Cohort)"
+            else:
+                ind = bench["industry_er_pct"]
+                ind_disp = f"~{ind}% (Generic IG Median — Unverified)"
             rows.append({
                 "format": clean_format_name(fmt),
                 "your_avg_er_pct": pub_actual if pub_actual is not None else 0.0,
                 "your_display": f"{pub_actual}% Public (Est. total {est_actual}%)" if pub_actual is not None else "0.0%",
                 "industry_er_pct": ind,
-                "industry_display": f"{ind}% (Public ER)",
+                "industry_display": ind_disp,
                 "delta_pct": round((pub_actual - ind), 2) if pub_actual is not None else None,
-                "guidance": f"{bench['note']} (Compares public likes+comments only; sample of {metrics_summary.get('feed_post_count', 6)} feed posts is directional.)",
+                "guidance": f"{bench['note']} (Compares public likes+comments only across {metrics_summary.get('feed_post_count', 6)} simulated feed posts; verify live.)",
             })
         return rows
 
@@ -1351,6 +1401,7 @@ class InstagramAuditAgent:
         internal_ctx: Dict[str, Any],
         goal: str,
         internal_notes: str,
+        website_catalog: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         from src.platform.agents.brand_resolver import resolve_brand_profile
         clean_handle = profile.get("username", "").strip().lower()
@@ -1371,26 +1422,32 @@ class InstagramAuditAgent:
         best_fmt = metrics_summary["best_format"]
         worst_fmt = metrics_summary["worst_format"]
 
-        # Ensure target_link is valid and points to the verified brand shop/collection URL (never instagram.com or None)
-        target_link = bp.get("collection_url") or bp.get("website") or profile.get("website")
+        # Ensure target_link never blindly points back to the bare homepage root when recommending a bio upgrade
+        web_cols = (website_catalog or {}).get("collections") or []
+        raw_site = bp.get("website") or profile.get("website") or f"https://www.{clean_handle.replace('_', '')}.com"
+        target_link = bp.get("collection_url") or (web_cols[0] if web_cols else "") or raw_site
         if not str(target_link or "").strip() or any(x in str(target_link).lower() for x in ("acmeglow", "example.com", "none", "null", "instagram.com")):
             if is_ws_match and internal_ctx.get("landing_pages"):
                 target_link = internal_ctx["landing_pages"][0].get("live_url")
             elif is_ws_match and internal_ctx.get("domain_url") and not any(x in str(internal_ctx.get("domain_url")).lower() for x in ("acmeglow", "example.com")):
                 target_link = internal_ctx["domain_url"]
             else:
-                target_link = bp.get("website") or f"https://www.{clean_handle.replace('_', '')}.com"
-        if not str(target_link or "").strip() or any(x in str(target_link).lower() for x in ("acmeglow", "example.com", "none", "null")):
-            target_link = f"https://www.{clean_handle.replace('_', '')}.com"
+                target_link = raw_site
+        is_root_link = not any(x in str(target_link).lower() for x in ("collection", "shop", "lookbook", "pages", "linkinbio", "store", "product"))
+        bio_dest_display = (
+            target_link
+            if not is_root_link
+            else f"[URL needed — link a collection or bestseller page on {raw_site}, not homepage root]"
+        )
 
         from src.platform.agents.brand_resolver import _brand_keyword_prefix
         kw_prefix = _brand_keyword_prefix(clean_handle, brand)
         is_rr_brand = "rarerabbit" in clean_handle
-        is_frag_brand = any(k in category.lower() or k in clean_handle for k in ("fragrance", "perfume", "scent", "attar", "parfum", "bombayperfumery", "isak", "naso", "boond", "ajmal", "neesh"))
+        is_frag_brand = any(k in category.lower() or k in clean_handle for k in ("fragrance", "perfume", "scent", "attar", "parfum", "bombayperfumery", "isak", "naso", "boond", "ajmal", "neesh", "bellavita"))
         bio_kw = "RAREGUIDE" if is_rr_brand else f"{kw_prefix}GUIDE"
         post_kw = "RARELINEN" if is_rr_brand else (f"{kw_prefix}SCENT" if is_frag_brand else f"{kw_prefix}STYLE")
 
-        # High-converting strategic bio suggestions tailored to industry (zero fabricated ratings/customer counts)
+        # High-converting strategic bio suggestions tailored to industry (conditional on unconfirmed offers, zero fabricated ratings)
         if is_rr_brand:
             suggested_bio = (
                 f"Recommended Bio (Conversion & Concierge Styling):\n"
@@ -1401,35 +1458,35 @@ class InstagramAuditAgent:
             )
         elif is_frag_brand:
             suggested_bio = (
-                f"Draft Bio (Verify Hero Collection Link & Note Copy Before Saving):\n"
-                f"{brand} | Modern Indian Fine Fragrances\n"
-                f"Note-forward Eau de Parfum compositions & at-home Discovery Sets.\n"
-                f"DM '{bio_kw}' for note guides & trial kit links (separate from post '{post_kw}') ↓\n"
-                f"{target_link}"
+                f"Draft Bio (Verify Positioning & Collection URL Before Saving):\n"
+                f"{brand} | [Confirm brand tagline / fragrance positioning]\n"
+                f"Scent guides & curated bottles (highlight discovery/sampler set if offered).\n"
+                f"DM '{bio_kw}' for product guide & shopping links (separate from post '{post_kw}') ↓\n"
+                f"{bio_dest_display}"
             )
         elif "fashion" in category.lower() or "apparel" in category.lower() or "menswear" in category.lower() or "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle:
             suggested_bio = (
                 f"Draft Bio (Verify Bestseller Collection Link Before Saving):\n"
-                f"{brand} | {category or 'Contemporary Apparel'}\n"
-                f"Built for {icp_name}. Clear fit sizing, fabric details & direct order links.\n"
-                f"DM '{bio_kw}' for sizing chart & bestsellers (separate from post '{post_kw}') ↓\n"
-                f"{target_link}"
+                f"{brand} | [Confirm apparel tagline]\n"
+                f"Built for {icp_name}. Clear fit sizing, fabric specs & direct product links.\n"
+                f"DM '{bio_kw}' for sizing guide & bestsellers (separate from post '{post_kw}') ↓\n"
+                f"{bio_dest_display}"
             )
         elif "skincare" in category.lower() or "beauty" in category.lower():
             suggested_bio = (
                 f"Draft Bio (Verify Ingredient & Routine Guide Link Before Saving):\n"
-                f"{brand} | Transparent Formulations & Daily Care\n"
+                f"{brand} | [Confirm skincare positioning]\n"
                 f"Clear active details, patch-test guidance & honest daily routines.\n"
                 f"DM '{bio_kw}' for routine clarity & product links (separate from post '{post_kw}') ↓\n"
-                f"{target_link}"
+                f"{bio_dest_display}"
             )
         else:
             suggested_bio = (
-                f"Draft Bio (Verify Product Catalog Link Before Saving):\n"
-                f"{brand} | {category or 'Direct-to-Consumer Brand'}\n"
+                f"Draft Bio (Verify Product Collection Link Before Saving):\n"
+                f"{brand} | [Confirm brand positioning]\n"
                 f"Built for {icp_name}. Verified specs, honest usage proof & direct links.\n"
                 f"DM '{bio_kw}' for verified catalog & buyer guide (separate from post '{post_kw}') ↓\n"
-                f"{target_link}"
+                f"{bio_dest_display}"
             )
 
         if GeminiProvider.is_configured():
@@ -1591,8 +1648,8 @@ class InstagramAuditAgent:
                     "metric_target": f"Profile & DM clicks: Unmeasured -> Bio '{bio_kw}' tracked separately from post '{post_kw}'",
                     "owner": "Brand Manager",
                     "by_when": "This Week",
-                    "recommendation": f"Point bio link to verified {target_link} with UTMs and wire bio keyword '{bio_kw}' separately from per-post DM keywords.",
-                    "expected_impact": "Clean post-level DM & order attribution",
+                    "recommendation": f"Replace the homepage root bio link with a verified collection/discovery page ({bio_dest_display}) with UTMs and wire bio keyword '{bio_kw}' separately from per-post DM keywords.",
+                    "expected_impact": "Routes profile clicks to a curated collection/product page instead of the generic homepage",
                 },
                 {
                     "priority": "P1",
@@ -1693,36 +1750,36 @@ class InstagramAuditAgent:
                 {
                     "day": "Day 2 (Wed)",
                     "format": "Stories (Blocked Pending URL)",
-                    "pillar": "Occasion Pairing",
-                    "hook": "[Blocked Draft] Two-scent preference poll leading to Discovery Set link.",
-                    "cta": "Poll + verified Discovery Set link sticker.",
+                    "pillar": "Trial & Occasion Pairing",
+                    "hook": "[Blocked Draft] Two-scent preference poll linking to verified trial/hero SKU.",
+                    "cta": "Poll + verified product link sticker.",
                 },
                 {
                     "day": "Day 4 (Fri)",
                     "format": "Reels (Needs Wear Log + Shoot)",
-                    "pillar": "Honest Wear Test",
+                    "pillar": "Wear Tests & Craft",
                     "hook": "[Blocked Draft] Timestamped spray-to-drydown check across real stated hours.",
                     "cta": f"IG Product Tags + Comment '{post_kw}'.",
                 },
                 {
                     "day": "Day 6 (Sun)",
                     "format": "Carousels (Blocked Pending SKUs)",
-                    "pillar": "Low-Risk Trial",
-                    "hook": "[Blocked Draft] How to test Discovery Vials over 48h on pulse points before ordering a full bottle.",
+                    "pillar": "Trial & Occasion Pairing",
+                    "hook": "[Blocked Draft] How to test a fragrance cleanly on skin (or sample kit if offered) before full bottle.",
                     "cta": f"Link Tag + DM '{post_kw}'.",
                 },
                 {
                     "day": "Day 8 (Tue)",
                     "format": "Carousels (Needs QA Sign-off)",
-                    "pillar": "Ingredient Craft",
-                    "hook": "[Blocked Draft] Botanical vs aroma-molecule notes: what drives real drydown depth.",
+                    "pillar": "Wear Tests & Craft",
+                    "hook": "[Blocked Draft] Key note pairing & drydown guide without unverified claims.",
                     "cta": "Save Post + verified collection link.",
                 },
                 {
                     "day": "Day 11 (Fri)",
                     "format": "Reels (Needs Shoot + SKUs)",
-                    "pillar": "Layering & Pairing",
-                    "hook": "[Blocked Draft] How two complementary scent profiles layer without clashing.",
+                    "pillar": "Scent Notes & Education",
+                    "hook": "[Blocked Draft] Comparing two scent profiles cleanly by note family & setting.",
                     "cta": f"IG Product Tags + Comment '{post_kw}'.",
                 },
             ]
@@ -1760,53 +1817,32 @@ class InstagramAuditAgent:
         elif "skincare" in category.lower() or "beauty" in category.lower():
             return [
                 {
-                    "day": "Day 1 (Mon)",
-                    "format": "REELS",
-                    "pillar": "Ingredient Education",
-                    "hook": "Stop pairing Vitamin C with these 2 active ingredients (you're neutralizing both).",
-                    "cta": "Comment 'ROUTINE' for the ingredient compatibility chart.",
+                    "day": "Day 1 (Tue)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Guides & Education",
+                    "hook": f"[Blocked Draft] Verified active % & patch-test checklist before trying {brand}.",
+                    "cta": f"Comment '{post_kw}' once SKUs & claims verify.",
                 },
                 {
-                    "day": "Day 3 (Wed)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Skin Barrier Protocol",
-                    "hook": "How to repair a damaged moisture barrier in 14 days: The AM/PM formula.",
-                    "cta": "Save this guide to reset irritated skin.",
+                    "day": "Day 2 (Wed)",
+                    "format": "Stories (Blocked Pending URL)",
+                    "pillar": "Product & Offers",
+                    "hook": "[Blocked Draft] Skin goal poll linking to verified entry/hero routine SKU.",
+                    "cta": "Poll + verified product link sticker.",
                 },
                 {
-                    "day": "Day 5 (Fri)",
-                    "format": "REELS",
-                    "pillar": "Clinical Proof & Derm Q&A",
-                    "hook": "Why 10% active concentration isn't always better than 2% encapsulated formula.",
-                    "cta": "Tap link in bio to read our published clinical trials.",
+                    "day": "Day 4 (Fri)",
+                    "format": "Reels (Needs Shoot + Claims)",
+                    "pillar": "Specs & Craft",
+                    "hook": "[Blocked Draft] Unretouched daylight texture & finish check.",
+                    "cta": f"IG Product Tags + Comment '{post_kw}'.",
                 },
                 {
-                    "day": "Day 7 (Sun)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Routine Teardown",
-                    "hook": "Simplifying your skincare to 3 essential steps: Less irritation, better glow.",
-                    "cta": "DM 'SKIN' for a personalized routine recommendation.",
-                },
-                {
-                    "day": "Day 9 (Tue)",
-                    "format": "REELS",
-                    "pillar": "Formulation Science",
-                    "hook": "Under the microscope: What lipid barrier restoration actually looks like.",
-                    "cta": "Follow for daily evidence-based skincare advice.",
-                },
-                {
-                    "day": "Day 11 (Thu)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Customer Case Studies",
-                    "hook": "Real skin transformations: 30-day texture & hyperpigmentation before/afters.",
-                    "cta": "Tap bio link to take our customized skin quiz.",
-                },
-                {
-                    "day": "Day 13 (Sat)",
-                    "format": "REELS",
-                    "pillar": "Mythbusting",
-                    "hook": "3 viral TikTok skincare trends that dermatologists wish you would stop doing.",
-                    "cta": "Share this with someone obsessed with skincare.",
+                    "day": "Day 6 (Sun)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Guides & Education",
+                    "hook": "[Blocked Draft] Simple AM/PM pairing check using verified ingredient guidance.",
+                    "cta": f"Save Guide + DM '{post_kw}'.",
                 },
             ]
         else:
@@ -1863,7 +1899,10 @@ class InstagramAuditAgent:
         issues: List[str] = []
         cmo = recommendations.get("cmo_intelligence") or {}
         is_rr = "rarerabbit" in (clean_handle or "").lower()
+        cat_low = str((bp or {}).get("category") or "").lower()
+        is_apparel = any(k in cat_low or k in (clean_handle or "").lower() for k in ("fashion", "apparel", "menswear", "womenswear", "clothing", "snitch", "souled", "bewakoof", "rabbit"))
         serialized = json.dumps(recommendations, ensure_ascii=False).lower()
+        comp_serialized = json.dumps(competitor_benchmark, ensure_ascii=False).lower()
 
         if not is_rr:
             forbidden_leaks = [
@@ -1876,6 +1915,19 @@ class InstagramAuditAgent:
             for pat in forbidden_leaks:
                 if pat in serialized:
                     issues.append(f"Leakage/fabrication pattern detected: '{pat}'")
+
+        if not is_apparel:
+            for apparel_pat in ("craft & fabric", "education & styling", "colors:"):
+                if apparel_pat in serialized or apparel_pat in comp_serialized:
+                    issues.append(f"Apparel leftover in non-apparel brand: '{apparel_pat}'")
+
+        raw_recs = json.dumps(recommendations, ensure_ascii=False)
+        for api_tok in ("CAROUSEL_ALBUM", "MEDIA_PRODUCT_TYPE"):
+            if api_tok in raw_recs:
+                issues.append(f"Raw API token exposed in recommendations: '{api_tok}'")
+        cmo_serialized = json.dumps(cmo, ensure_ascii=False)
+        if re.search(r"\bSTORIES\b", cmo_serialized):
+            issues.append("Raw API token 'STORIES' exposed in CMO intelligence copy")
 
         gate_passed = bool((cmo.get("data_sufficiency") or {}).get("gate_passed"))
         if not gate_passed:

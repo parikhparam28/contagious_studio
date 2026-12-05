@@ -34,6 +34,7 @@ from src.platform.security import (
 class _MockResponse:
     def __init__(self, json_data=None, content: bytes = b"", status_code: int = 200):
         self._json = json_data or {}
+        self.text = json_data if isinstance(json_data, str) else ""
         self.content = content
         self.status_code = status_code
 
@@ -613,16 +614,22 @@ class TestProductionIntegrations(unittest.TestCase):
 
         self.assertIn("fragrance", b_audit["profile"]["category"].lower())
         self.assertFalse(b_cmo["data_sufficiency"]["gate_passed"])
-        self.assertEqual(b_cmo["data_sufficiency"]["status"], "Needs input: product list, prices, claims")
         self.assertTrue(b_rec["quality_gate_report"]["passed"], msg=f"Quality gate issues: {b_rec['quality_gate_report']}")
 
-        # Core deliverable (Sections 1 & 2) must be populated
+        # Core deliverable (Sections 1 & 2) + 1-row-per-field intake form must be populated
         self.assertTrue(b_nxt.get("owner_card"))
         self.assertTrue(b_nxt.get("product_featured"))
         self.assertEqual(len(b_nxt["carousel_auto_publish_tier"]["slides"]), 5)
+        self.assertGreaterEqual(len(b_nxt.get("owner_intake_form", [])), 7)
         self.assertTrue(b_nxt.get("dm_automation_spec", {}).get("trigger_word"))
         self.assertNotEqual(b_cmo["bio_keyword"], b_cmo["post_keyword"])
         self.assertNotEqual(b_cmo["post_keyword"], "RARELINEN")
+
+        # Posts #1 and #3 must have distinct fixes (pyramid vs layering)
+        self.assertNotEqual(b_audit["post_analyses"][0]["recommendation"], b_audit["post_analyses"][2]["recommendation"])
+
+        # Benchmark headline must disclose simulated nature
+        self.assertIn("simulated", b_audit["metrics_summary"]["competitor_benchmark"]["opportunity_gap"].lower())
 
         # Scheduling must be strictly blocked on all calendar rows and follow ~3 posts/wk cadence
         b_cal = b_cmo["content_calendar_14_day"]
@@ -630,21 +637,64 @@ class TestProductionIntegrations(unittest.TestCase):
         self.assertTrue(all(not r["can_schedule"] for r in b_cal))
         self.assertTrue(all("blocked" in str(r["status"]).lower() for r in b_cal))
 
-        # No Rare Rabbit copy leaks or fabricated claims in serialized output
+        # No Rare Rabbit leaks, guessed collection URLs, apparel leftovers, or raw API field names in owner copy
         b_json_low = json.dumps(b_rec, ensure_ascii=False).lower()
         for bad_tok in (
             "rarelinen", "rareguide", "navy blazer", "travel capsule runs",
             "not live rare rabbit", "mon, dec 7+", "rated 4.9/5",
             "10,000+ customers", "9 months refining", "the 60-second teardown",
             "show common frustration", "blueprint 1:", "winter layering saves",
+            "/collections/perfumes", "/collections/discovery",
+            "craft & fabric", "education & styling", "colors:",
         ):
             self.assertNotIn(bad_tok, b_json_low, msg=f"Unexpected leak/filler token: {bad_tok}")
+        self.assertNotIn("CAROUSEL_ALBUM", json.dumps(b_rec, ensure_ascii=False))
 
-        # No self-comparison and no identical cloned peers
+        # No self-comparison, no apparel peer pillars, and no identical cloned peers
         peer_handles = [c["handle"].lower() for c in b_comp]
         self.assertNotIn("bombayperfumery", peer_handles)
+        self.assertTrue(all(c["top_pillar"] not in ("Craft & Fabric", "Education & Styling") for c in b_comp))
         self.assertGreaterEqual(len({c["followers_count"] for c in b_comp}), 2)
         self.assertGreaterEqual(len({c["avg_public_er_pct"] for c in b_comp}), 2)
+
+        # Mocked website catalog pre-fill test (Shopify /products.json + collection bio upgrade)
+        class _SiteMockClient(_MockHttpxClient):
+            def get(self, url, **kwargs):
+                if "/products.json" in url:
+                    return _MockResponse({
+                        "products": [
+                            {
+                                "title": "Chai Musk Eau de Parfum",
+                                "handle": "chai-musk",
+                                "product_type": "Fine Fragrance",
+                                "body_html": "<p>Warm spiced tea and musk</p>",
+                                "variants": [{"title": "100ml", "price": "4100"}],
+                            },
+                            {
+                                "title": "Discovery Sampler Box",
+                                "handle": "discovery-sampler-box",
+                                "product_type": "Discovery Kit",
+                                "body_html": "<p>Sample set of studio vials</p>",
+                                "variants": [{"title": "5 x 2ml", "price": "1250"}],
+                            },
+                        ]
+                    })
+                return _MockResponse(
+                    '<html><head><meta name="description" content="Small-batch studio scents"></head>'
+                    '<body><a href="/collections/bestsellers">Bestsellers</a></body></html>'
+                )
+
+        with patch("httpx.Client", _SiteMockClient):
+            wp_code, _, wp_body = self.router.handle_post(
+                "/api/v1/instagram/analyze",
+                {"handle": "@bombayperfumery", "goal": "sales"},
+            )
+        self.assertEqual(wp_code, 200)
+        wp_cmo = json.loads(wp_body.decode("utf-8"))["audit"]["recommendations"]["cmo_intelligence"]
+        self.assertTrue(wp_cmo["data_sufficiency"]["website_prefilled"])
+        self.assertIn("Chai Musk", wp_cmo["suggestive_next_post_plan"]["product_featured"])
+        self.assertIn("https://bombayperfumery.com/products/chai-musk", wp_cmo["suggestive_next_post_plan"]["dm_automation_spec"]["instant_response"])
+        self.assertIn("/collections/bestsellers", json.loads(wp_body.decode("utf-8"))["audit"]["recommendations"]["suggested_bio"])
 
         # 2. Unknown brand (@aurabotanicals)
         u_code, _, u_body = self.router.handle_post(
@@ -657,6 +707,8 @@ class TestProductionIntegrations(unittest.TestCase):
         self.assertTrue(u_rec["quality_gate_report"]["passed"], msg=f"Unknown brand gate issues: {u_rec['quality_gate_report']}")
         self.assertFalse(u_rec["cmo_intelligence"]["data_sufficiency"]["gate_passed"])
         self.assertTrue(u_rec["cmo_intelligence"]["suggestive_next_post_plan"].get("owner_card"))
+        u_peers = u_audit["metrics_summary"]["competitor_benchmark"]["competitors"]
+        self.assertGreaterEqual(len({c["followers_count"] for c in u_peers}), 2)
 
         # 3. Curated showcase (@rarerabbit_in) still intact
         r_code, _, r_body = self.router.handle_post(

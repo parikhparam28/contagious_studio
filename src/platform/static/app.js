@@ -1228,10 +1228,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     const compRows = [
-      `<tr style="background:#f8fafc;font-weight:600;"><td>@${escapeHtml(a.handle)} (You)</td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${a.post_count}</td><td><span class="badge badge-winner">${ms.avg_public_er_pct ?? 0}% Public (${ms.avg_engagement_rate_pct || 0}% Est.)</span></td><td>${ms.avg_save_rate_pct || 0}%</td><td>${escapeHtml(bestFmtClean)}</td><td>-</td><td>${escapeHtml(srcLabel)}</td></tr>`,
-      ...(cb.competitors || []).map((c) =>
-        `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count || "-"}</td><td>${c.avg_public_er_pct ?? c.avg_er_pct}% Public (${c.avg_er_pct}% Est.)</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
-      )
+      `<tr style="background:#f8fafc;font-weight:600;"><td>@${escapeHtml(a.handle)} (You)</td><td>${isEstHtml ? "~" : ""}${Number(prof.followers_count || 0).toLocaleString()}${isEstHtml ? " (Est.)" : ""}</td><td>${a.post_count}</td><td><span class="badge badge-winner">${ms.avg_public_er_pct ?? 0}% Public (${ms.avg_engagement_rate_pct || 0}% Est.)</span></td><td>${ms.avg_save_rate_pct || 0}%</td><td>${escapeHtml(bestFmtClean)}</td><td>-</td><td>${escapeHtml(srcLabel)}</td></tr>`,
+      ...(cb.competitors || []).map((c) => {
+        const cSim = String(c.data_source || "").toLowerCase().includes("sim") || String(c.data_source || "").toLowerCase().includes("benchmark");
+        const cFolStr = `${cSim ? "~" : ""}${Number(c.followers_count || 0).toLocaleString()}${cSim ? " (Est.)" : ""}`;
+        return `<tr><td>@${escapeHtml(c.handle)}</td><td>${cFolStr}</td><td>${c.post_count || "-"}</td><td>${c.avg_public_er_pct ?? c.avg_er_pct}% Public (${c.avg_er_pct}% Est.)</td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`;
+      })
     ].join("");
 
     const indRows = ib.map((b) => {
@@ -1247,8 +1249,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     const catalogRows = (prod.full_catalog_apparel || []).map((c) => {
-      const skuHtml = c.product_url ? `<a href="${escapeHtml(c.product_url)}" target="_blank" style="color:var(--accent);text-decoration:none;">${escapeHtml(c.hero_sku)}</a>` : escapeHtml(c.hero_sku);
-      const specs = [c.colors ? `Colors: ${c.colors}` : "", c.sizes ? `Sizes: ${c.sizes}` : "", c.care_instructions ? `Care: ${c.care_instructions}` : ""].filter(Boolean).join(" • ");
+      const hasValidUrl = c.product_url && /^https?:\/\//i.test(String(c.product_url)) && !/\[URL/i.test(String(c.product_url));
+      const skuHtml = hasValidUrl
+        ? `<a href="${escapeHtml(c.product_url)}" target="_blank" style="color:var(--accent);text-decoration:none;">${escapeHtml(c.hero_sku)}</a>`
+        : `${escapeHtml(c.hero_sku)}${c.product_url ? ` <span class="badge badge-opt">${escapeHtml(c.product_url)}</span>` : ""}`;
+      const specs = [
+        c.scent_family ? `Scent Family: ${c.scent_family}` : (c.colors ? `Colors: ${c.colors}` : ""),
+        c.volumes ? `Volumes: ${c.volumes}` : (c.variants ? `Variants: ${c.variants}` : (c.sizes ? `Sizes: ${c.sizes}` : "")),
+        c.care_instructions ? `Care: ${c.care_instructions}` : "",
+      ].filter(Boolean).join(" • ");
       return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div style="font-size:10.5px;color:#475569;margin-top:2px;">${escapeHtml(specs)}</div>` : ""}</td><td>${escapeHtml(c.fiber_and_origin || "-")}</td><td><strong>${escapeHtml(c.price_range)}</strong><div style="font-size:10.5px;color:#64748b;">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • Checked: ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
     }).join("");
 
@@ -1260,17 +1269,21 @@ document.addEventListener("DOMContentLoaded", () => {
       `<tr><td><strong>${escapeHtml(e.event)}</strong><div style="font-size:10.5px;color:#64748b;">${escapeHtml(e.dates)}</div></td><td>${escapeHtml(e.buying_trigger)}</td><td>${escapeHtml(e.content_angle)}</td><td>${escapeHtml(e.approval_required)}</td></tr>`
     ).join("");
 
-    const fmtEvidenceRows = Object.entries(fmtBreak).map(([fmt, st]) => {
-      const fUp = String(fmt || "").toUpperCase();
-      const saveVal = st.avg_save_rate_pct ?? 0;
-      const finding = fUp.includes("REEL")
-        ? "Hold & real-use motion proof"
-        : (fUp.includes("CAROUSEL")
-          ? `Lead bookmark format (${saveVal}% saves) — ideal for structured buyer checklists`
-          : (fUp.includes("STOR")
-            ? "Completion & poll DM replies"
-            : "Lower sample views — convert stills into Carousels or Reels"));
-      return `<tr><td><strong>${escapeHtml(cleanFormatName(fmt))}</strong> (${st.count})</td><td>${st.avg_er_pct}%${estBadge}</td><td>${saveVal}%${estBadge}</td><td>${escapeHtml(finding)}</td></tr>`;
+    const fmtEvidenceRows = Object.entries(fmtBreak)
+      .filter(([fmt]) => String(fmt || "").toUpperCase() !== "STORIES")
+      .map(([fmt, st]) => {
+        const fUp = String(fmt || "").toUpperCase();
+        const saveVal = st.avg_save_rate_pct ?? 0;
+        const finding = fUp.includes("REEL")
+          ? "Hold & real-use motion"
+          : (fUp.includes("CAROUSEL")
+            ? `Top bookmark format (${saveVal}% saves) — fits checklists & breakdowns`
+            : "Lower sample reach — upgrade stills into Carousels or Reels");
+        return `<tr><td><strong>${escapeHtml(cleanFormatName(fmt))}</strong> (${st.count})</td><td>${st.avg_er_pct}%${estBadge}</td><td>${saveVal}%${estBadge}</td><td>${escapeHtml(finding)}</td></tr>`;
+      }).join("");
+    const intakeRowsPrint = (nextBrief.owner_intake_form || []).map((r) => {
+      const ok = String(r.status || "").startsWith("Pre-filled");
+      return `<tr><td><strong>${escapeHtml(r.field)}</strong></td><td><span class="badge ${ok ? "badge-winner" : "badge-opt"}">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.value)}</td><td>${escapeHtml(r.owner_check)}</td></tr>`;
     }).join("");
     const verdictMetaPrint = computeIgVerdictSummary(posts, ms, cmo);
     const bioKwPrint = cmo.bio_keyword || "GUIDE";
@@ -1454,7 +1467,7 @@ document.addEventListener("DOMContentLoaded", () => {
         Date: ${dateStr}
       </div>
       <div class="meta-pills">
-        <span class="meta-pill">${Number(prof.followers_count || 0).toLocaleString()} Followers (Verify Live)</span>
+        <span class="meta-pill">${isEstHtml ? "~" : ""}${Number(prof.followers_count || 0).toLocaleString()} Followers ${isEstHtml ? "(Est. Placeholder — Verify Live)" : ""}</span>
         <span class="meta-pill">${a.post_count}-Item Sample</span>
         <span class="meta-pill">${escapeHtml(srcLabel)}</span>
         <span class="meta-pill">${ms.posts_per_week || 0} Posts/Week</span>
@@ -1481,9 +1494,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   <div class="card">
     <div class="card-title">1. Verdict &amp; Next Post</div>
-    <div class="callout-box" style="margin-bottom:10px;">
+    <div class="callout-box" style="margin-bottom:8px;">
       <strong>What To Post Next:</strong>
-      <strong>Do More</strong> educational &amp; proof ${escapeHtml(verdictMetaPrint.topStr)} &bull;
+      <strong>Do More</strong> ${escapeHtml(verdictMetaPrint.topStr)} &bull;
       <strong>Fix Now</strong> missing CTA (${ms.missing_cta_count ?? 0} of ${ms.feed_post_count ?? posts.length} feed posts miss a prompt) &amp; zero conversion tracking &bull;
       <strong>Stop Doing</strong> ${escapeHtml(verdictMetaPrint.bottomStr)}.
     </div>
@@ -1497,6 +1510,14 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="margin-bottom:5px;"><strong>Expected Result:</strong> ${escapeHtml(nextBrief.owner_card.expected_result || "")}</div>
         <div><strong>What We Need From You:</strong> ${escapeHtml(nextBrief.owner_card.what_we_need_from_you || "")}</div>
       </div>
+    </div>` : ""}
+    ${intakeRowsPrint ? `
+    <div style="margin-top:8px;">
+      <div style="font-weight:700;font-size:11px;margin-bottom:3px;">Quick Owner Intake Form (One Row Per Field — Unblock Scheduling)</div>
+      <table>
+        <thead><tr><th style="width:22%;">Field</th><th style="width:18%;">Status</th><th style="width:34%;">Pre-Filled / Needed</th><th style="width:26%;">Owner Check</th></tr></thead>
+        <tbody>${intakeRowsPrint}</tbody>
+      </table>
     </div>` : ""}
     ${nextBrief.product_tags ? `<div style="margin-top:8px;padding:7px 10px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;font-size:11.5px;color:#1e3a8a;"><strong>Instagram Shopping Product Tags:</strong> ${escapeHtml(nextBrief.product_tags)}</div>` : ""}
   </div>
@@ -1533,12 +1554,13 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="card">
     <div class="card-title">3. What Works &amp; What Doesn't <span class="badge badge-opt">${isEstHtml ? "Simulated Sample (Not Live Insights)" : escapeHtml(srcLabel)}</span></div>
     <table>
-      <thead><tr><th style="width:20%;">Format</th><th style="width:16%;">Est. Interaction</th><th style="width:14%;">Save Rate</th><th style="width:50%;">Sample Finding</th></tr></thead>
+      <thead><tr><th style="width:20%;">Feed Format</th><th style="width:16%;">Est. Interaction</th><th style="width:14%;">Save Rate</th><th style="width:50%;">Sample Finding</th></tr></thead>
       <tbody>${fmtEvidenceRows}</tbody>
     </table>
-    <div style="margin-top:8px;">
-      <div style="font-weight:700;font-size:11.5px;color:#b91c1c;margin-bottom:3px;">Stop / Fix Now</div>
-      ${(patterns.retention_failure_patterns || []).map((p) => `<div style="font-size:11px;margin-bottom:3px;">&bull; <strong>${escapeHtml(p.failure_name)}:</strong> ${escapeHtml(p.remediation)}</div>`).join("")}
+    <div style="margin-top:6px;">
+      <div style="font-weight:700;font-size:11px;color:#b91c1c;margin-bottom:3px;">Stop / Fix Now</div>
+      ${(patterns.retention_failure_patterns || []).map((p) => `<div style="font-size:11px;margin-bottom:2px;">&bull; <strong>${escapeHtml(p.failure_name)}:</strong> ${escapeHtml(p.remediation)}</div>`).join("")}
+      <div style="font-size:10.5px;color:#475569;margin-top:3px;">&bull; <strong>Stories (measured by completion rate, not feed % interacted):</strong> ${stories.count || 0} audited (${stories.avg_completion_pct || 0}% completion, ${stories.total_replies || 0} DM replies).</div>
     </div>
   </div>
 
@@ -1548,15 +1570,17 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="cal-grid-print">${cal14CardsPrint}</div>
   </div>
 
-  <div class="card">
-    <div class="card-title">5. Roadmap (Actions, Owners &amp; Dates)</div>
-    <table>
-      <thead><tr><th style="width:8%;">Pri</th><th style="width:62%;">Action &amp; Next Step</th><th style="width:30%;">Owner &amp; Date</th></tr></thead>
-      <tbody>${actionsHtml}</tbody>
-    </table>
-    <div style="margin-top:6px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;break-inside:avoid;page-break-inside:avoid;">
-      <div style="font-weight:700;font-size:11px;color:#059669;margin-bottom:3px;">P0 Bio Rewrite ('${escapeHtml(bioKwPrint)}' Bio vs '${escapeHtml(postKwPrint)}' Post)</div>
-      <pre class="bio-box" style="margin:0;padding:7px 9px;font-size:10.5px;">${escapeHtml(rec.suggested_bio || "")}</pre>
+  <div class="card" style="break-inside:avoid;page-break-inside:avoid;">
+    <div class="card-title">5. Roadmap &amp; Bio Rewrite</div>
+    <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:10px;align-items:start;">
+      <table style="margin:0;">
+        <thead><tr><th style="width:9%;">Pri</th><th style="width:62%;">Action &amp; Next Step</th><th style="width:29%;">Owner &amp; Date</th></tr></thead>
+        <tbody>${actionsHtml}</tbody>
+      </table>
+      <div style="padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;">
+        <div style="font-weight:700;font-size:11px;color:#059669;margin-bottom:3px;">P0 Bio Rewrite ('${escapeHtml(bioKwPrint)}' Bio vs '${escapeHtml(postKwPrint)}' Post)</div>
+        <pre class="bio-box" style="margin:0;padding:6px 8px;font-size:10.5px;">${escapeHtml(rec.suggested_bio || "")}</pre>
+      </div>
     </div>
   </div>
 
@@ -1594,7 +1618,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <tbody>${compRows}</tbody>
     </table>
     <table style="margin-top:8px;">
-      <thead><tr><th style="width:14%;">Format</th><th style="width:18%;">Your Public %</th><th style="width:16%;">Peer Tier %</th><th style="width:10%;">Gap</th><th style="width:42%;">Guidance</th></tr></thead>
+      <thead><tr><th style="width:14%;">Format</th><th style="width:18%;">Your Public %</th><th style="width:18%;">Peer / Reference % (Est.)</th><th style="width:10%;">Gap</th><th style="width:40%;">Guidance</th></tr></thead>
       <tbody>${indRows}</tbody>
     </table>
   </div>
@@ -1842,8 +1866,9 @@ function computeIgVerdictSummary(posts, ms, cmo) {
   const top1 = sorted[0];
   const top2 = sorted[1];
   const bottom = sorted[sorted.length - 1];
+  const top1Pillar = (top1 && top1.pillar) ? `${top1.pillar} ` : "";
   const topStr = top1
-    ? `${cleanFormatName(top1.media_type)} (${Number(top1.engagement_rate_pct || 0).toFixed(1)}%${top2 ? ` / #${top2.index} ${cleanFormatName(top2.media_type)} ${Number(top2.engagement_rate_pct || 0).toFixed(1)}%` : ""})`
+    ? `${top1Pillar}${cleanFormatName(top1.media_type)} (${Number(top1.engagement_rate_pct || 0).toFixed(1)}%${top2 ? ` / #${top2.index} ${cleanFormatName(top2.media_type)} ${Number(top2.engagement_rate_pct || 0).toFixed(1)}%` : ""})`
     : (ms.best_format_display || "Carousels & Reels");
   const bottomStr = bottom
     ? `${cleanFormatName(bottom.media_type)} without specs or CTA (${Number(bottom.engagement_rate_pct || 0).toFixed(1)}%)`
@@ -1859,6 +1884,27 @@ function computeIgVerdictSummary(posts, ms, cmo) {
     requiredActions: dataGate.required_actions || [],
   };
 }
+
+window.igApplyOwnerIntake = function () {
+  const inputs = Array.from(document.querySelectorAll(".ig-intake-input"));
+  const lines = inputs
+    .map((el) => {
+      const lbl = el.getAttribute("data-field") || "";
+      const val = String(el.value || "").trim();
+      return val ? `${lbl}: ${val}` : "";
+    })
+    .filter(Boolean);
+  if (!lines.length) {
+    showToast("Fill at least one catalog/claims field above before re-running.");
+    return;
+  }
+  const notesEl = document.getElementById("ig-internal-notes");
+  if (notesEl) {
+    notesEl.value = `Verified catalog & owner claims:\n${lines.join("\n")}`;
+  }
+  const form = document.getElementById("ig-audit-form");
+  if (form) form.requestSubmit();
+};
 
 function renderInstagramReport(audit) {
   const pill = document.getElementById("ig-source-pill");
@@ -1917,7 +1963,7 @@ function renderInstagramReport(audit) {
         <strong>What To Post Next (CMO Verdict)</strong>
         <a href="#ig-sec-next_post" class="btn-mini primary" style="text-decoration:none;">Open Next Post Spec &rarr;</a>
       </div>
-      <div>&bull; <strong>Do More:</strong> Educational &amp; proof ${escapeHtml(verdictMetaUi.topStr)}.</div>
+      <div>&bull; <strong>Do More:</strong> ${escapeHtml(verdictMetaUi.topStr)}.</div>
       <div>&bull; <strong>Fix Now:</strong> ${ms.missing_cta_count ?? 0} of ${ms.feed_post_count ?? posts.length} feed posts lack a shopping prompt, and <strong>zero conversion metrics</strong> (clicks, carts, orders, &#8377; earned/&#8377;1 spent) are tracked yet.</div>
       <div>&bull; <strong>Stop Doing:</strong> ${escapeHtml(verdictMetaUi.bottomStr)}.</div>
     </div>
@@ -1956,10 +2002,12 @@ function renderInstagramReport(audit) {
 
   // Competitor benchmarking
   const compRowsHtml = [
-    `<tr style="background:#fafafa;"><td><strong>@${escapeHtml(audit.handle)} (You)</strong></td><td>${Number(prof.followers_count || 0).toLocaleString()}</td><td>${audit.post_count}</td><td><strong>${ms.avg_public_er_pct ?? 0}% Public</strong><div class="muted-xs">${ms.avg_engagement_rate_pct ?? 0}% Est. total</div></td><td>${ms.avg_save_rate_pct ?? 0}%</td><td>${escapeHtml(cleanFormatName(ms.best_format || "-"))}</td><td>-</td><td>${escapeHtml(cleanDataSource(audit.data_source))}</td></tr>`,
-    ...(cb.competitors || []).map((c) =>
-      `<tr><td>@${escapeHtml(c.handle)}</td><td>${Number(c.followers_count || 0).toLocaleString()}</td><td>${c.post_count}</td><td><strong>${c.avg_public_er_pct ?? c.avg_er_pct}% Public</strong><div class="muted-xs">${c.avg_er_pct}% Est. total</div></td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`
-    ),
+    `<tr style="background:#fafafa;"><td><strong>@${escapeHtml(audit.handle)} (You)</strong></td><td>${isEst ? "~" : ""}${Number(prof.followers_count || 0).toLocaleString()}${isEst ? " (Est.)" : ""}</td><td>${audit.post_count}</td><td><strong>${ms.avg_public_er_pct ?? 0}% Public</strong><div class="muted-xs">${ms.avg_engagement_rate_pct ?? 0}% Est. total</div></td><td>${ms.avg_save_rate_pct ?? 0}%</td><td>${escapeHtml(cleanFormatName(ms.best_format || "-"))}</td><td>-</td><td>${escapeHtml(cleanDataSource(audit.data_source))}</td></tr>`,
+    ...(cb.competitors || []).map((c) => {
+      const cSim = String(c.data_source || "").toLowerCase().includes("sim") || String(c.data_source || "").toLowerCase().includes("benchmark");
+      const cFol = `${cSim ? "~" : ""}${Number(c.followers_count || 0).toLocaleString()}${cSim ? " (Est.)" : ""}`;
+      return `<tr><td>@${escapeHtml(c.handle)}</td><td>${cFol}</td><td>${c.post_count}</td><td><strong>${c.avg_public_er_pct ?? c.avg_er_pct}% Public</strong><div class="muted-xs">${c.avg_er_pct}% Est. total</div></td><td>${c.avg_save_rate_pct}%</td><td>${escapeHtml(cleanFormatName(c.best_format))}</td><td>${escapeHtml(c.top_pillar)}</td><td>${escapeHtml(cleanDataSource(c.data_source))}</td></tr>`;
+    }),
   ].join("");
 
   const indRowsHtml = indBench.map((b) =>
@@ -2069,8 +2117,15 @@ function renderInstagramReport(audit) {
   ).join("");
 
   const catalogUiRows = (prod.full_catalog_apparel || []).map((c) => {
-    const skuHtml = c.product_url ? `<a href="${escapeHtml(c.product_url)}" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600;">${escapeHtml(c.hero_sku)}</a>` : `<strong>${escapeHtml(c.hero_sku)}</strong>`;
-    const specs = [c.colors ? `Colors: ${c.colors}` : "", c.sizes ? `Sizes: ${c.sizes}` : "", c.care_instructions ? `Care: ${c.care_instructions}` : ""].filter(Boolean).join(" • ");
+    const hasValidUrl = c.product_url && /^https?:\/\//i.test(String(c.product_url)) && !/\[URL/i.test(String(c.product_url));
+    const skuHtml = hasValidUrl
+      ? `<a href="${escapeHtml(c.product_url)}" target="_blank" style="color:var(--accent);text-decoration:none;font-weight:600;">${escapeHtml(c.hero_sku)}</a>`
+      : `<strong>${escapeHtml(c.hero_sku)}</strong>${c.product_url ? ` <span class="pill-mode" style="background:#fee2e2;color:#991b1b;">${escapeHtml(c.product_url)}</span>` : ""}`;
+    const specs = [
+      c.scent_family ? `Scent Family: ${c.scent_family}` : (c.colors ? `Colors: ${c.colors}` : ""),
+      c.volumes ? `Volumes: ${c.volumes}` : (c.variants ? `Variants: ${c.variants}` : (c.sizes ? `Sizes: ${c.sizes}` : "")),
+      c.care_instructions ? `Care: ${c.care_instructions}` : "",
+    ].filter(Boolean).join(" • ");
     return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div class="muted-xs" style="margin-top:2px;">${escapeHtml(specs)}</div>` : ""}</td><td><span class="muted-xs">${escapeHtml(c.fiber_and_origin || "-")}</span></td><td><strong>${escapeHtml(c.price_range)}</strong><div class="muted-xs">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
   }).join("");
 
@@ -2126,17 +2181,27 @@ function renderInstagramReport(audit) {
     `<tr><td><strong>${escapeHtml(s.segment)}</strong></td><td>${escapeHtml(s.profile)}</td><td>${escapeHtml(s.wardrobe_need)}</td></tr>`
   ).join("");
 
-  const fmtEvidenceUiRows = Object.entries(ms.format_breakdown || {}).map(([fmt, st]) => {
-    const fUp = String(fmt || "").toUpperCase();
-    const saveVal = st.avg_save_rate_pct ?? 0;
-    const finding = fUp.includes("REEL")
-      ? "Hold & real-use motion proof"
-      : (fUp.includes("CAROUSEL")
-        ? `Lead bookmark format (${saveVal}% saves) — ideal for structured checklists`
-        : (fUp.includes("STOR")
-          ? "Completion & poll DM replies"
-          : "Lower sample views — convert stills into Carousels or Reels"));
-    return `<tr><td><strong>${escapeHtml(cleanFormatName(fmt))}</strong> (${st.count})</td><td>${st.avg_er_pct}%${estBadge}</td><td>${saveVal}%${estBadge}</td><td class="muted-xs">${escapeHtml(finding)}</td></tr>`;
+  const fmtEvidenceUiRows = Object.entries(ms.format_breakdown || {})
+    .filter(([fmt]) => String(fmt || "").toUpperCase() !== "STORIES")
+    .map(([fmt, st]) => {
+      const fUp = String(fmt || "").toUpperCase();
+      const saveVal = st.avg_save_rate_pct ?? 0;
+      const finding = fUp.includes("REEL")
+        ? "Hold & real-use motion"
+        : (fUp.includes("CAROUSEL")
+          ? `Top bookmark format (${saveVal}% saves) — fits checklists & breakdowns`
+          : "Lower sample views — convert stills into Carousels or Reels");
+      return `<tr><td><strong>${escapeHtml(cleanFormatName(fmt))}</strong> (${st.count})</td><td>${st.avg_er_pct}%${estBadge}</td><td>${saveVal}%${estBadge}</td><td class="muted-xs">${escapeHtml(finding)}</td></tr>`;
+    }).join("");
+
+  const intakeUiRows = (nextBrief.owner_intake_form || []).map((r) => {
+    const ok = String(r.status || "").startsWith("Pre-filled");
+    const initVal = ok ? String(r.value || "") : "";
+    return `<tr>
+      <td><strong>${escapeHtml(r.field)}</strong><div class="muted-xs">${escapeHtml(r.owner_check || "")}</div></td>
+      <td><span class="pill-mode" style="${ok ? "background:#dcfce7;color:#166534;" : "background:#fef3c7;color:#92400e;"}">${escapeHtml(r.status)}</span></td>
+      <td><input type="text" class="ig-intake-input" data-field="${escapeHtml(r.field)}" value="${escapeHtml(initVal)}" placeholder="${escapeHtml(String(r.value || ""))}" style="width:100%;font-size:0.8rem;padding:5px 7px;" /></td>
+    </tr>`;
   }).join("");
 
   const ownerChecksUi = (nextBrief.owner_approval_checks || []).length
@@ -2237,7 +2302,21 @@ function renderInstagramReport(audit) {
             <div class="row-item" style="border-left:3px solid #d97706;background:#fffbeb;"><strong>What We Need From You:</strong><div class="muted-sm" style="margin-top:3px;">${escapeHtml(nextBrief.owner_card.what_we_need_from_you || "")}</div></div>
           </div>
         </div>` : (nextBrief.why_this_post ? `<div class="row-item" style="margin-bottom:10px;border-left:3px solid var(--accent,#059669);background:#f0fdf4;"><strong>Why This Post Now:</strong> ${escapeHtml(nextBrief.why_this_post)}</div>` : "")}
-        ${nextBrief.product_tags ? `<div class="row-item" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;"><strong>Instagram Shopping Product Tags:</strong> ${escapeHtml(nextBrief.product_tags)}</div>` : ""}
+        ${intakeUiRows ? `
+        <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="font-size:0.84rem;">Quick Owner Intake Form (One Row Per Field — Unblock Scheduling)</strong>
+            <button type="button" class="btn-mini primary no-print" onclick="igApplyOwnerIntake()">Save Inputs &amp; Re-Run Analysis</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table-balanced">
+              <colgroup><col style="width:32%;"><col style="width:20%;"><col style="width:48%;"></colgroup>
+              <thead><tr><th>Field &amp; Check</th><th>Status</th><th>Pre-Filled Value / Enter Here</th></tr></thead>
+              <tbody>${intakeUiRows}</tbody>
+            </table>
+          </div>
+        </div>` : ""}
+        ${nextBrief.product_tags ? `<div class="row-item" style="margin-top:8px;background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;"><strong>Instagram Shopping Product Tags:</strong> ${escapeHtml(nextBrief.product_tags)}</div>` : ""}
       </div>` : ""}
     </div>
 
@@ -2299,7 +2378,7 @@ function renderInstagramReport(audit) {
         <div style="margin-top:8px;">
           <div style="font-weight:700;font-size:0.84rem;color:#991b1b;margin-bottom:2px;">Stop / Fix Now</div>
           ${(patterns.retention_failure_patterns || []).map((p) => `<div class="muted-xs">&bull; <strong>${escapeHtml(p.failure_name)}:</strong> ${escapeHtml(p.remediation)}</div>`).join("")}
-          <div class="muted-xs" style="margin-top:3px;">&bull; <strong>Stories:</strong> ${storiesSum.count || 0} audited (${storiesSum.avg_completion_pct || 0}% completion, ${storiesSum.total_replies || 0} replies). <strong>Best-Hour Heatmap:</strong> Hidden until 20+ real feed posts.</div>
+          <div class="muted-xs" style="margin-top:3px;">&bull; <strong>Stories (measured by completion rate, not feed % interacted):</strong> ${storiesSum.count || 0} audited (${storiesSum.avg_completion_pct || 0}% completion, ${storiesSum.total_replies || 0} DM replies). <strong>Best-Hour Heatmap:</strong> Hidden until 20+ real feed posts.</div>
         </div>
       </div>
     </div>
@@ -2383,7 +2462,7 @@ function renderInstagramReport(audit) {
         <div class="table-wrap" style="margin-top:10px;">
           <table class="table-balanced">
             <colgroup><col style="width:14%;"><col style="width:18%;"><col style="width:16%;"><col style="width:10%;"><col style="width:42%;"></colgroup>
-            <thead><tr><th>Format</th><th>Your Public %</th><th>Peer Tier %</th><th>Gap</th><th>Guidance</th></tr></thead>
+            <thead><tr><th>Format</th><th>Your Public %</th><th>Peer / Reference % (Est.)</th><th>Gap</th><th>Guidance</th></tr></thead>
             <tbody>${indRowsHtml}</tbody>
           </table>
         </div>
