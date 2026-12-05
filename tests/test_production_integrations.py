@@ -671,6 +671,38 @@ class TestProductionIntegrations(unittest.TestCase):
                                 "variants": [{"title": "100ml", "price": "4100"}],
                             },
                             {
+                                "title": "PONDICHERRY YELLOW",
+                                "handle": "pondicherry-yellow",
+                                "product_type": "Home Fragrance",
+                                "tags": "candle, yellow",
+                                "body_html": (
+                                    "<p>Sun-warmed marigold and quiet afternoons in a coastal courtyard. "
+                                    "A lingering memory captured for slow mornings. Burn on a heatproof tray.</p>"
+                                ),
+                                "variants": [{"title": "Default Title", "price": "1500.00"}],
+                            },
+                            {
+                                "title": "MOON SET",
+                                "handle": "moon-set",
+                                "product_type": "Gift Set",
+                                "tags": "gifting, limited",
+                                "body_html": (
+                                    "<p>Two evocative blends curated for evening gifting. "
+                                    "Store away from direct sunlight.</p>"
+                                ),
+                                "variants": [
+                                    {"title": "Devdar Spring", "price": "1500.00"},
+                                    {"title": "Blushing Oud", "price": "1500.00"},
+                                ],
+                            },
+                            {
+                                "title": "Calling Card Gift Box",
+                                "handle": "calling-card-gift-box",
+                                "product_type": "Candle",
+                                "body_html": "<p>Hand-poured scented candle in a brass keepsake tin.</p>",
+                                "variants": [{"title": "Default Title", "price": "1500.00"}],
+                            },
+                            {
                                 "title": "Discovery Sampler Box",
                                 "handle": "discovery-sampler-box",
                                 "product_type": "Discovery Kit",
@@ -689,12 +721,67 @@ class TestProductionIntegrations(unittest.TestCase):
                 "/api/v1/instagram/analyze",
                 {"handle": "@bombayperfumery", "goal": "sales"},
             )
+            wp_code_2, _, wp_body_2 = self.router.handle_post(
+                "/api/v1/instagram/analyze",
+                {"handle": "@bombayperfumery", "goal": "sales"},
+            )
         self.assertEqual(wp_code, 200)
-        wp_cmo = json.loads(wp_body.decode("utf-8"))["audit"]["recommendations"]["cmo_intelligence"]
+        self.assertEqual(wp_code_2, 200)
+        wp_raw = wp_body.decode("utf-8")
+        self.assertNotIn("standard bottle / size", wp_raw.lower())
+        wp_payload = json.loads(wp_raw)
+        wp_payload_2 = json.loads(wp_body_2.decode("utf-8"))
+        wp_audit = wp_payload["audit"]
+        wp_cmo = wp_audit["recommendations"]["cmo_intelligence"]
         self.assertTrue(wp_cmo["data_sufficiency"]["website_prefilled"])
         self.assertIn("Chai Musk", wp_cmo["suggestive_next_post_plan"]["product_featured"])
         self.assertIn("https://bombayperfumery.com/products/chai-musk", wp_cmo["suggestive_next_post_plan"]["dm_automation_spec"]["instant_response"])
-        self.assertIn("/collections/bestsellers", json.loads(wp_body.decode("utf-8"))["audit"]["recommendations"]["suggested_bio"])
+        self.assertIn("/collections/bestsellers", wp_audit["recommendations"]["suggested_bio"])
+        self.assertEqual(
+            wp_audit["metrics_summary"]["avg_engagement_rate_pct"],
+            wp_payload_2["audit"]["metrics_summary"]["avg_engagement_rate_pct"],
+        )
+
+        # Verify PONDICHERRY YELLOW & MOON SET classification, variant_options, and brand_copy
+        catalog_items = wp_cmo["product_intelligence"]["full_catalog_apparel"]
+        by_title = {item.get("hero_sku"): item for item in catalog_items if isinstance(item, dict)}
+        self.assertIn("PONDICHERRY YELLOW", by_title)
+        self.assertEqual(by_title["PONDICHERRY YELLOW"]["volumes"], "size unknown")
+        self.assertIn("Candle", by_title["PONDICHERRY YELLOW"]["category"])
+        self.assertTrue(by_title["PONDICHERRY YELLOW"].get("brand_copy"))
+        self.assertTrue(by_title["PONDICHERRY YELLOW"]["brand_copy"].endswith("."))
+        self.assertNotEqual(
+            by_title["PONDICHERRY YELLOW"]["brand_copy"],
+            by_title["PONDICHERRY YELLOW"].get("care_instructions"),
+        )
+
+        self.assertIn("MOON SET", by_title)
+        self.assertEqual(by_title["MOON SET"]["category"], "Gift Box / Set")
+        self.assertIn("Devdar Spring", by_title["MOON SET"].get("variant_options", ""))
+        self.assertEqual(by_title["MOON SET"]["volumes"], "size unknown")
+        self.assertNotIn("MOON SET", wp_cmo["suggestive_next_post_plan"]["product_featured"])
+
+        self.assertIn("Discovery Sampler Box", by_title)
+        self.assertEqual(by_title["Discovery Sampler Box"]["category"], "Sampler / Discovery Kit")
+        self.assertFalse(wp_cmo["suggestive_next_post_plan"]["publish_placeholder_scan"]["publish_ready"])
+
+        # Peer repeatability and non-cloning (@bellavitaorganic vs @neeshperfumes)
+        bv_code, _, bv_body = self.router.handle_post(
+            "/api/v1/instagram/analyze",
+            {"handle": "@bellavitaorganic", "goal": "sales"},
+        )
+        np_code, _, np_body = self.router.handle_post(
+            "/api/v1/instagram/analyze",
+            {"handle": "@neeshperfumes", "goal": "sales"},
+        )
+        self.assertEqual(bv_code, 200)
+        self.assertEqual(np_code, 200)
+        bv_summary = json.loads(bv_body.decode("utf-8"))["audit"]["metrics_summary"]
+        np_summary = json.loads(np_body.decode("utf-8"))["audit"]["metrics_summary"]
+        self.assertNotEqual(
+            bv_summary["avg_engagement_rate_pct"],
+            np_summary["avg_engagement_rate_pct"],
+        )
 
         # 2. Unknown brand (@aurabotanicals)
         u_code, _, u_body = self.router.handle_post(

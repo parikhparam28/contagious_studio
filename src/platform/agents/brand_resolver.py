@@ -200,12 +200,29 @@ KNOWN_BRANDS: Dict[str, Dict[str, Any]] = {
         "typical_er_pct": 3.90,
         "typical_save_rate_pct": 1.48,
         "best_format": "Reels",
-        "top_pillar": "Wear-Test & Occasion Reels",
-        "biography": "Neesh Perfumes. Extrait de parfum formulations & discovery sets ↓",
+        "top_pillar": "Wear Tests & Craft",
+        "biography": "Neesh Perfumes. Verify official bio, tagline & catalog link ↓",
         "icp_name": "Performance & Evening Occasion Fragrance Buyers",
-        "icp_desc": "Buyers comparing extrait concentration, projection & date/evening scents.",
-        "core_pillars": ("Timed Wear-Tests", "Occasion Guides", "Discovery Kits", "Ingredient Notes"),
-        "hashtags": ["#neeshperfumes", "#extraitdeparfum", "#indianfragrance", "#scentreview"],
+        "icp_desc": "Buyers comparing fragrance concentration, projection & evening scents.",
+        "core_pillars": ("Scent Notes & Education", "Wear Tests & Craft", "Product & Discovery Offers"),
+        "hashtags": ["#neeshperfumes", "#indianfragrance", "#scentreview"],
+        "posts_generator": "generate_fragrance_posts",
+        "has_curated_catalog": False,
+    },
+    "bellavitaorganic": {
+        "brand_name": "Bella Vita Organic",
+        "category": "Accessible Luxury Perfume & Fragrance D2C",
+        "website": "https://bellavitaorganic.com",
+        "typical_followers": 245000,
+        "typical_er_pct": 2.95,
+        "typical_save_rate_pct": 1.05,
+        "best_format": "Reels",
+        "top_pillar": "Product & Discovery Offers",
+        "biography": "Bella Vita Organic. Verify official bio, follower count & collection link ↓",
+        "icp_name": "Value-Driven Everyday Perfume Shoppers",
+        "icp_desc": "Metro & Tier-1/2 buyers looking for everyday fragrance wear and gifting packs.",
+        "core_pillars": ("Product & Discovery Offers", "Wear Tests & Craft", "Scent Notes & Education"),
+        "hashtags": ["#bellavita", "#perfumesindia", "#everydayscent"],
         "posts_generator": "generate_fragrance_posts",
         "has_curated_catalog": False,
     },
@@ -434,13 +451,125 @@ def _friendly_format_label(fmt: str) -> str:
     return mapping.get(raw, str(fmt or "Posts").replace("_", " ").title())
 
 
-def fetch_website_catalog_preview(website_url: str, max_items: int = 5) -> Dict[str, Any]:
+def _classify_store_product(title: str, ptype: str, tags: List[str], description: str) -> str:
+    """Classify a scraped store SKU using its real type, tags, title & copy (never blanket-labeling candles/boxes as perfumes)."""
+    t_str = f"{title} {ptype} {' '.join(tags)}".lower()
+    desc_low = (description or "").lower()
+    if any(k in t_str or k in desc_low for k in ("sampler", "discovery", "vial", "miniature", "trial kit")) or re.search(r"\b[1-5]\s*ml\b", t_str):
+        return "Sampler / Discovery Kit"
+    if any(k in t_str for k in ("candle", "wax", "wick", "diffuser")):
+        return "Candle / Home Fragrance"
+    if any(k in t_str for k in ("gift box", "coffret", "gift set", "hamper")) or re.search(r"\b(?:box|set)\b", t_str):
+        return "Gift Box / Set"
+    if any(k in t_str for k in ("shirt", "blazer", "trouser", "chino", "polo", "jacket", "tee", "hoodie", "kurta", "apparel")):
+        return "Apparel"
+    if any(k in t_str for k in ("serum", "cleanser", "cream", "moisturizer", "sunscreen", "toner", "skincare")):
+        return "Skincare"
+    if any(k in t_str for k in ("perfume", "eau de", "parfum", "extrait", "cologne", "attar", "edp", "edt", "fragrance")):
+        return "Perfume"
+    return ptype.strip() or "Catalog SKU"
+
+
+def _extract_real_size_info(title: str, variants: List[Dict[str, Any]], description: str) -> Dict[str, Any]:
     """
-    Attempts a lightweight read of the brand's live website (Shopify /products.json + homepage meta/collections)
-    to pre-fill verified SKU titles, ml/size variants, ₹ prices, and direct product/collection URLs.
-    Fails gracefully and fast if offline, blocked, or non-Shopify so audits never stall.
+    Accept a size ONLY when an explicit number + unit (ml, g, oz, etc.) exists.
+    Separate non-size variant selectors (e.g. scent options inside gift sets) from real volume/size.
     """
-    empty: Dict[str, Any] = {"fetched": False, "products": [], "collections": [], "site_tagline": "", "source_note": ""}
+    unit_pat = re.compile(r"\b(\d+(?:\.\d+)?\s*(?:ml|g|gm|grams|oz|l|kg))\b", re.IGNORECASE)
+    found_sizes: List[str] = []
+    other_options: List[str] = []
+    for v in (variants or []):
+        vt = str(v.get("title") or "").strip()
+        if not vt or vt.lower() == "default title":
+            continue
+        m = unit_pat.search(vt)
+        if m:
+            norm = re.sub(r"\s+", " ", m.group(1)).strip()
+            if norm not in found_sizes:
+                found_sizes.append(norm)
+        else:
+            for part in re.split(r"\s*/\s*", vt):
+                p_clean = part.strip()
+                if p_clean and p_clean not in other_options:
+                    other_options.append(p_clean)
+    if not found_sizes:
+        for txt in (title or "", description or ""):
+            m = unit_pat.search(txt)
+            if m:
+                norm = re.sub(r"\s+", " ", m.group(1)).strip()
+                if norm not in found_sizes:
+                    found_sizes.append(norm)
+                break
+    is_real = len(found_sizes) > 0
+
+    return {
+        "is_real_size": is_real,
+        "size_display": ", ".join(found_sizes[:4]) if is_real else "size unknown",
+        "variant_options": ", ".join(other_options[:5]),
+    }
+
+
+def _clean_complete_sentence(raw_html: str, max_chars: int = 155) -> str:
+    txt = re.sub(r"<[^>]+>", " ", html_lib.unescape(str(raw_html or "")))
+    txt = re.sub(r"\s+", " ", txt).strip()
+    if not txt or len(txt) <= max_chars:
+        return txt
+    clipped = txt[:max_chars]
+    last_end = max(clipped.rfind(". "), clipped.rfind("! "), clipped.rfind("? "))
+    if last_end >= 45:
+        return clipped[: last_end + 1].strip()
+    return clipped.rsplit(" ", 1)[0].strip() + "..."
+
+
+def scan_publish_placeholders(next_post_plan: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Hard pre-publish gate: scans all draft public copy & DM replies for leftover placeholders.
+    Never allow publish when any token ('Standard bottle / size', 'size unknown', '[', 'TBC', '(if offered)') exists.
+    """
+    if not isinstance(next_post_plan, dict):
+        return {"publish_ready": False, "placeholder_count": 1, "blocked_tokens": ["Missing post spec"], "status": "BLOCKED"}
+
+    slides = (next_post_plan.get("carousel_auto_publish_tier") or {}).get("slides") or []
+    dm = (next_post_plan.get("dm_automation_spec") or {}).get("instant_response") or ""
+    stories = next_post_plan.get("story_support_plan") or {}
+    targets = [
+        next_post_plan.get("caption_copy") or "",
+        next_post_plan.get("alt_text_seo") or "",
+        next_post_plan.get("pinned_comment") or "",
+        dm,
+        stories.get("frame_1") or "",
+        stories.get("frame_2") or "",
+        " ".join(f"{s.get('headline', '')} {s.get('visual', '')}" for s in slides),
+    ]
+    combined = "\n".join(str(t) for t in targets)
+    forbidden = [
+        "Standard bottle / size",
+        "size unknown",
+        "[",
+        "TBC",
+        "(if offered)",
+        "__",
+    ]
+    hits = [tok for tok in forbidden if tok.lower() in combined.lower()]
+
+    return {
+        "publish_ready": len(hits) == 0,
+        "placeholder_count": len(hits),
+        "blocked_tokens": hits,
+        "status": "BLOCKED — Placeholders found in draft copy" if hits else "PASS",
+    }
+
+
+def fetch_website_catalog_preview(website_url: str, max_items: int = 6) -> Dict[str, Any]:
+    """
+    Reads the brand's live website (Shopify /products.json + homepage meta/collections)
+    to pre-fill verified SKUs, real ml/g sizes (never faked), ₹ prices, store categories, and clean brand copy.
+    """
+    empty: Dict[str, Any] = {
+        "fetched": False, "products": [], "collections": [], "catalog_categories": [],
+        "is_story_led": False, "uniform_price_flag": False, "uniform_price_value": "",
+        "site_tagline": "", "source_note": "",
+    }
     url = (website_url or "").strip().rstrip("/")
     if not url or not url.startswith("http") or any(x in url.lower() for x in ("example.com", "localhost", "127.0.0.1", "acmeglow")):
         return empty
@@ -459,7 +588,6 @@ def fetch_website_catalog_preview(website_url: str, max_items: int = 5) -> Dict[
 
     try:
         with httpx.Client(timeout=2.2, follow_redirects=True, headers=headers) as client:
-            # 1. Try Shopify /products.json
             try:
                 resp = client.get(f"{url}/products.json?limit=24")
                 if getattr(resp, "status_code", 0) == 200:
@@ -470,11 +598,12 @@ def fetch_website_catalog_preview(website_url: str, max_items: int = 5) -> Dict[
                         title = str(p.get("title") or "").strip()
                         slug = str(p.get("handle") or "").strip()
                         ptype = str(p.get("product_type") or "").strip()
+                        raw_tags = p.get("tags") or []
+                        tags = raw_tags if isinstance(raw_tags, list) else [t.strip() for t in str(raw_tags).split(",") if t.strip()]
                         t_low = f"{title} {slug} {ptype}".lower()
                         if not title or not slug or any(bad in t_low for bad in ("partial payment", "partpayment", "gift wrap", "shipping", "add-on", "addon", "delivery", "test product", "sample fee")):
                             continue
                         variants = p.get("variants") or []
-                        v_labels = [str(v.get("title") or "").strip() for v in variants if str(v.get("title") or "").strip().lower() not in ("", "default title")]
                         num_prices = []
                         for v in variants:
                             try:
@@ -485,24 +614,30 @@ def fetch_website_catalog_preview(website_url: str, max_items: int = 5) -> Dict[
                                 pass
                         if not num_prices:
                             continue
-                        prices = [pt[1] for pt in num_prices]
-                        price_txt = f"₹{prices[0]}"
-                        if len(prices) > 1 and prices[0] != prices[-1]:
-                            price_txt = f"₹{prices[0]} – ₹{prices[-1]}"
-                        body_clean = re.sub(r"<[^>]+>", " ", html_lib.unescape(str(p.get("body_html") or "")))
-                        body_clean = re.sub(r"\s+", " ", body_clean).strip()[:160]
+                        num_prices_sorted = sorted(num_prices, key=lambda x: x[0])
+                        min_p_str = num_prices_sorted[0][1]
+                        max_p_str = num_prices_sorted[-1][1]
+                        price_txt = f"₹{min_p_str}" if min_p_str == max_p_str else f"₹{min_p_str} – ₹{max_p_str}"
+                        brand_copy = _clean_complete_sentence(p.get("body_html") or "")
+                        size_info = _extract_real_size_info(title, variants, p.get("body_html") or "")
+                        store_cat = _classify_store_product(title, ptype, tags, brand_copy)
+                        is_sampler = store_cat == "Sampler / Discovery Kit"
                         products.append({
                             "title": title,
                             "url": f"{url}/products/{slug}",
-                            "variants": ", ".join(v_labels[:4]) or "Standard bottle / size",
+                            "size_display": size_info["size_display"],
+                            "is_real_size": size_info["is_real_size"],
+                            "variant_options": size_info["variant_options"],
                             "price": price_txt,
-                            "product_type": ptype,
-                            "description": body_clean,
+                            "min_price": min_p_str,
+                            "product_type": ptype or store_cat,
+                            "catalog_category": store_cat,
+                            "is_explicit_sampler": is_sampler,
+                            "brand_copy": brand_copy,
                         })
             except Exception:
                 pass
 
-            # 2. Fetch homepage meta description + verified /collections/ links
             try:
                 home_resp = client.get(url)
                 if getattr(home_resp, "status_code", 0) == 200 and isinstance(getattr(home_resp, "text", ""), str):
@@ -511,7 +646,7 @@ def fetch_website_catalog_preview(website_url: str, max_items: int = 5) -> Dict[
                     if not m_desc:
                         m_desc = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+name=["\']description["\']', page_html, re.I)
                     if m_desc:
-                        site_tagline = re.sub(r"\s+", " ", html_lib.unescape(m_desc.group(1))).strip()[:200]
+                        site_tagline = _clean_complete_sentence(m_desc.group(1), max_chars=200)
                     for col_m in re.findall(r'href=["\']([^"\']*?/collections/[a-zA-Z0-9_-]+)["\']', page_html, re.I):
                         full_col = urljoin(url + "/", col_m)
                         if full_col not in collections and "all" not in full_col.split("/")[-1].lower():
@@ -524,27 +659,43 @@ def fetch_website_catalog_preview(website_url: str, max_items: int = 5) -> Dict[
     if not products and not collections and not site_tagline:
         return empty
 
+    cat_list = list(dict.fromkeys(p["catalog_category"] for p in products if p.get("catalog_category")))
+    price_counts: Dict[str, int] = {}
+    for p in products:
+        mp = p.get("min_price") or ""
+        if mp:
+            price_counts[mp] = price_counts.get(mp, 0) + 1
+    repeated_price = next((k for k, cnt in price_counts.items() if cnt >= 2), "")
+    story_cnt = sum(1 for p in products if len(p.get("brand_copy") or "") >= 55)
+    is_story_led = story_cnt >= 2 or (story_cnt == 1 and len(products) == 1)
+
+
     return {
         "fetched": bool(products or collections),
         "products": products[:max_items],
         "collections": collections[:5],
+        "catalog_categories": cat_list,
+        "is_story_led": is_story_led,
+        "uniform_price_flag": bool(repeated_price),
+        "uniform_price_value": f"₹{repeated_price}" if repeated_price else "",
         "site_tagline": site_tagline,
-        "source_note": f"Pre-filled from live website ({urlparse(url).netloc}); verify stock & claims before publishing.",
+        "source_note": f"Pre-filled from live website ({urlparse(url).netloc}); verify sizes, prices & claims before publishing.",
     }
 
 
 def _deterministic_peer_seed(handle: str) -> Dict[str, Any]:
-    """Deterministic collision-resistant per-handle variation so unknown handles never clone identical metrics."""
+    """Deterministic collision-resistant per-handle variation across 60+ distinct bands."""
     clean = _clean_handle_key(handle) or "brand"
     digest = hashlib.sha256(clean.encode("utf-8")).digest()
     h0 = int.from_bytes(digest[0:4], "big")
     h1 = int.from_bytes(digest[4:8], "big")
-    fol_bands = [24000, 38000, 52000, 68000, 84000, 118000, 142000]
-    er_scales = [0.76, 0.88, 0.96, 1.08, 1.19, 1.28, 0.82]
+    followers = 18000 + (h0 % 95) * 2500
+    er_scale = round(0.72 + (h1 % 55) * 0.012, 3)
     fmt_bias = "REELS" if (h0 % 2 == 0) else "CAROUSEL_ALBUM"
+
     return {
-        "followers": fol_bands[h0 % len(fol_bands)],
-        "er_scale": er_scales[h1 % len(er_scales)],
+        "followers": followers,
+        "er_scale": er_scale,
         "fmt_bias": fmt_bias,
         "variant": h0 % 3,
     }
@@ -646,7 +797,7 @@ def resolve_brand_profile(
             "typical_followers": peer_seed["followers"],
             "typical_er_pct": round(4.4 * peer_seed["er_scale"], 2),
             "typical_save_rate_pct": round(1.8 * peer_seed["er_scale"], 2),
-            "biography": f"{inferred_name}. Fine fragrances & discovery sets crafted for everyday signature wear. Verify official bio & link ↓",
+            "biography": f"{inferred_name}. Fragrance & lifestyle brand — verify official tagline, catalog & collection link ↓",
             "icp_name": "Urban Scent Explorers & Gift Buyers",
             "icp_desc": "Consumers 22–42 exploring signature fragrances, layering combos & discovery sets.",
             "core_pillars": ("Scent Note Explainers", "Layering Guides", "Occasion Picks", "Timed Wear-Tests", "Discovery & Gifting"),
@@ -710,6 +861,7 @@ def resolve_brand_profile(
         }
 
     # General D2C Default
+
     return {
         "handle": base_clean,
         "brand_name": inferred_name,
@@ -1221,20 +1373,20 @@ def generate_tailored_posts_dataset(
         ]
     elif gen_type == "generate_fragrance_posts":
         seed = _deterministic_peer_seed(handle)
-        esc = seed["er_scale"]
+        esc = round(float(brand_profile.get("typical_er_pct") or (4.4 * seed["er_scale"])) / 5.2, 3)
         b_tag = re.sub(r"[^a-z0-9]", "", brand.lower()) or "fragrance"
         kw_post = f"{_brand_keyword_prefix(handle, brand)}SCENT"
-        is_reel_top = seed["fmt_bias"] == "REELS"
+        is_reel_top = str(brand_profile.get("best_format") or seed["fmt_bias"]).lower().startswith("reel")
         feed_specs = [
             {
                 "id": f"{handle}_p1",
                 "caption": (
-                    f"How to Read a Scent Pyramid Before You Blind-Buy ({brand} Note Guide).\n\n"
-                    f"• Top notes open in the first 15 minutes (bright citrus / spice)\n"
-                    f"• Heart notes settle after 30–60 minutes\n"
-                    f"• Base notes linger longest on pulse points & cotton\n\n"
-                    f"Save this guide before picking your next bottle. Comment '{kw_post}' for our discovery set checklist. "
-                    f"#{b_tag} #scentnotes #finefragrance #fragranceguide"
+                    f"How to Read a Scent Pyramid Before Buying Online ({brand} Note Guide).\n\n"
+                    f"• Top notes open first (bright / crisp opening)\n"
+                    f"• Heart notes settle next\n"
+                    f"• Base notes linger longest\n\n"
+                    f"Save this guide before picking your next scent. Comment '{kw_post}' for our category guide. "
+                    f"#{b_tag} #scentnotes #fragranceguide"
                 ),
                 "media_type": "CAROUSEL_ALBUM",
                 "likes": int(followers * (0.036 if is_reel_top else 0.044) * esc),
@@ -1249,8 +1401,8 @@ def generate_tailored_posts_dataset(
             {
                 "id": f"{handle}_p2",
                 "caption": (
-                    f"Morning-to-Evening Fragrance Wear Check: Testing spray placement on skin vs fabric in humid weather.\n\n"
-                    f"Which occasion scent do you reach for daily: Woody-Amber or Fresh-Citrus? #{b_tag} #scentlayering #wearcheck"
+                    f"Morning-to-Evening Fragrance Wear Check: Testing spray placement on skin vs clothes in humid weather.\n\n"
+                    f"Which profile suits your daily routine: Warm Woody or Crisp Citrus? #{b_tag} #wearcheck"
                 ),
                 "media_type": "REELS",
                 "likes": int(followers * (0.048 if is_reel_top else 0.035) * esc),
@@ -1265,9 +1417,9 @@ def generate_tailored_posts_dataset(
             {
                 "id": f"{handle}_p3",
                 "caption": (
-                    f"2-Scent Layering Pairings: Combining warm botanical base notes with crisp daytime citrus.\n\n"
-                    f"Save this pairing card to test with a discovery kit before committing to full-size bottles. "
-                    f"#{b_tag} #scentlayering #discoveryset #indianperfumery"
+                    f"2-Scent Layering Pairings: Combining warm base notes with crisp daytime citrus.\n\n"
+                    f"Save this pairing card to compare scent families before ordering. "
+                    f"#{b_tag} #scentlayering #indianperfumery"
                 ),
                 "media_type": "CAROUSEL_ALBUM",
                 "likes": int(followers * 0.034 * esc),
@@ -1282,8 +1434,8 @@ def generate_tailored_posts_dataset(
             {
                 "id": f"{handle}_p4",
                 "caption": (
-                    f"Botanical extraction & flacon bottle detail at {website.replace('https://', '')}.\n\n"
-                    f"Explore the full range online. #{b_tag} #finefragrance #craftsmanship"
+                    f"Story-led packaging & everyday mood frame at {website.replace('https://', '')}.\n\n"
+                    f"Explore the full range online. #{b_tag} #fragrance #packaging"
                 ),
                 "media_type": "IMAGE",
                 "likes": int(followers * 0.016 * esc),
@@ -1299,7 +1451,7 @@ def generate_tailored_posts_dataset(
         story_specs = [
             {
                 "id": f"{handle}_s1",
-                "caption": f"Poll: Start with a 2ml Discovery Set or go straight to a 50ml bottle? Vote + DM '{kw_post}' for our discovery guide.",
+                "caption": f"Poll Template: Looking for an everyday signature scent or a gift pack? Vote + DM '{kw_post}' for guidance.",
                 "reach": int(followers * 0.11),
                 "replies": max(4, int(followers * 0.0006)),
                 "taps_forward": int(followers * 0.045),
@@ -1804,7 +1956,7 @@ def build_cmo_performance_intelligence(
                 "on_screen_text": "SAVE THIS + COMMENT 'RARELINEN'"
             },
         ]
-        _total_words = sum(len(re.findall(r"[A-Za-z0-9'’-]+", s["audio_script"])) for s in _reel_storyboard)
+        _total_words = sum(len(s["audio_script"].split()) for s in _reel_storyboard)
         _total_sec = sum(s["duration_sec"] for s in _reel_storyboard)
         _wps = round(_total_words / max(1, _total_sec), 2)
         _over_paced = [s["scene"] for s in _reel_storyboard if (len(re.findall(r"[A-Za-z0-9'’-]+", s["audio_script"])) / max(1, s["duration_sec"])) > 2.8]
@@ -2138,34 +2290,64 @@ def build_cmo_performance_intelligence(
         bot_type = _friendly_format_label(_bottom_post.get("media_type") or "IMAGE")
         bot_pct = float(_bottom_post.get("engagement_rate_pct") or 0)
 
-        hero_web = web_products[0] if web_products else None
-        trial_web = next(
-            (p for p in web_products if any(k in p["title"].lower() for k in ("discovery", "sample", "set", "kit", "vial", "mini"))),
-            None,
-        )
-        hero_sku_label = f"{hero_web['title']} ({hero_web['variants']}, {hero_web['price']})" if hero_web else "[Hero SKU needed: Name, ml & verified ₹ price]"
-        hero_url_val = hero_web["url"] if hero_web else "[URL needed — confirm direct hero SKU link]"
-        trial_sku_label = (
-            f"{trial_web['title']} ({trial_web['variants']}, {trial_web['price']})"
-            if trial_web
-            else "[If sampler/discovery kit exists: confirm kit name, vial count/ml & ₹ price]"
-        )
-        trial_url_val = trial_web["url"] if trial_web else "[URL needed if a sampler/discovery set is offered]"
+        hero_web = next((p for p in web_products if p.get("catalog_category") == "Perfume"), web_products[0] if web_products else None)
+        trial_web = next((p for p in web_products if p.get("is_explicit_sampler")), None)
+        ambiguous_set_web = next((p for p in web_products if p.get("catalog_category") == "Gift Box / Set"), None)
+        detected_cats = web_cat.get("catalog_categories") or []
+        detected_cats_str = ", ".join(detected_cats) if detected_cats else "Fragrance SKUs"
+        is_story_led = bool(web_cat.get("is_story_led"))
+        uniform_price_val = web_cat.get("uniform_price_value") or ""
+
+        if hero_web:
+            hero_sku_label = f"{hero_web['title']} — {hero_web['size_display']}, {hero_web['price']}"
+            hero_url_val = hero_web["url"]
+        else:
+            hero_sku_label = "[Hero SKU needed: Name, ml/g & verified ₹ price]"
+            hero_url_val = "[URL needed — confirm direct hero SKU link]"
+
+        if trial_web:
+            trial_sku_label = f"{trial_web['title']} — {trial_web['size_display']}, {trial_web['price']}"
+            trial_url_val = trial_web["url"]
+        else:
+            trial_sku_label = "[Confirm if sampler / trial kit exists — if yes, add name, ml & ₹ price]"
+            trial_url_val = "[URL needed if sampler kit offered]"
+
         verified_col_url = web_collections[0] if web_collections else f"[URL needed — confirm collection/bestseller page on {site} rather than homepage root]"
         peer_str = ", ".join(_bench_peers) if _bench_peers else "@isakfragrances, @boondfragrances, @nasoprofumi, @neeshperfumes"
         calendar_guardrails_note = (
-            f"All rows stay BLOCKED until @{handle} SKU names, ml volumes, ₹ prices & scent/IFRA claims are entered • "
+            f"All rows stay BLOCKED until @{handle} confirms sizes/ml, remaining prices & owner-only claims • "
             f"Cadence fits ~3 feed posts/wk + supporting Stories • Bio keyword '{bio_kw}' is separate from post keyword '{post_kw}'."
         )
 
+        size_q = (
+            f"What ml/g size is {hero_web['title']}? Confirm concentration (EDP/Extrait/Attar)."
+            if hero_web and not hero_web["is_real_size"]
+            else "Confirm hero SKU name, concentration & bottle ml/g."
+        )
+        price_q = (
+            f"Site lists {uniform_price_val} across multiple items — is this a full-bottle price or starting tier?"
+            if uniform_price_val
+            else "Confirm exact verified ₹ price & ₹/ml."
+        )
+        set_q = (
+            f"Is {ambiguous_set_web['title']} a trial sampler kit, a multi-scent pack, or candles? State exact ml/g."
+            if ambiguous_set_web
+            else "State whether a discovery/sampler kit exists (skip if full bottles only)."
+        )
+        mix_q = (
+            f"Store catalog includes {detected_cats_str}. Confirm which category leads Post #1."
+            if len(detected_cats) > 1
+            else "Confirm hero SKU URL is live & in stock."
+        )
+
         owner_intake_form = [
-            {"field": "1. Hero Fragrance SKU & ml", "status": "Pre-filled from site (Verify)" if hero_web else "Needs Input", "value": hero_sku_label, "owner_check": "Confirm focus SKU, concentration (if EDP/Extrait/Attar) & ml"},
-            {"field": "2. Verified ₹ Price & ₹/ml", "status": "Pre-filled from site (Verify)" if hero_web else "Needs Input", "value": hero_web["price"] if hero_web else "[Enter exact ₹ price & bottle ml]", "owner_check": "Re-verify live price before publishing"},
-            {"field": "3. Direct Hero Product URL", "status": "Pre-filled from site (Verify)" if hero_web else "Needs Input", "value": hero_url_val, "owner_check": "Must point to a live SKU page"},
-            {"field": "4. Sampler / Discovery Option (If Offered)", "status": "Pre-filled from site (Verify)" if trial_web else "Conditional — Confirm", "value": trial_sku_label, "owner_check": "State whether a trial kit exists; skip if full bottles only"},
-            {"field": "5. Collection / Bio Link URL", "status": "Pre-filled from site (Verify)" if web_collections else "Needs Input", "value": verified_col_url, "owner_check": "Replace homepage root in IG bio"},
-            {"field": "6. Top / Heart / Base Notes Sign-off", "status": "Owner Only (Not on site)" if hero_web else "Needs Input", "value": "[List exact Top, Heart & Base notes]", "owner_check": "Perfumer/brand sign-off required"},
-            {"field": "7. Honest Wear-Test Hours & IFRA Docs", "status": "Owner Only (Not on site)", "value": "[Real stated hours on skin vs fabric + IFRA/allergen confirmation]", "owner_check": "Required before any longevity or safety copy"},
+            {"field": "1. Hero SKU & Size (ml/g)", "status": "Needs Size" if (hero_web and not hero_web["is_real_size"]) else ("Pre-filled (Verify)" if hero_web else "Needs Input"), "value": hero_sku_label, "owner_check": size_q},
+            {"field": "2. Price Check (₹)", "status": "Verify Base Tier" if uniform_price_val else ("Pre-filled (Verify)" if hero_web else "Needs Input"), "value": hero_web["price"] if hero_web else "[Enter verified ₹ price]", "owner_check": price_q},
+            {"field": "3. Hero URL & Product Mix", "status": "Pre-filled (Verify)" if hero_web else "Needs Input", "value": hero_url_val, "owner_check": mix_q},
+            {"field": "4. Set / Sampler Clarification", "status": "Pre-filled (Verify)" if trial_web else "Owner Clarification Needed", "value": f"{ambiguous_set_web['title']} ({ambiguous_set_web['price']})" if ambiguous_set_web else trial_sku_label, "owner_check": set_q},
+            {"field": "5. Collection / Bio Link URL", "status": "Pre-filled (Verify)" if web_collections else "Needs Input", "value": verified_col_url, "owner_check": "Replace homepage root in IG bio"},
+            {"field": "6. Top / Heart / Base Notes", "status": "Owner Sign-off Needed", "value": "[List exact Top, Heart & Base notes]", "owner_check": "Confirm notes cleanly (story copy alone does not guarantee full pyramid)"},
+            {"field": "7. Wear Hours & IFRA Safety", "status": "Owner Only (Not on site)", "value": "[Real tested wear hours skin vs clothes + IFRA / allergen confirmation]", "owner_check": "Required before any longevity or safety copy"},
         ]
 
         keyword_intel = {
@@ -2194,18 +2376,20 @@ def build_cmo_performance_intelligence(
         catalog_rows_frag = (
             [
                 {
-                    "category": wp.get("product_type") or "Fragrance SKU (Pre-filled)",
+                    "category": wp["catalog_category"],
                     "price_range": wp["price"],
                     "hero_sku": wp["title"],
                     "product_url": wp["url"],
                     "scent_family": "[Needs Top / Heart / Base notes sign-off]",
-                    "volumes": wp["variants"],
+                    "volumes": wp["size_display"],
+                    "variant_options": wp.get("variant_options") or "",
+                    "brand_copy": wp.get("brand_copy") or "",
                     "fiber_and_origin": "Verify exact concentration %, batch origin & IFRA/allergen sheet",
-                    "care_instructions": wp.get("description") or "Cool dark storage away from humidity & sunlight",
-                    "stock_status": "Pre-filled from website (Verify stock & claims)",
+                    "care_instructions": "Confirm product storage / burn / care instructions",
+                    "stock_status": "Pre-filled from website (Verify size, price & stock)",
                     "price_verified_date": "Site read today (Confirm before publish)",
                 }
-                for wp in web_products[:4]
+                for wp in web_products[:5]
             ]
             if web_products
             else [
@@ -2289,7 +2473,7 @@ def build_cmo_performance_intelligence(
             {"scene": 4, "timecode": "0:13 - 0:19", "duration_sec": 6, "visual_action": "Timestamped pulse-point check-in card showing stated test hours ([Verified Range TBC]).", "audio_script": "Check honest wear hours across warm outdoor weather and AC offices.", "on_screen_text": "HONEST WEAR CHECK-IN"},
             {"scene": 5, "timecode": "0:19 - 0:25", "duration_sec": 6, "visual_action": "Hold verified bottle summary card + prompt DM keyword.", "audio_script": f"Comment {post_kw} for verified product links and bottle pricing.", "on_screen_text": f"COMMENT '{post_kw}' FOR LINKS"},
         ]
-        _total_words = sum(len(re.findall(r"[A-Za-z0-9'’-]+", s["audio_script"])) for s in _reel_storyboard)
+        _total_words = sum(len(s["audio_script"].split()) for s in _reel_storyboard)
         _total_sec = sum(s["duration_sec"] for s in _reel_storyboard)
         _wps = round(_total_words / max(1, _total_sec), 2)
 
@@ -2330,9 +2514,9 @@ def build_cmo_performance_intelligence(
 
         tagline_display = web_tagline if web_tagline else "[Verify official brand tagline, positioning & story]"
         brand_positioning = {
-            "current_perception": f"{b_name} (@{handle}) — {tagline_display}",
+            "current_perception": f"{b_name} (@{handle}) — Catalog spans {detected_cats_str}. {tagline_display}",
             "competitor_landscape": f"Benchmarked peers (simulated templates — verify live): {peer_str}.",
-            "brand_white_space": "Proof-First Scent Clarity: Transparent notes, real weather wear guidance & clear sizing/pricing without exaggerated claims.",
+            "brand_white_space": "Narrative Scent Navigation: Pairing story-led occasions with clear verified notes, sizing & honest wear logs." if is_story_led else "Proof-First Scent Clarity: Transparent notes, real weather wear guidance & clear sizing/pricing without exaggerated claims.",
             "monopoly_wedge": "Capture verified 48h baseline post metrics after catalog & claims sign-off before locking growth targets.",
         }
 
@@ -2372,10 +2556,14 @@ def build_cmo_performance_intelligence(
         ]
 
         brand_voice = {
-            "tone_words": ["Clear", "Sensory", "Honest", "Zero hype"],
-            "language_policy": "Plain English pairing verified scent notes & real specs without unproven superlatives.",
+            "tone_words": (["Narrative", "Warm", "Sensory", "Honest specs"] if is_story_led else ["Clear", "Sensory", "Honest", "Zero hype"]),
+            "language_policy": (
+                "Website copy reads story-led — open Slide 1 / captions with the narrative moment/scene, then follow immediately with verified notes, size & ₹ price."
+                if is_story_led
+                else "Plain English pairing verified scent notes & real specs without unproven superlatives."
+            ),
             "emoji_rule": "At most 1–2 functional icons (e.g. 📍 or 🔗); never spam hype emojis.",
-            "good_caption_example": f"[DRAFT — Verify Notes, Wear Hours & Stock First]\n{hero_sku_label}\n1. Top / Heart / Base notes: [Confirm exact note progression]\n2. Tested wear: [Confirm stated skin vs fabric hours]\n3. Trial option: {trial_sku_label}\nComment '{post_kw}' for verified direct links.",
+            "good_caption_example": f"[DRAFT — Verify Notes, Size/ml & Wear Hours First]\n[Open with story scene if brand-matched] {hero_sku_label}\n1. Top / Heart / Base notes: [Confirm exact note progression]\n2. Tested wear: [Confirm stated skin vs clothes hours]\n3. Next option: {trial_sku_label}\nComment '{post_kw}' for verified direct links.",
             "bad_caption_example": "OMG BEAST MODE PERFUME!! Unbeatable all-day beast mode guaranteed!! Tap link in bio for VIP perks!!",
         }
 
@@ -2424,13 +2612,13 @@ def build_cmo_performance_intelligence(
             "selected_episode": "The Scent Pyramid — Draft Template (Blocked Until Remaining Intake Rows Signed Off)",
             "title": "[Blocked Template] Before You Blind-Buy: Scent Notes & Honest Wear Check",
             "owner_card": {
-                "post_this": f"HOLD / DO NOT QUEUE YET: 5-Slide Scent Notes Carousel template for @{handle} ({hero_sku_label}; Comment '{post_kw}').",
-                "why": f"Simulated fragrance sample puts {top_type} ahead ({top_pct:.2f}% interacted / {top_save:.2f}% saves vs {bot_pct:.2f}% {bot_type}) while answering buyers' #1 blind-buy question: exact notes and real wear hours.",
+                "post_this": f"HOLD / DO NOT PUBLISH: 5-Slide Carousel template for @{handle} featuring {hero_web['title'] if hero_web else 'Hero SKU'} — Comment '{post_kw}'.",
+                "why": f"Simulated fragrance sample puts {top_type} ahead ({top_pct:.2f}% interacted / {top_save:.2f}% saves vs {bot_pct:.2f}% {bot_type}) while answering buyers' #1 online worry: exact notes and real wear hours.",
                 "expected_result": "Once unlocked and posted, log your first 48h baseline (saves, DM replies & verified product clicks) across 2–3 real posts before setting numeric targets.",
                 "what_we_need_from_you": _missing_short,
             },
             "owner_intake_form": owner_intake_form,
-            "product_tags": f"Tag {hero_sku_label} ({hero_url_val}) once verified before publish",
+            "product_tags": f"Tag {hero_sku_label} — {hero_url_val} once size & stock verify before publish",
             "goal_metric": "Locked pending intake sign-off — once live, capture first 48h baseline for saves, DMs & clicks.",
             "why_this_post": "Structured note breakdowns + verified concentration & wear logs address online blind-buy hesitation cleanly without unverified claims.",
             "target_segment": "First-Time Skeptical Shoppers & Gift Buyers",
@@ -2608,29 +2796,36 @@ def build_cmo_performance_intelligence(
         }
 
         if hero_web:
-            hero_sku_ph = f"{hero_web['title']} ({hero_web['variants']}, {hero_web['price']})"
+            hero_sku_ph = f"{hero_web['title']} — {hero_web['size_display']}, {hero_web['price']}"
+        size_q_else = (
+            f"What pack size / ml / g is {hero_web['title']}?"
+            if hero_web and not hero_web["is_real_size"]
+            else "Confirm flagship SKU, size/variant & live price"
+        )
         owner_intake_form_else = [
-            {"field": "1. Hero Product SKU & Variants", "status": "Pre-filled from site (Verify)" if hero_web else "Needs Input", "value": hero_sku_ph, "owner_check": "Confirm flagship SKU & live price"},
-            {"field": "2. Direct Product URL", "status": "Pre-filled from site (Verify)" if hero_web else "Needs Input", "value": hero_sku_url, "owner_check": "Confirm working product link"},
-            {"field": "3. Entry / Bundle SKU (If Offered)", "status": "Conditional — Confirm", "value": entry_sku_ph, "owner_check": "Confirm starter kit or bundle details if available"},
-            {"field": "4. Collection / Bio Link URL", "status": "Pre-filled from site (Verify)" if web_collections else "Needs Input", "value": verified_col_url, "owner_check": "Replace homepage root in IG bio"},
-            {"field": "5. Verified Claims, Materials & Care/Policies", "status": "Owner Only (Not on site)" if hero_web else "Needs Input", "value": "[Confirm specs, ingredients/material %, testing proof & return SLA]", "owner_check": "Required before queuing copy"},
+            {"field": "1. Hero Product & Size", "status": "Needs Size" if (hero_web and not hero_web["is_real_size"]) else ("Pre-filled (Verify)" if hero_web else "Needs Input"), "value": hero_sku_ph, "owner_check": size_q_else},
+            {"field": "2. Verified Product URL", "status": "Pre-filled (Verify)" if hero_web else "Needs Input", "value": hero_sku_url, "owner_check": "Confirm working product link"},
+            {"field": "3. Entry / Trial SKU", "status": "Conditional — Confirm", "value": entry_sku_ph, "owner_check": "Confirm if a starter or trial pack exists"},
+            {"field": "4. Collection / Bio Link URL", "status": "Pre-filled (Verify)" if web_collections else "Needs Input", "value": verified_col_url, "owner_check": "Replace homepage root in IG bio"},
+            {"field": "5. Claims, Specs & Policies", "status": "Owner Only (Not on site)" if hero_web else "Needs Input", "value": "[Confirm specs, ingredients/material %, testing proof & return SLA]", "owner_check": "Required before queuing copy"},
         ]
 
         _catalog_else = (
             [
                 {
-                    "category": wp.get("product_type") or cat_label,
+                    "category": wp["catalog_category"],
                     "price_range": wp["price"],
                     "hero_sku": wp["title"],
                     "product_url": wp["url"],
-                    "variants": wp["variants"],
+                    "variants": wp["size_display"],
+                    "variant_options": wp.get("variant_options") or "",
+                    "brand_copy": wp.get("brand_copy") or "",
                     "fiber_and_origin": "Verify material / ingredients & QA certs",
-                    "care_instructions": wp.get("description") or "Confirm care / usage notes",
-                    "stock_status": "Pre-filled from website (Verify stock)",
+                    "care_instructions": "Confirm care / usage guidance",
+                    "stock_status": "Pre-filled from website (Verify size & stock)",
                     "price_verified_date": "Site read today (Confirm before publish)",
                 }
-                for wp in web_products[:3]
+                for wp in web_products[:4]
             ]
             if web_products
             else [
@@ -2639,7 +2834,9 @@ def build_cmo_performance_intelligence(
                     "price_range": "Needs input (Verified ₹)",
                     "hero_sku": hero_sku_ph,
                     "product_url": "[URL needed]",
-                    "variants": "Variants / sizes TBC",
+                    "variants": "size unknown — confirm ml / sizes",
+                    "variant_options": "",
+                    "brand_copy": "",
                     "fiber_and_origin": "Verified material / ingredients / QA cert required",
                     "care_instructions": "Verified care / usage guidance required",
                     "stock_status": "Blocked — Needs Catalog Input",
@@ -2690,7 +2887,7 @@ def build_cmo_performance_intelligence(
             {"scene": 4, "timecode": "0:15 - 0:22", "duration_sec": 7, "visual_action": "Variant, sizing, or care summary graphic next to the product.", "audio_script": "Check three: match your variant and verified ₹ price before checkout.", "on_screen_text": "3. VARIANT & PRICE GUIDE"},
             {"scene": 5, "timecode": "0:22 - 0:27", "duration_sec": 5, "visual_action": "Hold summary card + post-specific DM trigger.", "audio_script": f"Comment {post_kw} once links are confirmed.", "on_screen_text": f"COMMENT '{post_kw}'"},
         ]
-        _total_words = sum(len(re.findall(r"[A-Za-z0-9'’-]+", s["audio_script"])) for s in _reel_storyboard)
+        _total_words = sum(len(s["audio_script"].split()) for s in _reel_storyboard)
         _total_sec = sum(s["duration_sec"] for s in _reel_storyboard)
         _wps = round(_total_words / max(1, _total_sec), 2)
 
@@ -2893,6 +3090,19 @@ def build_cmo_performance_intelligence(
             "target_roas": "Compute your margin break-even return floor before launching any ad",
             "fatigue_threshold": "Stop if return sits below break-even floor or frequency exceeds 2.2",
         }
+
+    _ph_scan = scan_publish_placeholders(next_post_plan)
+    next_post_plan["publish_placeholder_scan"] = _ph_scan
+    if not is_curated_rr and isinstance(next_post_plan.get("pre_flight_gates"), list):
+        next_post_plan["pre_flight_gates"].append({
+            "gate": "5. Pre-Publish Placeholder Scan",
+            "status": _ph_scan["status"],
+            "detail": (
+                f"Blocked until draft tokens removed: {', '.join(_ph_scan['blocked_tokens'])}"
+                if not _ph_scan["publish_ready"]
+                else "Clean — zero unedited placeholders detected in draft slides, caption or DM."
+            ),
+        })
 
     return {
         "data_sufficiency": data_sufficiency,

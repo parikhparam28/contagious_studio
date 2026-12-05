@@ -1928,6 +1928,12 @@ class InstagramAuditAgent:
         cmo_serialized = json.dumps(cmo, ensure_ascii=False)
         if re.search(r"\bSTORIES\b", cmo_serialized):
             issues.append("Raw API token 'STORIES' exposed in CMO intelligence copy")
+        if "standard bottle / size" in serialized:
+            issues.append("Generic size placeholder 'Standard bottle / size' must not be emitted")
+        nxt = cmo.get("suggestive_next_post_plan") or {}
+        nxt_scan = (cmo.get("publish_placeholder_scan") or nxt.get("publish_placeholder_scan") or {})
+        if nxt_scan.get("publish_ready") and nxt_scan.get("placeholder_count", 0) > 0:
+            issues.append("Placeholder scan marked publish_ready despite unedited tokens")
 
         gate_passed = bool((cmo.get("data_sufficiency") or {}).get("gate_passed"))
         if not gate_passed:
@@ -1948,7 +1954,6 @@ class InstagramAuditAgent:
         if own_clean and own_clean in peer_handles:
             issues.append(f"Self-comparison detected in competitor benchmark: @{own_clean}")
 
-        nxt = cmo.get("suggestive_next_post_plan") or {}
         if not nxt.get("owner_card") or not nxt.get("product_featured"):
             issues.append("Missing core deliverable Section 1/2 (owner_card or product_featured)")
 

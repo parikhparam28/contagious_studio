@@ -1256,9 +1256,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const specs = [
         c.scent_family ? `Scent Family: ${c.scent_family}` : (c.colors ? `Colors: ${c.colors}` : ""),
         c.volumes ? `Volumes: ${c.volumes}` : (c.variants ? `Variants: ${c.variants}` : (c.sizes ? `Sizes: ${c.sizes}` : "")),
+        c.variant_options ? `Options: ${c.variant_options}` : "",
         c.care_instructions ? `Care: ${c.care_instructions}` : "",
       ].filter(Boolean).join(" • ");
-      return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div style="font-size:10.5px;color:#475569;margin-top:2px;">${escapeHtml(specs)}</div>` : ""}</td><td>${escapeHtml(c.fiber_and_origin || "-")}</td><td><strong>${escapeHtml(c.price_range)}</strong><div style="font-size:10.5px;color:#64748b;">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • Checked: ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
+      const copyLine = c.brand_copy ? `<div style="font-size:10px;color:#334155;margin-top:2px;"><strong>Brand Copy:</strong> ${escapeHtml(c.brand_copy)}</div>` : "";
+      return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div style="font-size:10.5px;color:#475569;margin-top:2px;">${escapeHtml(specs)}</div>` : ""}${copyLine}</td><td>${escapeHtml(c.fiber_and_origin || "-")}</td><td><strong>${escapeHtml(c.price_range)}</strong><div style="font-size:10.5px;color:#64748b;">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • Checked: ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
     }).join("");
 
     const claimsRows = (prod.claims_and_services_register || []).map((r) =>
@@ -1423,13 +1425,13 @@ document.addEventListener("DOMContentLoaded", () => {
     margin-bottom: 10px;
   }
   .card-title { font-size: 13.5px; font-weight: 700; margin: 0 0 7px 0; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 8px; break-after: avoid; page-break-after: avoid; }
-  table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin: 6px 0; font-size: 11.5px; }
-  th { background: #f1f5f9; color: #334155; font-weight: 700; text-transform: uppercase; font-size: 10px; padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-  td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; overflow-wrap: break-word; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; border: 1px solid var(--border); margin: 6px 0; font-size: 11px; }
+  th { background: #f1f5f9; color: #334155; font-weight: 700; text-transform: uppercase; font-size: 9.5px; padding: 5px 7px; text-align: left; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  td { padding: 5px 7px; border-bottom: 1px solid #e2e8f0; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
   tr { break-inside: avoid; page-break-inside: avoid; }
   tr:last-child td { border-bottom: none; }
   thead { display: table-header-group; }
-  .badge { display: inline-block; padding: 2px 7px; border-radius: 9999px; font-size: 10px; font-weight: 600; white-space: nowrap; break-inside: avoid; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 9999px; font-size: 9.5px; font-weight: 600; white-space: normal; line-height: 1.25; break-inside: avoid; }
   .badge-winner { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
   .badge-high { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
   .badge-solid { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
@@ -1514,8 +1516,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ${intakeRowsPrint ? `
     <div style="margin-top:8px;">
       <div style="font-weight:700;font-size:11px;margin-bottom:3px;">Quick Owner Intake Form (One Row Per Field — Unblock Scheduling)</div>
-      <table>
-        <thead><tr><th style="width:22%;">Field</th><th style="width:18%;">Status</th><th style="width:34%;">Pre-Filled / Needed</th><th style="width:26%;">Owner Check</th></tr></thead>
+      <table class="intake-table">
+        <thead><tr><th style="width:20%;">Field</th><th style="width:16%;">Status</th><th style="width:36%;">Website / Input Value</th><th style="width:28%;">Question For Owner</th></tr></thead>
         <tbody>${intakeRowsPrint}</tbody>
       </table>
     </div>` : ""}
@@ -2124,9 +2126,11 @@ function renderInstagramReport(audit) {
     const specs = [
       c.scent_family ? `Scent Family: ${c.scent_family}` : (c.colors ? `Colors: ${c.colors}` : ""),
       c.volumes ? `Volumes: ${c.volumes}` : (c.variants ? `Variants: ${c.variants}` : (c.sizes ? `Sizes: ${c.sizes}` : "")),
+      c.variant_options ? `Options: ${c.variant_options}` : "",
       c.care_instructions ? `Care: ${c.care_instructions}` : "",
     ].filter(Boolean).join(" • ");
-    return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div class="muted-xs" style="margin-top:2px;">${escapeHtml(specs)}</div>` : ""}</td><td><span class="muted-xs">${escapeHtml(c.fiber_and_origin || "-")}</span></td><td><strong>${escapeHtml(c.price_range)}</strong><div class="muted-xs">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
+    const copyUi = c.brand_copy ? `<div class="muted-xs" style="margin-top:2px;"><strong>Brand Copy:</strong> ${escapeHtml(c.brand_copy)}</div>` : "";
+    return `<tr><td><strong>${escapeHtml(c.category)}</strong></td><td>${skuHtml}${specs ? `<div class="muted-xs" style="margin-top:2px;">${escapeHtml(specs)}</div>` : ""}${copyUi}</td><td><span class="muted-xs">${escapeHtml(c.fiber_and_origin || "-")}</span></td><td><strong>${escapeHtml(c.price_range)}</strong><div class="muted-xs">${escapeHtml(c.stock_status || "")}${c.price_verified_date ? ` • ${escapeHtml(c.price_verified_date)}` : ""}</div></td></tr>`;
   }).join("");
 
   const claimsUiRows = (prod.claims_and_services_register || []).map((r) =>
