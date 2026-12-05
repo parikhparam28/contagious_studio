@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 from datetime import datetime, timedelta, timezone
 import io
+import json
 import re
 import time
 import uuid
@@ -183,8 +184,17 @@ class InstagramAuditAgent:
             brand_profile=bp,
             metrics_summary=metrics_summary,
             post_analyses=post_analyses,
+            data_source=data_source,
+            internal_notes=internal_notes,
+            competitor_benchmark=competitor_benchmark,
         )
         recommendations["cmo_intelligence"] = cmo_intel
+        recommendations["quality_gate_report"] = self._validate_report_quality(
+            clean_handle=clean_handle,
+            bp=bp,
+            recommendations=recommendations,
+            competitor_benchmark=competitor_benchmark,
+        )
 
         report_markdown = self._render_markdown_report(
             profile=profile,
@@ -720,37 +730,48 @@ class InstagramAuditAgent:
             cap_low = caption.lower()
             if "72-hour" in cap_low or "4-piece" in cap_low:
                 rec_diagnostic = f"Top save-rate leader ({save_rate_pct}% saves, {er_followers_pct}% ER) — repeat multi-piece capsule format and add Instagram Product Tags + a DM keyword CTA on slide 5."
+            elif any(k in cap_low for k in ("scent", "note", "perfum", "fragrance", "ml", "discovery", "edp", "extrait")):
+                rec_diagnostic = f"High-save scent breakdown ({save_rate_pct}% saves, {er_followers_pct}% ER) — confirm bottle ml, exact note pyramid & Discovery Set link before scheduling."
+            elif any(k in cap_low for k in ("layering", "collar", "blazer", "linen", "trouser", "shirt")) and save_rate_pct >= 2.0:
+                rec_diagnostic = f"Strong layering & fit saves ({save_rate_pct}% saves, {er_followers_pct}% ER) — sharpen slide 1 fit check and pair bio link with a final-slide DM keyword."
             elif save_rate_pct >= 2.0:
-                rec_diagnostic = f"Strong winter layering saves ({save_rate_pct}% saves, {er_followers_pct}% ER) — turn slide 1 into a sharper fit-check question and pair bio link with a final-slide DM keyword."
+                rec_diagnostic = f"Strong bookmark intent ({save_rate_pct}% saves, {er_followers_pct}% ER) — turn slide 1 into a specific buyer check and pair with verified SKU price & DM keyword."
             elif cta_type == "None":
-                rec_diagnostic = "Strong swipe-through on carousel — add an explicit 'Save this outfit guide' prompt on the final slide to double saves."
+                rec_diagnostic = "Strong swipe-through on carousel — add a clear 'Save this guide' prompt and verified SKU DM keyword on the final slide."
             else:
-                rec_diagnostic = "Solid carousel performance — test opening slide with a contrasting question hook to boost initial swipe rate."
+                rec_diagnostic = "Solid carousel performance — test opening slide with a concrete buyer question to lift initial swipe rate."
         elif mtype == "REELS":
             cap_low = caption.lower()
+            is_scent = any(k in cap_low for k in ("scent", "note", "perfum", "fragrance", "spray", "wear", "edp"))
             if cta_type in ("None", "Comment Prompt") and er_reach_pct >= 7.0:
                 if "stitch" in cap_low or "behind the cut" in cap_low:
-                    rec_diagnostic = f"Top craftsmanship hook ({er_followers_pct}% ER, {er_reach_pct}% reach rate) but NO shopping CTA — add Instagram Product Tags and a DM keyword CTA before putting any ad spend behind it."
+                    rec_diagnostic = f"Top craftsmanship hook ({er_followers_pct}% ER, {er_reach_pct}% reach rate) but NO shopping CTA — add Instagram Product Tags and a DM keyword CTA before any paid boost."
+                elif is_scent:
+                    rec_diagnostic = f"Strong wear-check hold ({er_followers_pct}% ER, {er_reach_pct}% reach rate) — state honest tested hours, add bottle ml/price, Product Tags & a DM keyword CTA."
+                elif any(k in cap_low for k in ("outfit", "fit", "shirt", "blazer", "style")):
+                    rec_diagnostic = f"Good styling motion reach ({er_followers_pct}% ER, {er_reach_pct}% reach rate) but NO shopping CTA — add product-page size chart guidance, Product Tags & a DM keyword CTA."
                 else:
-                    rec_diagnostic = f"Good styling transition reach ({er_followers_pct}% ER, {er_reach_pct}% reach rate) but NO shopping CTA — add on-screen height/size notes, Product Tags, and a DM keyword CTA first."
+                    rec_diagnostic = f"Strong motion hold ({er_followers_pct}% ER, {er_reach_pct}% reach rate) missing a shopping prompt — add verified SKU tags & a clear DM keyword CTA first."
             elif er_reach_pct >= 7.0:
-                rec_diagnostic = f"Strong early hold ({er_followers_pct}% ER, {er_reach_pct}% reach rate) with active CTA — verify Shopify stock & Pixel tracking before testing a ₹500–₹1,000/day boost."
+                rec_diagnostic = f"Strong early hold ({er_followers_pct}% ER, {er_reach_pct}% reach rate) with CTA — verify live stock, pricing & website purchase tracking before running a micro test."
             elif duration_sec and duration_sec > 45:
                 rec_diagnostic = f"Reel duration ({duration_sec}s) exceeds optimal window — trim to the 18-30s peak engagement sweet spot."
             elif comments < 15:
-                rec_diagnostic = "High visual hold but low comment velocity — pose an open dilemma in the first 2 seconds to spark community debate."
+                rec_diagnostic = "High visual hold but low comment velocity — pose a specific buyer dilemma in the first 2 seconds."
             else:
-                rec_diagnostic = "Good motion dynamics — replicate this transition pacing across new seasonal drop teasers."
+                rec_diagnostic = "Good motion pacing — repeat crisp cut rhythm alongside verified SKU pricing and DM triggers."
         else:  # IMAGE
             low_cap = caption.lower()
             if "macro" in low_cap or "weave" in low_cap or "fabric" in low_cap:
                 rec_diagnostic = "Static fabric close-up stalled (~32% reach) — re-shoot weave texture + collar interlining in a 15s open-shade video showing real drape."
             elif "monochrom" in low_cap or "pleat" in low_cap or "tailor" in low_cap:
-                rec_diagnostic = "Single monochrome outfit photo got low reach (~38%) — expand into a 5-slide 'How to Style This Outfit' Carousel with sizing specs & CTA."
+                rec_diagnostic = "Single outfit still got low reach (~38%) — expand into a 5-slide 'How to Style This' Carousel with sizing specs & CTA."
+            elif any(k in low_cap for k in ("bottle", "scent", "note", "perfum", "fragrance")):
+                rec_diagnostic = "Static bottle still underperforms Carousels & Reels — pair photography with note pyramid slides, ml/₹ clarity, or a real pulse-point wear clip."
             elif er_reach_pct >= 3.0:
-                rec_diagnostic = "Editorial still performed reasonably — test a 15s motion Reel version with movement and a shopping prompt."
+                rec_diagnostic = "Editorial still performed reasonably — test a 15s motion Reel or 5-slide Carousel version with verified SKU pricing and CTA."
             else:
-                rec_diagnostic = "Static product photo lost reach — turn this single shot into a 5-slide fit & styling Carousel with a save prompt."
+                rec_diagnostic = "Static single photo lost reach — turn it into a 5-slide buyer guide Carousel with clear specs and a save prompt."
 
         return {
             "index": idx + 1,
@@ -1075,24 +1096,35 @@ class InstagramAuditAgent:
         internal_ctx: Dict[str, Any],
         pillar_rules: Dict[str, Tuple[str, ...]],
     ) -> Dict[str, Any]:
-        targets = list(comp_handles)
-        own_h = (own_profile.get("username") or "").lower()
+        own_h = normalize_instagram_handle(own_profile.get("username") or "")
+        targets: List[str] = []
+        for raw_c in (comp_handles or []):
+            slug = normalize_instagram_handle(raw_c)
+            if slug and slug != own_h and slug not in targets:
+                targets.append(slug)
         ws_name = (internal_ctx.get("brand_name") or "").lower()
         is_ws_match = bool(internal_ctx.get("enabled") and ws_name and (own_h in ws_name or ws_name in own_h))
         if not targets and is_ws_match and internal_ctx.get("competitors"):
             for c in internal_ctx["competitors"][:5]:
                 slug = normalize_instagram_handle(re.sub(r"\s+", "_", str(c)))
-                if slug and slug not in targets:
+                if slug and slug != own_h and slug not in targets:
                     targets.append(slug)
         if not targets:
-            if any(k in own_h for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing", "snitch")):
+            if any(k in own_h for k in ("perfum", "fragrance", "scent", "attar", "parfum", "naso", "boond", "isak", "ajmal", "neesh")):
+                targets = ["isakfragrances", "boondfragrances", "nasoprofumi", "neeshperfumes"]
+            elif any(k in own_h for k in ("skin", "glow", "beauty", "cosmetic", "serum", "minimalist", "plum")):
+                targets = ["minimalist__in", "dotandkey.skincare", "plumgoodness"]
+            elif any(k in own_h for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing", "snitch")):
                 targets = ["snitch.co.in", "vanheusenind", "allensollyindia", "jackjonesindia", "marksandspencerindia"]
             else:
-                targets = ["category_leader_a", "challenger_brand_b"]
+                targets = [f"{own_h or 'brand'}_peer_a", f"{own_h or 'brand'}_peer_b", f"{own_h or 'brand'}_peer_c"]
+        targets = [t for t in targets if normalize_instagram_handle(t) != own_h]
 
         snap_map = {normalize_instagram_handle(s["profile"]["username"]): s for s in comp_snapshots}
         comp_rows: List[Dict[str, Any]] = []
         for idx, ch in enumerate(targets[:5]):
+            if ch == own_h:
+                continue
             if ch in snap_map:
                 s = snap_map[ch]
                 cp = s["profile"]
@@ -1140,7 +1172,7 @@ class InstagramAuditAgent:
         closest = next((r for r in comp_rows if "snitch" in r["handle"].lower()), comp_rows[0] if comp_rows else None)
         if closest:
             c_pub = closest.get("avg_public_er_pct", closest["avg_er_pct"])
-            pub_cmp = f"public likes+comments ER is {own_public_er:.2f}% vs @{closest['handle']}'s {c_pub:.2f}% (est. total ER {own_er:.2f}% vs {closest['avg_er_pct']:.2f}%)"
+            pub_cmp = f"public likes+comments is {own_public_er:.2f}% vs @{closest['handle']}'s {c_pub:.2f}% (est. total interaction {own_er:.2f}% vs {closest['avg_er_pct']:.2f}%)"
         else:
             pub_cmp = ""
         if closest and abs(own_public_er - closest.get("avg_public_er_pct", closest["avg_er_pct"])) <= 0.35:
@@ -1351,8 +1383,15 @@ class InstagramAuditAgent:
         if not str(target_link or "").strip() or any(x in str(target_link).lower() for x in ("acmeglow", "example.com", "none", "null")):
             target_link = f"https://www.{clean_handle.replace('_', '')}.com"
 
-        # High-converting strategic bio suggestions tailored to industry
-        if "rarerabbit" in clean_handle or "fashion" in category.lower() or "apparel" in category.lower() or "menswear" in category.lower():
+        from src.platform.agents.brand_resolver import _brand_keyword_prefix
+        kw_prefix = _brand_keyword_prefix(clean_handle, brand)
+        is_rr_brand = "rarerabbit" in clean_handle
+        is_frag_brand = any(k in category.lower() or k in clean_handle for k in ("fragrance", "perfume", "scent", "attar", "parfum", "bombayperfumery", "isak", "naso", "boond", "ajmal", "neesh"))
+        bio_kw = "RAREGUIDE" if is_rr_brand else f"{kw_prefix}GUIDE"
+        post_kw = "RARELINEN" if is_rr_brand else (f"{kw_prefix}SCENT" if is_frag_brand else f"{kw_prefix}STYLE")
+
+        # High-converting strategic bio suggestions tailored to industry (zero fabricated ratings/customer counts)
+        if is_rr_brand:
             suggested_bio = (
                 f"Recommended Bio (Conversion & Concierge Styling):\n"
                 f"{brand} | The House of Rare\n"
@@ -1360,49 +1399,36 @@ class InstagramAuditAgent:
                 f"DM 'RAREGUIDE' for direct links & sizing help • Tailored Blazers & Shirts ↓\n"
                 f"{target_link}"
             )
-        elif "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle:
+        elif is_frag_brand:
             suggested_bio = (
-                f"Option 1 (Drop Velocity & Hype):\n"
-                f"{brand} | Official Streetwear & Trend Drops\n"
-                f"Oversized silhouettes, Korean fits & limited-edition capsules.\n"
-                f"⚡ 30+ new drops weekly | 1M+ community\n"
-                f"Grab this week's drop ↓\n"
-                f"{target_link}\n\n"
-                f"Option 2 (Direct Community & DM Offer):\n"
-                f"{brand} • Modern Streetwear Culture\n"
-                f"Everyday comfort engineered for the unconventional.\n"
-                f"DM 'DROP' for early-bird secret VIP restock links\n"
-                f"Shop trending styles ↓\n"
+                f"Draft Bio (Verify Hero Collection Link & Note Copy Before Saving):\n"
+                f"{brand} | Modern Indian Fine Fragrances\n"
+                f"Note-forward Eau de Parfum compositions & at-home Discovery Sets.\n"
+                f"DM '{bio_kw}' for note guides & trial kit links (separate from post '{post_kw}') ↓\n"
+                f"{target_link}"
+            )
+        elif "fashion" in category.lower() or "apparel" in category.lower() or "menswear" in category.lower() or "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle:
+            suggested_bio = (
+                f"Draft Bio (Verify Bestseller Collection Link Before Saving):\n"
+                f"{brand} | {category or 'Contemporary Apparel'}\n"
+                f"Built for {icp_name}. Clear fit sizing, fabric details & direct order links.\n"
+                f"DM '{bio_kw}' for sizing chart & bestsellers (separate from post '{post_kw}') ↓\n"
                 f"{target_link}"
             )
         elif "skincare" in category.lower() or "beauty" in category.lower():
             suggested_bio = (
-                f"Option 1 (Clinical Authority & Barrier Science):\n"
-                f"{brand} | Clinical Actives & Barrier Science\n"
-                f"Clean, fragrance-free formulations backed by published dermatology.\n"
-                f"🌿 100% transparent active percentages | Dermatologist tested\n"
-                f"Take the 60-second skin diagnosis ↓\n"
-                f"{target_link}\n\n"
-                f"Option 2 (Direct Routine Funnel):\n"
-                f"{brand} • Targeted Active Skincare\n"
-                f"Zero fluff, 100% barrier repair results.\n"
-                f"DM 'SKIN' for your custom AM/PM routine protocol\n"
-                f"Shop clinical essentials ↓\n"
+                f"Draft Bio (Verify Ingredient & Routine Guide Link Before Saving):\n"
+                f"{brand} | Transparent Formulations & Daily Care\n"
+                f"Clear active details, patch-test guidance & honest daily routines.\n"
+                f"DM '{bio_kw}' for routine clarity & product links (separate from post '{post_kw}') ↓\n"
                 f"{target_link}"
             )
         else:
             suggested_bio = (
-                f"Option 1 (Authority & Proof):\n"
-                f"{brand} | {category}\n"
-                f"Built for {icp_name}. Uncompromising craftsmanship & modern utility.\n"
-                f"⭐ Rated 4.9/5 by 10,000+ customers\n"
-                f"Explore the collection ↓\n"
-                f"{target_link}\n\n"
-                f"Option 2 (Direct Conversion):\n"
-                f"{brand} • Premium Essentials\n"
-                f"Engineered for modern daily performance.\n"
-                f"DM 'START' for exclusive concierge perks\n"
-                f"Tap to shop now ↓\n"
+                f"Draft Bio (Verify Product Catalog Link Before Saving):\n"
+                f"{brand} | {category or 'Direct-to-Consumer Brand'}\n"
+                f"Built for {icp_name}. Verified specs, honest usage proof & direct links.\n"
+                f"DM '{bio_kw}' for verified catalog & buyer guide (separate from post '{post_kw}') ↓\n"
                 f"{target_link}"
             )
 
@@ -1461,7 +1487,7 @@ class InstagramAuditAgent:
 
         # Domain-aware strategic roadmap actions (6-column CMO table: Priority, Action, Why/Evidence, Metric Baseline->Target, Owner, By When)
         bio_collection_target = f"{target_link} (verify this collection/bestsellers URL live before saving bio)"
-        if "fashion" in category.lower() or "menswear" in category.lower() or "rarerabbit" in clean_handle:
+        if "rarerabbit" in clean_handle:
             actions = [
                 {
                     "priority": "P0",
@@ -1535,58 +1561,58 @@ class InstagramAuditAgent:
                 },
             ]
         else:
-            hook_rec = "Open in 1–2s with concrete buyer proof or common mistakes before the '...more' fold; compare morning vs evening slots across 4 weeks."
-            synergy_rec = internal_alignment["paid_social_synergy"] if is_ws_match else f"Test top 20% organic {clean_format_name(best_fmt)} winners at ₹500–₹1,000/day for 3–5 days ONLY after Insights & CAPI confirm live."
+            hook_rec = "Open in 1–2s with verified product specs or buyer checks before the '...more' fold; test morning vs evening slots once Insights connects."
+            synergy_rec = internal_alignment["paid_social_synergy"] if is_ws_match else f"Test top 20% organic {clean_format_name(best_fmt)} winners at ₹500–₹1,000/day for 3–5 days ONLY after catalog verifies, website purchase tracking works & 2–3 real posts establish a baseline."
             actions = [
                 {
                     "priority": "P0",
-                    "area": "Connect Instagram Insights & Verify Tracking",
-                    "why_evidence": "Removes sample estimates and enables real purchase tracking.",
-                    "metric_target": "Live data: 0% -> 100% Insights & Pixel/CAPI verified",
-                    "owner": "Founder / Tech Lead",
-                    "by_when": "Within 48h",
-                    "recommendation": "Connect Meta Graph API & verify website conversion tracking before scaling creatives.",
-                    "expected_impact": "Verified saves, reach, hold rate & order attribution",
+                    "area": "Supply Verified Catalog (SKUs, ₹ Prices & Claims)",
+                    "why_evidence": "Data-sufficiency gate active: unverified placeholders cannot be queued for auto-publishing.",
+                    "metric_target": "Catalog & claims readiness: Blocked -> 100% SKUs, variants/ml & ₹ prices verified",
+                    "owner": "Brand Owner / Merchandising",
+                    "by_when": "Before Any Post Queue",
+                    "recommendation": f"Supply @{clean_handle}'s real SKU names, sizes/ml, ₹ prices, live /products/ URLs & verified claims before unlocking scheduled posts.",
+                    "expected_impact": "Replaces draft placeholders with accurate, compliance-safe posts",
                 },
                 {
                     "priority": "P0",
-                    "area": "Bio Conversion Destination & Distinct DM Keyword",
-                    "why_evidence": f"{100 - cta_cov:.0f}% of audited posts missed a clear CTA.",
-                    "metric_target": "Tracked link clicks: Unmeasured -> Measured + >= 1.5% conversion",
+                    "area": "Connect Instagram Insights & Website Purchase Tracking",
+                    "why_evidence": "Current numbers use simulated category samples; real saves, reach, and checkout orders are unmeasured.",
+                    "metric_target": "Live tracking: 0% confirmed -> 100% Instagram Insights & site tracking active",
+                    "owner": "Founder / Tech Lead",
+                    "by_when": "Within 48h",
+                    "recommendation": "Connect Meta Insights & verify website purchase tracking before locking KPIs or running ads.",
+                    "expected_impact": "Verified saves, reach, 3s hold & attributed orders",
+                },
+                {
+                    "priority": "P0",
+                    "area": f"Bio Destination URL & Distinct Keywords ('{bio_kw}' vs '{post_kw}')",
+                    "why_evidence": f"{100 - cta_cov:.0f}% of sample posts missed a conversion prompt; separate keywords avoid mixing bio & post traffic.",
+                    "metric_target": f"Profile & DM clicks: Unmeasured -> Bio '{bio_kw}' tracked separately from post '{post_kw}'",
                     "owner": "Brand Manager",
                     "by_when": "This Week",
-                    "recommendation": f"Point bio link to {target_link} with UTM tags and assign distinct per-post DM keywords.",
-                    "expected_impact": "Clean post-level click & order attribution",
+                    "recommendation": f"Point bio link to verified {target_link} with UTMs and wire bio keyword '{bio_kw}' separately from per-post DM keywords.",
+                    "expected_impact": "Clean post-level DM & order attribution",
                 },
                 {
                     "priority": "P1",
-                    "area": "Format Mix & Single-Variable Timing Comparison",
-                    "why_evidence": f"Current cadence is {metrics_summary['posts_per_week']} posts/wk; sample too small to lock hours.",
-                    "metric_target": "Save Rate: Baseline -> +30% lift across 6 matched posts/slot",
+                    "area": "Capture 2–3 Post Baseline & Test Format/Time Slots",
+                    "why_evidence": f"Sample cadence is {metrics_summary['posts_per_week']} posts/wk; sample too small to lock timing or % targets.",
+                    "metric_target": "Save Rate & DMs: No live baseline -> Log 48h baseline over 2–3 real posts first",
                     "owner": "Social Coordinator",
-                    "by_when": "4-Week Test",
-                    "recommendation": f"Assign Reels to discovery and Carousels to saves; test 07:30 AM vs 07:30 PM across 4 weeks on matching topics.",
-                    "expected_impact": "Identifies real time & format winners",
-                },
-                {
-                    "priority": "P1",
-                    "area": "Opening Speed & Saveable Checklists",
-                    "why_evidence": f"Current Save Rate is {metrics_summary['avg_save_rate_pct']:.2f}%.",
-                    "metric_target": f"Save Rate: {metrics_summary['avg_save_rate_pct']:.2f}% -> >= 3.0%",
-                    "owner": "Creator & Editor",
-                    "by_when": "End of Month",
+                    "by_when": "Next 2–4 Weeks",
                     "recommendation": hook_rec,
-                    "expected_impact": "Stronger Reels hold rate & Carousel saves",
+                    "expected_impact": "Sets factual targets instead of guessing unverified benchmarks",
                 },
                 {
                     "priority": "P2",
-                    "area": "Capped Micro-Budget Ad Test (Gated on Live Insights)",
-                    "why_evidence": "Avoid scaling unverified sample posts before attribution is active.",
-                    "metric_target": "Test cap: ₹500–₹1,000/day (3–5 days); stop below margin break-even ROAS floor",
+                    "area": "Micro-Budget Paid Test (Gated on Catalog & Insights)",
+                    "why_evidence": "Never spend ad budget on unverified copy before live tracking works.",
+                    "metric_target": "Test cap: ₹500–₹1,000/day (3–5 days); pause below margin break-even return floor",
                     "owner": "Performance Marketer",
-                    "by_when": "Post-Insights",
+                    "by_when": "Post-Baseline",
                     "recommendation": synergy_rec,
-                    "expected_impact": "Establishes verified cost-per-order baseline safely",
+                    "expected_impact": "Establishes safe cost-per-order floor",
                 },
             ]
         return {
@@ -1605,7 +1631,12 @@ class InstagramAuditAgent:
         category: str = "",
         clean_handle: str = "",
     ) -> List[Dict[str, str]]:
-        if "rarerabbit" in clean_handle or "fashion" in category.lower() or "menswear" in category.lower() or "apparel" in category.lower():
+        from src.platform.agents.brand_resolver import _brand_keyword_prefix
+        kw_prefix = _brand_keyword_prefix(clean_handle, brand)
+        is_frag = any(k in category.lower() or k in clean_handle for k in ("fragrance", "perfume", "scent", "attar", "parfum", "bombayperfumery", "isak", "naso", "boond", "ajmal", "neesh"))
+        post_kw = "RARELINEN" if "rarerabbit" in clean_handle else (f"{kw_prefix}SCENT" if is_frag else f"{kw_prefix}STYLE")
+
+        if "rarerabbit" in clean_handle:
             return [
                 {
                     "day": "Day 1 (Thu)",
@@ -1650,56 +1681,80 @@ class InstagramAuditAgent:
                     "cta": "IG Product Tags + Comment 'RAREEVENING' for evening look links.",
                 },
             ]
-        elif "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle:
+        elif is_frag:
             return [
                 {
-                    "day": "Day 1 (Mon)",
-                    "format": "REELS",
-                    "pillar": "Weekly Drop Velocity",
-                    "hook": "3 ways to style our new heavy-gauge drop shoulder tee before it sells out.",
-                    "cta": "Comment 'DROP' for exclusive early access link.",
+                    "day": "Day 1 (Tue)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Scent Notes & Education",
+                    "hook": "[Blocked Draft] Before you blind-buy: verified Top, Heart & Base notes breakdown.",
+                    "cta": f"Comment '{post_kw}' once SKUs & prices verify.",
                 },
                 {
-                    "day": "Day 3 (Wed)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Streetwear Sizing Guide",
-                    "hook": "Boxy vs Regular vs Oversized: Which fit matches your build?",
-                    "cta": "Save this for your next haul.",
+                    "day": "Day 2 (Wed)",
+                    "format": "Stories (Blocked Pending URL)",
+                    "pillar": "Occasion Pairing",
+                    "hook": "[Blocked Draft] Two-scent preference poll leading to Discovery Set link.",
+                    "cta": "Poll + verified Discovery Set link sticker.",
                 },
                 {
-                    "day": "Day 5 (Fri)",
-                    "format": "REELS",
-                    "pillar": "Relatable Humor & Culture",
-                    "hook": "When your fit looks like Pinterest but cost under ₹1,499.",
-                    "cta": "Tag your friend who needs a wardrobe overhaul.",
+                    "day": "Day 4 (Fri)",
+                    "format": "Reels (Needs Wear Log + Shoot)",
+                    "pillar": "Honest Wear Test",
+                    "hook": "[Blocked Draft] Timestamped spray-to-drydown check across real stated hours.",
+                    "cta": f"IG Product Tags + Comment '{post_kw}'.",
                 },
                 {
-                    "day": "Day 7 (Sun)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Community & UGC",
-                    "hook": "Top 5 community fits of the week: Baggy Korean pants + retro sneaks.",
-                    "cta": "DM your fit pic to get featured on our feed.",
+                    "day": "Day 6 (Sun)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Low-Risk Trial",
+                    "hook": "[Blocked Draft] How to test Discovery Vials over 48h on pulse points before ordering a full bottle.",
+                    "cta": f"Link Tag + DM '{post_kw}'.",
                 },
                 {
-                    "day": "Day 9 (Tue)",
-                    "format": "REELS",
-                    "pillar": "Behind The Scenes",
-                    "hook": "Unboxing the sample lab: Reviewing the new wash textures for drop 42.",
-                    "cta": "Drop your favorite colorway in the comments.",
+                    "day": "Day 8 (Tue)",
+                    "format": "Carousels (Needs QA Sign-off)",
+                    "pillar": "Ingredient Craft",
+                    "hook": "[Blocked Draft] Botanical vs aroma-molecule notes: what drives real drydown depth.",
+                    "cta": "Save Post + verified collection link.",
                 },
                 {
-                    "day": "Day 11 (Thu)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Flash Weekend Feature",
-                    "hook": "Restock alert: The 4 best-selling graphic prints are back.",
-                    "cta": "Tap bio link before sizes run out.",
+                    "day": "Day 11 (Fri)",
+                    "format": "Reels (Needs Shoot + SKUs)",
+                    "pillar": "Layering & Pairing",
+                    "hook": "[Blocked Draft] How two complementary scent profiles layer without clashing.",
+                    "cta": f"IG Product Tags + Comment '{post_kw}'.",
+                },
+            ]
+        elif "streetwear" in category.lower() or "souled" in clean_handle or "bewakoof" in clean_handle or "snitch" in clean_handle or "fashion" in category.lower() or "menswear" in category.lower() or "apparel" in category.lower():
+            return [
+                {
+                    "day": "Day 1 (Tue)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Fit & Sizing Clarity",
+                    "hook": f"[Blocked Draft] 3 visual fit checks before ordering {brand}.",
+                    "cta": f"Comment '{post_kw}' once SKUs & prices verify.",
                 },
                 {
-                    "day": "Day 13 (Sat)",
-                    "format": "REELS",
-                    "pillar": "Outfit Transition",
-                    "hook": "0-to-100 outfit transition: From couch potato to weekend ready in 10 seconds.",
-                    "cta": "Share with your weekend squad.",
+                    "day": "Day 2 (Wed)",
+                    "format": "Stories (Blocked Pending URL)",
+                    "pillar": "Drop Poll",
+                    "hook": "[Blocked Draft] Colorway preference poll + verified product sticker.",
+                    "cta": "Poll + verified product link sticker.",
+                },
+                {
+                    "day": "Day 4 (Fri)",
+                    "format": "Reels (Needs Shoot + SKUs)",
+                    "pillar": "Daylight Fabric Check",
+                    "hook": "[Blocked Draft] Natural light fabric texture & drape check.",
+                    "cta": f"IG Product Tags + Comment '{post_kw}'.",
+                },
+                {
+                    "day": "Day 6 (Sun)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Variant & Size Guide",
+                    "hook": "[Blocked Draft] How to pick your exact chest & length fit from the size chart.",
+                    "cta": f"Save Post + DM '{post_kw}'.",
                 },
             ]
         elif "skincare" in category.lower() or "beauty" in category.lower():
@@ -1757,55 +1812,99 @@ class InstagramAuditAgent:
         else:
             return [
                 {
-                    "day": "Day 1 (Mon)",
-                    "format": best_fmt,
-                    "pillar": "Hook & Problem",
-                    "hook": f"3 silent bottlenecks that cost {icp_name} time & money (and the 5-min fix).",
-                    "cta": "Comment 'GUIDE' to get the step-by-step checklist.",
+                    "day": "Day 1 (Tue)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Buyer Checklists",
+                    "hook": f"[Blocked Draft] 3 visual checks before buying {brand} (verify SKUs & ₹ price first).",
+                    "cta": f"Comment '{post_kw}' once live links confirm.",
                 },
                 {
-                    "day": "Day 3 (Wed)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Educational / Teardown",
-                    "hook": f"The exact blueprint top 1% {icp_name} use to get consistent results.",
-                    "cta": "Save this blueprint for reference.",
+                    "day": "Day 2 (Wed)",
+                    "format": "Stories (Blocked Pending URL)",
+                    "pillar": "Buyer Q&A",
+                    "hook": "[Blocked Draft] Quick preference poll + verified entry product link.",
+                    "cta": "Poll + verified link sticker.",
                 },
                 {
-                    "day": "Day 5 (Fri)",
-                    "format": "REELS",
-                    "pillar": "Social Proof & Results",
-                    "hook": f"Case study: How one client achieved measurable outcomes in 21 days with {brand}.",
-                    "cta": "Tap link in bio to see the breakdown.",
+                    "day": "Day 4 (Fri)",
+                    "format": "Reels (Needs Shoot + Claims)",
+                    "pillar": "Daylight Real-Use Check",
+                    "hook": "[Blocked Draft] Unedited daylight texture, scale & practical use check.",
+                    "cta": f"IG Product Tags + Comment '{post_kw}'.",
                 },
                 {
-                    "day": "Day 7 (Sun)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Common Pitfalls",
-                    "hook": f"4 mistakes to avoid before investing in {brand}.",
-                    "cta": "DM 'AUDIT' with your questions.",
+                    "day": "Day 6 (Sun)",
+                    "format": "Carousels (Blocked Pending SKUs)",
+                    "pillar": "Variant Guide",
+                    "hook": "[Blocked Draft] How to pick the right variant without blind-buy guesswork.",
+                    "cta": f"Save Guide + DM '{post_kw}'.",
                 },
                 {
-                    "day": "Day 9 (Tue)",
-                    "format": "REELS",
-                    "pillar": "Behind The Scenes",
-                    "hook": f"Behind the design at {brand}: Why we chose uncompromising quality over shortcuts.",
-                    "cta": "Follow for more industry insights.",
-                },
-                {
-                    "day": "Day 11 (Thu)",
-                    "format": best_fmt,
-                    "pillar": "Product Spotlight",
-                    "hook": f"What to expect in your first 7 days with {brand}.",
-                    "cta": "Click link in bio to explore.",
-                },
-                {
-                    "day": "Day 13 (Sat)",
-                    "format": "CAROUSEL_ALBUM",
-                    "pillar": "Customer Proof",
-                    "hook": "Before vs After: A 30-day user feedback benchmark breakdown.",
-                    "cta": "Share this with your team.",
+                    "day": "Day 8 (Tue)",
+                    "format": "Carousels (Needs QA Sign-off)",
+                    "pillar": "Care & Longevity",
+                    "hook": "[Blocked Draft] Storage, care & maintenance rules based on verified product labels.",
+                    "cta": "Save Care Guide.",
                 },
             ]
+
+    def _validate_report_quality(
+        self,
+        *,
+        clean_handle: str,
+        bp: Dict[str, Any],
+        recommendations: Dict[str, Any],
+        competitor_benchmark: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """
+        Automated anti-leakage, anti-fabrication, and data-sufficiency gate validator.
+        Ensures non-curated brands never receive Rare Rabbit copy, fake stats, or unblocked Ready states.
+        """
+        issues: List[str] = []
+        cmo = recommendations.get("cmo_intelligence") or {}
+        is_rr = "rarerabbit" in (clean_handle or "").lower()
+        serialized = json.dumps(recommendations, ensure_ascii=False).lower()
+
+        if not is_rr:
+            forbidden_leaks = [
+                "rarelinen", "rareguide", "navy blazer", "travel capsule runs",
+                "not live @rarerabbit_in", "not live rare rabbit", "mon, dec 7+",
+                "rated 4.9/5", "10,000+ customers", "9 months refining",
+                "exclusive concierge perks", "the 60-second teardown",
+                "show common frustration", "blueprint 1:", "3.1x saves",
+            ]
+            for pat in forbidden_leaks:
+                if pat in serialized:
+                    issues.append(f"Leakage/fabrication pattern detected: '{pat}'")
+
+        gate_passed = bool((cmo.get("data_sufficiency") or {}).get("gate_passed"))
+        if not gate_passed:
+            cal = cmo.get("content_calendar_14_day") or []
+            bad_rows = [
+                r.get("day")
+                for r in cal
+                if r.get("can_schedule") or str(r.get("status") or "").lower().startswith(("ready", "draft (ready"))
+            ]
+            if bad_rows:
+                issues.append(f"Gated report had unblocked/ready calendar rows: {bad_rows}")
+
+        own_clean = normalize_instagram_handle(clean_handle)
+        peer_handles = [
+            normalize_instagram_handle(c.get("handle") or "")
+            for c in ((competitor_benchmark or {}).get("competitors") or [])
+        ]
+        if own_clean and own_clean in peer_handles:
+            issues.append(f"Self-comparison detected in competitor benchmark: @{own_clean}")
+
+        nxt = cmo.get("suggestive_next_post_plan") or {}
+        if not nxt.get("owner_card") or not nxt.get("product_featured"):
+            issues.append("Missing core deliverable Section 1/2 (owner_card or product_featured)")
+
+        return {
+            "passed": len(issues) == 0,
+            "issues": issues,
+            "data_sufficiency_gate_passed": gate_passed,
+        }
 
     def _build_amplification_plan(
         self,
@@ -1935,7 +2034,7 @@ class InstagramAuditAgent:
         if car_slides:
             lines += [
                 "",
-                f"## 5b. Dec 3 Zero-Shoot 5-Slide Carousel Plan ({nxt.get('title', 'Next Post')})",
+                f"## 5b. Next Post Draft — Carousel Plan ({nxt.get('title', 'Next Post')})",
                 f"- **Product Tags:** {nxt.get('product_tags', '-')}",
                 "",
                 "| Slide | Overlay Headline | Existing Studio Photo / Visual |",

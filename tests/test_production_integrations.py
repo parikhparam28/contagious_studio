@@ -593,6 +593,82 @@ class TestProductionIntegrations(unittest.TestCase):
         self.assertEqual(self.router.supervisor.instagram_agent._detect_cta(long_cap), "DM Keyword")
         self.assertNotIn("Shopify", audit["recommendations"]["cmo_intelligence"]["suggestive_next_post_plan"].get("caption_copy", ""))
 
+    def test_11_multi_brand_dynamic_audits_and_anti_leakage(self):
+        """Ensure @bombayperfumery and unknown handles generate dynamic non-leaking gated reports while preserving @rarerabbit_in."""
+        # 1. Fragrance brand (@bombayperfumery) including accidental self-handle in competitors
+        b_code, _, b_body = self.router.handle_post(
+            "/api/v1/instagram/analyze",
+            {
+                "handle": "@bombayperfumery",
+                "competitors_raw": "@bombayperfumery, @isakfragrances, @boondfragrances, @nasoprofumi",
+                "goal": "lead_generation",
+            },
+        )
+        self.assertEqual(b_code, 200)
+        b_audit = json.loads(b_body.decode("utf-8"))["audit"]
+        b_rec = b_audit["recommendations"]
+        b_cmo = b_rec["cmo_intelligence"]
+        b_nxt = b_cmo["suggestive_next_post_plan"]
+        b_comp = b_audit["metrics_summary"]["competitor_benchmark"]["competitors"]
+
+        self.assertIn("fragrance", b_audit["profile"]["category"].lower())
+        self.assertFalse(b_cmo["data_sufficiency"]["gate_passed"])
+        self.assertEqual(b_cmo["data_sufficiency"]["status"], "Needs input: product list, prices, claims")
+        self.assertTrue(b_rec["quality_gate_report"]["passed"], msg=f"Quality gate issues: {b_rec['quality_gate_report']}")
+
+        # Core deliverable (Sections 1 & 2) must be populated
+        self.assertTrue(b_nxt.get("owner_card"))
+        self.assertTrue(b_nxt.get("product_featured"))
+        self.assertEqual(len(b_nxt["carousel_auto_publish_tier"]["slides"]), 5)
+        self.assertTrue(b_nxt.get("dm_automation_spec", {}).get("trigger_word"))
+        self.assertNotEqual(b_cmo["bio_keyword"], b_cmo["post_keyword"])
+        self.assertNotEqual(b_cmo["post_keyword"], "RARELINEN")
+
+        # Scheduling must be strictly blocked on all calendar rows and follow ~3 posts/wk cadence
+        b_cal = b_cmo["content_calendar_14_day"]
+        self.assertLessEqual(len(b_cal), 10)
+        self.assertTrue(all(not r["can_schedule"] for r in b_cal))
+        self.assertTrue(all("blocked" in str(r["status"]).lower() for r in b_cal))
+
+        # No Rare Rabbit copy leaks or fabricated claims in serialized output
+        b_json_low = json.dumps(b_rec, ensure_ascii=False).lower()
+        for bad_tok in (
+            "rarelinen", "rareguide", "navy blazer", "travel capsule runs",
+            "not live rare rabbit", "mon, dec 7+", "rated 4.9/5",
+            "10,000+ customers", "9 months refining", "the 60-second teardown",
+            "show common frustration", "blueprint 1:", "winter layering saves",
+        ):
+            self.assertNotIn(bad_tok, b_json_low, msg=f"Unexpected leak/filler token: {bad_tok}")
+
+        # No self-comparison and no identical cloned peers
+        peer_handles = [c["handle"].lower() for c in b_comp]
+        self.assertNotIn("bombayperfumery", peer_handles)
+        self.assertGreaterEqual(len({c["followers_count"] for c in b_comp}), 2)
+        self.assertGreaterEqual(len({c["avg_public_er_pct"] for c in b_comp}), 2)
+
+        # 2. Unknown brand (@aurabotanicals)
+        u_code, _, u_body = self.router.handle_post(
+            "/api/v1/instagram/analyze",
+            {"handle": "@aurabotanicals", "goal": "sales"},
+        )
+        self.assertEqual(u_code, 200)
+        u_audit = json.loads(u_body.decode("utf-8"))["audit"]
+        u_rec = u_audit["recommendations"]
+        self.assertTrue(u_rec["quality_gate_report"]["passed"], msg=f"Unknown brand gate issues: {u_rec['quality_gate_report']}")
+        self.assertFalse(u_rec["cmo_intelligence"]["data_sufficiency"]["gate_passed"])
+        self.assertTrue(u_rec["cmo_intelligence"]["suggestive_next_post_plan"].get("owner_card"))
+
+        # 3. Curated showcase (@rarerabbit_in) still intact
+        r_code, _, r_body = self.router.handle_post(
+            "/api/v1/instagram/analyze",
+            {"handle": "@rarerabbit_in", "goal": "sales"},
+        )
+        self.assertEqual(r_code, 200)
+        r_cmo = json.loads(r_body.decode("utf-8"))["audit"]["recommendations"]["cmo_intelligence"]
+        self.assertTrue(r_cmo["data_sufficiency"]["gate_passed"])
+        self.assertEqual(r_cmo["bio_keyword"], "RAREGUIDE")
+        self.assertEqual(r_cmo["post_keyword"], "RARELINEN")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -55,6 +55,7 @@ KNOWN_BRANDS: Dict[str, Dict[str, Any]] = {
         "core_pillars": ("Styling & Lookbooks", "Fabric & Craftsmanship", "New Collection Drops", "Customer Proof & Reviews", "Behind The Scenes"),
         "hashtags": ["#thehouseofrare", "#rarerabbit", "#quietluxury", "#mensfashion", "#linenluxury", "#contemporarymenswear"],
         "posts_generator": "generate_fashion_posts",
+        "has_curated_catalog": True,
     },
     "rarerabbit": {
         "brand_name": "Rare Rabbit",
@@ -100,6 +101,109 @@ KNOWN_BRANDS: Dict[str, Dict[str, Any]] = {
         "core_pillars": ("Styling & Lookbooks", "Fabric & Craftsmanship", "New Collection Drops", "Customer Proof & Reviews", "Behind The Scenes"),
         "hashtags": ["#thehouseofrare", "#rarerabbit", "#quietluxury", "#mensfashion", "#linenluxury", "#contemporarymenswear"],
         "posts_generator": "generate_fashion_posts",
+        "has_curated_catalog": True,
+    },
+    "bombayperfumery": {
+        "brand_name": "Bombay Perfumery",
+        "category": "Contemporary Indian Fine Fragrance & Artisanal Perfumery",
+        "website": "https://bombayperfumery.com",
+        "typical_followers": 48000,
+        "typical_er_pct": 4.95,
+        "typical_save_rate_pct": 1.85,
+        "best_format": "Carousels",
+        "top_pillar": "Scent Notes & Layering Guides",
+        "biography": "Bombay Perfumery. Contemporary Indian fine fragrances crafted with botanical ingredients. Verify official bio & store link ↓",
+        "icp_name": "Urban Scent Explorers & Contemporary Gift Buyers",
+        "icp_desc": "Men & women 22–42 in metro cities seeking signature everyday fragrances, discovery sets & thoughtful gifts.",
+        "core_pillars": ("Scent Note Explainers", "Layering Guides", "Occasion Picks", "Timed Wear-Tests", "Discovery & Gifting"),
+        "hashtags": ["#bombayperfumery", "#indianperfumery", "#finefragrance", "#scentnotes", "#fragrancewardrobe"],
+        "posts_generator": "generate_fragrance_posts",
+        "has_curated_catalog": False,
+    },
+    "ajmalperfumesin": {
+        "brand_name": "Ajmal Perfumes India",
+        "category": "Heritage Oud, Attar & Contemporary Fine Fragrance",
+        "website": "https://in.ajmal.com",
+        "typical_followers": 112000,
+        "typical_er_pct": 3.45,
+        "typical_save_rate_pct": 1.25,
+        "best_format": "Reels",
+        "top_pillar": "Occasion & Festive Layering",
+        "biography": "Ajmal Perfumes India. Concentrated attars & fine Eau de Parfum crafted across generations ↓",
+        "icp_name": "Occasion & Heritage Oud Fragrance Buyers",
+        "icp_desc": "Shoppers seeking festive gift boxes, oud-amber signature scents & concentrated parfum oils.",
+        "core_pillars": ("Attar Layering", "Festive Gifting", "Oud & Heritage Stories", "Store Launch Reels"),
+        "hashtags": ["#ajmalperfumes", "#attar", "#indianfragrance", "#oud"],
+        "posts_generator": "generate_fragrance_posts",
+        "has_curated_catalog": False,
+    },
+    "isakfragrances": {
+        "brand_name": "Isak Fragrances",
+        "category": "Artisanal Small-Batch Indian Perfumery",
+        "website": "https://isakfragrances.com",
+        "typical_followers": 34000,
+        "typical_er_pct": 5.30,
+        "typical_save_rate_pct": 2.15,
+        "best_format": "Carousels",
+        "top_pillar": "Scent Notes & Storytelling",
+        "biography": "Isak Fragrances. Small-batch artisanal scents & discovery kits rooted in Indian botanical craft ↓",
+        "icp_name": "Niche Artisanal Perfume Lovers",
+        "icp_desc": "Discovery-set shoppers exploring nostalgic rain, floral & spice scent profiles.",
+        "core_pillars": ("Note Breakdown", "Layering Combos", "Discovery Set Guides", "Maker Craft"),
+        "hashtags": ["#isakfragrances", "#artisanalperfume", "#indianfragrance", "#discoveryset"],
+        "posts_generator": "generate_fragrance_posts",
+        "has_curated_catalog": False,
+    },
+    "nasoprofumi": {
+        "brand_name": "Naso Profumi",
+        "category": "Botanical & Clean Fine Fragrance",
+        "website": "https://nasoprofumi.com",
+        "typical_followers": 29000,
+        "typical_er_pct": 4.20,
+        "typical_save_rate_pct": 1.65,
+        "best_format": "Reels",
+        "top_pillar": "Botanical Craft & Extraction",
+        "biography": "Naso Profumi. Contemporary botanical fragrances distilled cleanly in small batches ↓",
+        "icp_name": "Clean Beauty & Minimalist Scent Shoppers",
+        "icp_desc": "Buyers interested in transparent ingredient sourcing and botanical extrait scents.",
+        "core_pillars": ("Botanical Extraction", "Minimalist Layering", "Skin Chemistry & Wear", "Packaging Craft"),
+        "hashtags": ["#nasoprofumi", "#cleanfragrance", "#botanicalperfume", "#nichescent"],
+        "posts_generator": "generate_fragrance_posts",
+        "has_curated_catalog": False,
+    },
+    "boondfragrances": {
+        "brand_name": "Boond Fragrances",
+        "category": "Traditional Kannauj Attar & Monsoon Earth Perfumery",
+        "website": "https://boondfragrances.com",
+        "typical_followers": 22000,
+        "typical_er_pct": 5.85,
+        "typical_save_rate_pct": 2.40,
+        "best_format": "Carousels",
+        "top_pillar": "Kannauj Craft & Mitti Notes",
+        "biography": "Boond Fragrances. Handcrafted Kannauj attars & nostalgic Indian earth scents ↓",
+        "icp_name": "Heritage Craft & Discovery Scent Collectors",
+        "icp_desc": "Gift shoppers and collectors drawn to traditional distillation and story-led scents.",
+        "core_pillars": ("Traditional Distillation", "Scent Stories", "Wear & Layering Tips", "Gift Sets"),
+        "hashtags": ["#boondfragrances", "#kannauj", "#mittiattar", "#indianperfumes"],
+        "posts_generator": "generate_fragrance_posts",
+        "has_curated_catalog": False,
+    },
+    "neeshperfumes": {
+        "brand_name": "Neesh Perfumes",
+        "category": "High-Concentration Fine Perfumery & Extrait",
+        "website": "https://neeshperfumes.com",
+        "typical_followers": 56000,
+        "typical_er_pct": 3.90,
+        "typical_save_rate_pct": 1.48,
+        "best_format": "Reels",
+        "top_pillar": "Wear-Test & Occasion Reels",
+        "biography": "Neesh Perfumes. Extrait de parfum formulations & discovery sets ↓",
+        "icp_name": "Performance & Evening Occasion Fragrance Buyers",
+        "icp_desc": "Buyers comparing extrait concentration, projection & date/evening scents.",
+        "core_pillars": ("Timed Wear-Tests", "Occasion Guides", "Discovery Kits", "Ingredient Notes"),
+        "hashtags": ["#neeshperfumes", "#extraitdeparfum", "#indianfragrance", "#scentreview"],
+        "posts_generator": "generate_fragrance_posts",
+        "has_curated_catalog": False,
     },
     "thesouledstore": {
         "brand_name": "The Souled Store",
@@ -315,11 +419,38 @@ def _clean_handle_key(handle: str) -> str:
     return cleaned
 
 
+def _deterministic_peer_seed(handle: str) -> Dict[str, Any]:
+    """Deterministic per-handle variation so unknown handles never clone identical metrics."""
+    clean = _clean_handle_key(handle) or "brand"
+    h_val = sum((idx + 1) * ord(ch) for idx, ch in enumerate(clean))
+    fol_bands = [24000, 38000, 52000, 68000, 84000, 118000, 142000]
+    er_scales = [0.76, 0.88, 0.96, 1.08, 1.19, 1.28, 0.82]
+    fmt_bias = "REELS" if (h_val % 2 == 0) else "CAROUSEL_ALBUM"
+    return {
+        "followers": fol_bands[h_val % len(fol_bands)],
+        "er_scale": er_scales[(h_val // 3) % len(er_scales)],
+        "fmt_bias": fmt_bias,
+        "variant": h_val % 3,
+    }
+
+
+def _brand_keyword_prefix(handle: str, brand_name: str = "") -> str:
+    clean = re.sub(r"[^a-z0-9]", "", (_clean_handle_key(handle) or brand_name).lower())
+    for suffix in ("perfumery", "fragrances", "fragrance", "perfumes", "official", "india", "studio", "store", "skin", "wear", "in"):
+        if clean.endswith(suffix) and len(clean) > len(suffix) + 3:
+            clean = clean[: -len(suffix)]
+            break
+    prefix = re.sub(r"[^A-Z0-9]", "", clean.upper())[:8]
+    return prefix or "BRAND"
+
+
 def _classify_industry_heuristic(handle: str, notes: str = "") -> str:
     combined = f"{handle} {notes}".lower()
+    if any(k in combined for k in ("perfum", "fragrance", "scent", "attar", "oud", "cologne", "parfum", "eau de", "isak", "naso", "boond", "neesh", "ajmal", "embark", "arom")):
+        return "fragrance_perfume"
     if any(k in combined for k in ("rabbit", "cloth", "wear", "apparel", "fashion", "fit", "shirt", "suit", "linen", "denim", "trousers", "streetwear", "boutique", "blazer", "chinos", "polo")):
         return "fashion_apparel"
-    if any(k in combined for k in ("skin", "glow", "serum", "beauty", "cosmetic", "derma", "hair", "shampoo", "cream", "lotion", "fragrance")):
+    if any(k in combined for k in ("skin", "glow", "serum", "beauty", "cosmetic", "derma", "hair", "shampoo", "cream", "lotion")):
         return "beauty_skincare"
     if any(k in combined for k in ("gym", "lift", "iron", "active", "workout", "fitness", "athletics", "athlete", "run", "supplements", "whey")):
         return "fitness_activewear"
@@ -327,7 +458,7 @@ def _classify_industry_heuristic(handle: str, notes: str = "") -> str:
         return "food_beverage"
     if any(k in combined for k in ("tech", "saas", "software", "ai", "cloud", "data", "app", "pay", "fintech", "finance", "crypto")):
         return "tech_saas"
-    return "fashion_apparel" if ("in" in handle and len(handle) < 14) else "general_d2c"
+    return "general_d2c"
 
 
 def resolve_brand_profile(
@@ -388,6 +519,25 @@ def resolve_brand_profile(
         inferred_name = "Brand Official"
 
     domain = f"https://www.{base_clean.replace('_', '')}.com"
+    peer_seed = _deterministic_peer_seed(base_clean)
+
+    if industry == "fragrance_perfume":
+        return {
+            "handle": base_clean,
+            "brand_name": inferred_name,
+            "category": "Fine Fragrance & Artisanal Perfumery",
+            "website": domain,
+            "typical_followers": peer_seed["followers"],
+            "typical_er_pct": round(4.4 * peer_seed["er_scale"], 2),
+            "typical_save_rate_pct": round(1.8 * peer_seed["er_scale"], 2),
+            "biography": f"{inferred_name}. Fine fragrances & discovery sets crafted for everyday signature wear. Verify official bio & link ↓",
+            "icp_name": "Urban Scent Explorers & Gift Buyers",
+            "icp_desc": "Consumers 22–42 exploring signature fragrances, layering combos & discovery sets.",
+            "core_pillars": ("Scent Note Explainers", "Layering Guides", "Occasion Picks", "Timed Wear-Tests", "Discovery & Gifting"),
+            "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#finefragrance", "#scentnotes", "#perfumery", "#discoveryset"],
+            "posts_generator": "generate_fragrance_posts",
+            "has_curated_catalog": False,
+        }
 
     if industry == "fashion_apparel":
         return {
@@ -395,15 +545,16 @@ def resolve_brand_profile(
             "brand_name": inferred_name,
             "category": "Contemporary Fashion & Apparel",
             "website": domain,
-            "typical_followers": 320000,
-            "typical_er_pct": 7.45,
-            "typical_save_rate_pct": 3.80,
-            "biography": f"{inferred_name}. Modern wardrobe essentials crafted for effortless everyday style. Discover the latest drop online & in stores ↓",
-            "icp_name": "Fashion-Forward Modern Urban Shoppers",
-            "icp_desc": "Men & women 20–38 seeking clean cuts, breathable fabrics, and elevated streetwear & smart-casuals.",
-            "core_pillars": ("Lookbooks & Styling", "Fabric & Quality", "Seasonal Drops", "Customer Reviews", "Behind The Seams"),
-            "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#mensfashion", "#streetwear", "#styling", "#wardrobeessentials"],
+            "typical_followers": peer_seed["followers"] * 2,
+            "typical_er_pct": round(5.2 * peer_seed["er_scale"], 2),
+            "typical_save_rate_pct": round(2.1 * peer_seed["er_scale"], 2),
+            "biography": f"{inferred_name}. Contemporary wardrobe essentials. Verify official bio & collection link ↓",
+            "icp_name": "Contemporary Urban Apparel Buyers",
+            "icp_desc": "Shoppers 20–40 seeking verified fabric quality, reliable fit & multi-occasion styling.",
+            "core_pillars": ("Lookbooks & Styling", "Fabric & Fit Details", "Seasonal Drops", "Customer Reviews", "Behind The Seams"),
+            "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#mensfashion", "#stylingguide", "#wardrobeessentials"],
             "posts_generator": "generate_fashion_posts",
+            "has_curated_catalog": False,
         }
 
     if industry == "beauty_skincare":
@@ -412,15 +563,16 @@ def resolve_brand_profile(
             "brand_name": inferred_name,
             "category": "Clean Science & Dermatological Skincare",
             "website": domain,
-            "typical_followers": 185000,
-            "typical_er_pct": 4.60,
-            "typical_save_rate_pct": 3.10,
-            "biography": f"{inferred_name}. Active skincare formulated with clinical precision. Zero fluff, 100% barrier-first results. Tap to take our skin quiz ↓",
+            "typical_followers": peer_seed["followers"],
+            "typical_er_pct": round(4.6 * peer_seed["er_scale"], 2),
+            "typical_save_rate_pct": round(2.6 * peer_seed["er_scale"], 2),
+            "biography": f"{inferred_name}. Skincare essentials. Verify ingredient claims & official store link ↓",
             "icp_name": "Ingredient-Savvy Skincare Buyers",
-            "icp_desc": "Consumers 20–40 seeking gentle actives, clinically validated serums, and honest ingredient lists.",
-            "core_pillars": ("Ingredient Deep-Dives", "Routine Guides", "Clinical Before/Afters", "Derm Q&A", "Customer Teardowns"),
-            "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#skincareroutine", "#barrierrepair", "#cleanskincare", "#glowingskin"],
+            "icp_desc": "Consumers 20–40 seeking transparent active percentages, routines & dermatologist-checked claims.",
+            "core_pillars": ("Ingredient Deep-Dives", "Routine Guides", "Skin Concern Explainers", "Formulation Craft"),
+            "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#skincareroutine", "#barrierrepair", "#cleanskincare"],
             "posts_generator": "generate_skincare_posts",
+            "has_curated_catalog": False,
         }
 
     if industry == "fitness_activewear":
@@ -429,32 +581,34 @@ def resolve_brand_profile(
             "brand_name": inferred_name,
             "category": "Performance Fitness & Activewear",
             "website": domain,
-            "typical_followers": 260000,
-            "typical_er_pct": 5.20,
-            "typical_save_rate_pct": 2.90,
-            "biography": f"{inferred_name}. Performance activewear built for conditioning, heavy lifts & daily movement. Join the community below ↓",
-            "icp_name": "Dedicated Athletes & Gym Conditioners",
-            "icp_desc": "Athletes 18–36 seeking sweat-wicking seamless sets, gym joggers & functional training apparel.",
-            "core_pillars": ("Conditioning Form & Workouts", "Athlete PRs", "Drop Teasers", "Community Challenges", "Fabric Durability"),
-            "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#activewear", "#gymconditioning", "#fitfam", "#workoutgear"],
+            "typical_followers": peer_seed["followers"] * 2,
+            "typical_er_pct": round(4.9 * peer_seed["er_scale"], 2),
+            "typical_save_rate_pct": round(2.3 * peer_seed["er_scale"], 2),
+            "biography": f"{inferred_name}. Performance activewear for training & movement. Verify store link ↓",
+            "icp_name": "Conditioning Athletes & Active Movers",
+            "icp_desc": "Athletes 18–36 seeking breathable training gear, durability & honest fit guidance.",
+            "core_pillars": ("Conditioning Form & Workouts", "Fit & Fabric Tests", "Product Drops", "Community Challenges"),
+            "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#activewear", "#gymconditioning", "#workoutgear"],
             "posts_generator": "generate_fitness_posts",
+            "has_curated_catalog": False,
         }
 
     # General D2C Default
     return {
         "handle": base_clean,
         "brand_name": inferred_name,
-        "category": "Modern Direct-to-Consumer Lifestyle",
+        "category": "Direct-to-Consumer Brand",
         "website": domain,
-        "typical_followers": 95000,
-        "typical_er_pct": 5.80,
-        "typical_save_rate_pct": 2.10,
-        "biography": f"{inferred_name}. Thoughtfully engineered products for modern daily living. Free shipping & 30-day trials. Explore ↓",
-        "icp_name": "Design & Utility-Conscious Consumers",
-        "icp_desc": "Consumers 22–45 looking for functional, aesthetic, high-craft direct-to-consumer goods.",
-        "core_pillars": ("Product Utility & Engineering", "Customer Unboxings", "Seasonal Offers", "Behind The Brand"),
-        "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#d2cbrand", "#lifestyle", "#unboxing", "#modernessentials"],
+        "typical_followers": peer_seed["followers"],
+        "typical_er_pct": round(4.2 * peer_seed["er_scale"], 2),
+        "typical_save_rate_pct": round(1.65 * peer_seed["er_scale"], 2),
+        "biography": f"{inferred_name}. Thoughtfully designed essentials. Verify official bio & store link ↓",
+        "icp_name": "Discerning Digital-Native Consumers",
+        "icp_desc": "Urban shoppers 22–45 comparing transparent quality, utility & pricing before buying.",
+        "core_pillars": ("Product Guides & How-To", "Craft & Materials", "Gifting & Occasion Picks", "Customer Proof"),
+        "hashtags": [f"#{re.sub(r'[^a-z0-9]', '', inferred_name.lower())}", "#productguide", "#craftsmanship", "#giftguide"],
         "posts_generator": "generate_d2c_posts",
+        "has_curated_catalog": False,
     }
 
 
@@ -949,23 +1103,29 @@ def generate_tailored_posts_dataset(
                 "days_ago": 1,
             }
         ]
-    else:
-        # Default high-converting D2C specs
+    elif gen_type == "generate_fragrance_posts":
+        seed = _deterministic_peer_seed(handle)
+        esc = seed["er_scale"]
+        b_tag = re.sub(r"[^a-z0-9]", "", brand.lower()) or "fragrance"
+        kw_post = f"{_brand_keyword_prefix(handle, brand)}SCENT"
+        is_reel_top = seed["fmt_bias"] == "REELS"
         feed_specs = [
             {
                 "id": f"{handle}_p1",
                 "caption": (
-                    f"The 3 biggest mistakes people make before finding {brand}.\n\n"
-                    f"Save this guide so you don't waste time or money on poor quality alternatives.\n\n"
-                    f"Comment 'GUIDE' to get our free buyer's checklist sent to your DMs! "
-                    f"#{brand.lower().replace(' ', '')} #d2c #qualitymatters #smartshopping"
+                    f"How to Read a Scent Pyramid Before You Blind-Buy ({brand} Note Guide).\n\n"
+                    f"• Top notes open in the first 15 minutes (bright citrus / spice)\n"
+                    f"• Heart notes settle after 30–60 minutes\n"
+                    f"• Base notes linger longest on pulse points & cotton\n\n"
+                    f"Save this guide before picking your next bottle. Comment '{kw_post}' for our discovery set checklist. "
+                    f"#{b_tag} #scentnotes #finefragrance #fragranceguide"
                 ),
                 "media_type": "CAROUSEL_ALBUM",
-                "likes": int(followers * 0.045),
-                "comments": int(followers * 0.0041),
-                "saves": int(followers * 0.019),
-                "shares": int(followers * 0.0068),
-                "reach": int(followers * 0.65),
+                "likes": int(followers * (0.036 if is_reel_top else 0.044) * esc),
+                "comments": int(followers * 0.0036 * esc),
+                "saves": int(followers * (0.017 if is_reel_top else 0.023) * esc),
+                "shares": int(followers * 0.0055 * esc),
+                "reach": int(followers * min(0.88, 0.54 * esc)),
                 "duration_sec": 0,
                 "is_boosted": False,
                 "days_ago": 2,
@@ -973,33 +1133,32 @@ def generate_tailored_posts_dataset(
             {
                 "id": f"{handle}_p2",
                 "caption": (
-                    f"Behind the scenes at {brand}: why we spent 9 months refining our core formulation & materials.\n\n"
-                    f"What's your biggest priority when choosing daily essentials? Let us know below. "
-                    f"#{brand.lower().replace(' ', '')} #founderstory #craftsmanship #behindthescenes"
+                    f"Morning-to-Evening Fragrance Wear Check: Testing spray placement on skin vs fabric in humid weather.\n\n"
+                    f"Which occasion scent do you reach for daily: Woody-Amber or Fresh-Citrus? #{b_tag} #scentlayering #wearcheck"
                 ),
                 "media_type": "REELS",
-                "likes": int(followers * 0.052),
-                "comments": int(followers * 0.0048),
-                "saves": int(followers * 0.014),
-                "shares": int(followers * 0.0082),
-                "reach": int(followers * 0.81),
-                "duration_sec": 32,
+                "likes": int(followers * (0.048 if is_reel_top else 0.035) * esc),
+                "comments": int(followers * 0.0044 * esc),
+                "saves": int(followers * (0.015 if is_reel_top else 0.011) * esc),
+                "shares": int(followers * 0.0078 * esc),
+                "reach": int(followers * min(0.92, (0.72 if is_reel_top else 0.56) * esc)),
+                "duration_sec": 24,
                 "is_boosted": False,
                 "days_ago": 5,
             },
             {
                 "id": f"{handle}_p3",
                 "caption": (
-                    f"Real customer result: how verified customers rated {brand} 4.9/5 stars over 90 days.\n\n"
-                    f"Tap link in bio to read verified reviews and claim your trial discount. "
-                    f"#{brand.lower().replace(' ', '')} #customerreviews #verified #d2cindia"
+                    f"2-Scent Layering Pairings: Combining warm botanical base notes with crisp daytime citrus.\n\n"
+                    f"Save this pairing card to test with a discovery kit before committing to full-size bottles. "
+                    f"#{b_tag} #scentlayering #discoveryset #indianperfumery"
                 ),
                 "media_type": "CAROUSEL_ALBUM",
-                "likes": int(followers * 0.039),
-                "comments": int(followers * 0.0029),
-                "saves": int(followers * 0.016),
-                "shares": int(followers * 0.0055),
-                "reach": int(followers * 0.59),
+                "likes": int(followers * 0.034 * esc),
+                "comments": int(followers * 0.0028 * esc),
+                "saves": int(followers * 0.018 * esc),
+                "shares": int(followers * 0.0049 * esc),
+                "reach": int(followers * min(0.82, 0.50 * esc)),
                 "duration_sec": 0,
                 "is_boosted": False,
                 "days_ago": 9,
@@ -1007,15 +1166,15 @@ def generate_tailored_posts_dataset(
             {
                 "id": f"{handle}_p4",
                 "caption": (
-                    f"New season release is now live at {website.replace('https://', '')}.\n\n"
-                    f"Explore new arrivals today. #{brand.lower().replace(' ', '')} #newin #launch"
+                    f"Botanical extraction & flacon bottle detail at {website.replace('https://', '')}.\n\n"
+                    f"Explore the full range online. #{b_tag} #finefragrance #craftsmanship"
                 ),
                 "media_type": "IMAGE",
-                "likes": int(followers * 0.018),
-                "comments": int(followers * 0.0011),
-                "saves": int(followers * 0.0038),
-                "shares": int(followers * 0.0009),
-                "reach": int(followers * 0.35),
+                "likes": int(followers * 0.016 * esc),
+                "comments": int(followers * 0.0011 * esc),
+                "saves": int(followers * 0.0036 * esc),
+                "shares": int(followers * 0.0009 * esc),
+                "reach": int(followers * min(0.60, 0.31 * esc)),
                 "duration_sec": 0,
                 "is_boosted": False,
                 "days_ago": 13,
@@ -1024,10 +1183,97 @@ def generate_tailored_posts_dataset(
         story_specs = [
             {
                 "id": f"{handle}_s1",
-                "caption": f"Poll: What feature should we release next? Tap to vote + DM 'START' for direct demo link.",
-                "reach": int(followers * 0.12),
-                "replies": int(followers * 0.0039),
-                "taps_forward": int(followers * 0.049),
+                "caption": f"Poll: Start with a 2ml Discovery Set or go straight to a 50ml bottle? Vote + DM '{kw_post}' for our discovery guide.",
+                "reach": int(followers * 0.11),
+                "replies": max(4, int(followers * 0.0006)),
+                "taps_forward": int(followers * 0.045),
+                "taps_back": int(followers * 0.012),
+                "exits": int(followers * 0.017),
+                "days_ago": 1,
+            }
+        ]
+    else:
+        # Clean D2C benchmark template (zero fabricated ratings/customer counts)
+        seed = _deterministic_peer_seed(handle)
+        esc = seed["er_scale"]
+        b_tag = re.sub(r"[^a-z0-9]", "", brand.lower()) or "brand"
+        kw_post = f"{_brand_keyword_prefix(handle, brand)}PICK"
+        is_reel_top = seed["fmt_bias"] == "REELS"
+        feed_specs = [
+            {
+                "id": f"{handle}_p1",
+                "caption": (
+                    f"3 Practical Checks Before Ordering From {brand}.\n\n"
+                    f"Save this buying checklist to compare materials, sizing/pack options, and care instructions before checkout.\n\n"
+                    f"Comment '{kw_post}' to get direct product links and our sizing/selection guide. "
+                    f"#{b_tag} #buyingguide #qualitycheck"
+                ),
+                "media_type": "CAROUSEL_ALBUM",
+                "likes": int(followers * (0.036 if is_reel_top else 0.044) * esc),
+                "comments": int(followers * 0.0034 * esc),
+                "saves": int(followers * (0.015 if is_reel_top else 0.021) * esc),
+                "shares": int(followers * 0.0052 * esc),
+                "reach": int(followers * min(0.85, 0.56 * esc)),
+                "duration_sec": 0,
+                "is_boosted": False,
+                "days_ago": 2,
+            },
+            {
+                "id": f"{handle}_p2",
+                "caption": (
+                    f"Inside {brand}: how we inspect materials, batch consistency, and everyday durability before dispatch.\n\n"
+                    f"What detail matters most when you shop online? #{b_tag} #behindthescenes #craft"
+                ),
+                "media_type": "REELS",
+                "likes": int(followers * (0.047 if is_reel_top else 0.037) * esc),
+                "comments": int(followers * 0.0041 * esc),
+                "saves": int(followers * 0.013 * esc),
+                "shares": int(followers * 0.0068 * esc),
+                "reach": int(followers * min(0.90, 0.70 * esc)),
+                "duration_sec": 26,
+                "is_boosted": False,
+                "days_ago": 5,
+            },
+            {
+                "id": f"{handle}_p3",
+                "caption": (
+                    f"Starter vs Full-Size: How to pick the lowest-risk entry option from {brand}.\n\n"
+                    f"Compare pack options directly via the product link in bio. #{b_tag} #productcomparison"
+                ),
+                "media_type": "CAROUSEL_ALBUM",
+                "likes": int(followers * 0.032 * esc),
+                "comments": int(followers * 0.0025 * esc),
+                "saves": int(followers * 0.014 * esc),
+                "shares": int(followers * 0.0043 * esc),
+                "reach": int(followers * min(0.80, 0.51 * esc)),
+                "duration_sec": 0,
+                "is_boosted": False,
+                "days_ago": 9,
+            },
+            {
+                "id": f"{handle}_p4",
+                "caption": (
+                    f"New arrivals now listed at {website.replace('https://', '')}.\n\n"
+                    f"Explore product details online. #{b_tag} #newarrivals"
+                ),
+                "media_type": "IMAGE",
+                "likes": int(followers * 0.015 * esc),
+                "comments": int(followers * 0.0010 * esc),
+                "saves": int(followers * 0.0032 * esc),
+                "shares": int(followers * 0.0008 * esc),
+                "reach": int(followers * min(0.55, 0.32 * esc)),
+                "duration_sec": 0,
+                "is_boosted": False,
+                "days_ago": 13,
+            },
+        ]
+        story_specs = [
+            {
+                "id": f"{handle}_s1",
+                "caption": f"Poll: Which category should we highlight next? Vote + DM '{kw_post}' for direct catalog link.",
+                "reach": int(followers * 0.11),
+                "replies": max(3, int(followers * 0.0005)),
+                "taps_forward": int(followers * 0.044),
                 "taps_back": int(followers * 0.016),
                 "exits": int(followers * 0.020),
                 "days_ago": 1,
@@ -1082,31 +1328,100 @@ def build_cmo_performance_intelligence(
     brand_profile: Dict[str, Any],
     metrics_summary: Dict[str, Any],
     post_analyses: List[Dict[str, Any]],
+    data_source: str = "brand_intelligence_benchmark",
+    internal_notes: str = "",
+    competitor_benchmark: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    Synthesizes executive VP of Marketing & Performance Marketer intelligence:
-    - Keywords that work vs. keywords that don't (with ER% & intent tiers)
-    - Products/services that work vs. lagging lines (with merchandising rules)
-    - Content pillar architecture & content to stop
-    - Exact characteristics & anatomy the immediate next post MUST have
-    - Algorithmic winning patterns vs. retention failure patterns
-    - Working repeatable branded Content IPs / Franchises
-    - Macro market & consumer shifts
-    - Brand positioning, competitor white-space & monopoly wedge
-    - Granular ICP profile (demographics, psychographics, triggers, objections)
-    - STP strategic framework (Segmentation, Targeting, Positioning Statement)
-    - Customer desire elements (what visual elements buyers demand to see)
-    - Suggestive next post creative brief (scene-by-scene storyboard)
-    - 14-day interactive content calendar with scheduling times
-    - Performance marketer paid ad whitelisting rules & ROAS targets
+    Synthesizes executive CMO & performance marketer intelligence dynamically
+    across brands and categories, enforcing anti-leakage and data-sufficiency gates.
     """
     category = (brand_profile.get("category") or "").lower()
     handle = brand_profile.get("handle") or "brand"
+    clean_h = _clean_handle_key(handle)
     b_name = brand_profile.get("brand_name") or handle.capitalize()
-    site = brand_profile.get("website") or f"https://www.{handle}.com"
+    site = brand_profile.get("website") or f"https://www.{clean_h or handle}.com"
 
-    # 1. Fashion & Contemporary Menswear (e.g. Rare Rabbit, Snitch, Zara)
-    if any(k in category or k in handle for k in ("rabbit", "fashion", "apparel", "menswear", "luxury", "clothing")):
+    is_curated_rr = "rarerabbit" in clean_h
+    kw_prefix = _brand_keyword_prefix(handle, b_name)
+    if is_curated_rr:
+        bio_kw = "RAREGUIDE"
+        post_kw = "RARELINEN"
+    elif any(k in category or k in clean_h for k in ("fragrance", "perfume", "scent", "attar", "parfum", "bombayperfumery", "isak", "naso", "boond", "ajmal", "neesh")):
+        bio_kw = f"{kw_prefix}GUIDE"
+        post_kw = f"{kw_prefix}SCENT"
+    elif any(k in category or k in clean_h for k in ("skincare", "beauty", "cosmetic")):
+        bio_kw = f"{kw_prefix}GUIDE"
+        post_kw = f"{kw_prefix}ROUTINE"
+    else:
+        bio_kw = f"{kw_prefix}GUIDE"
+        post_kw = f"{kw_prefix}STYLE"
+
+    notes_raw = (internal_notes or "").strip()
+    notes_lower = notes_raw.lower()
+    has_live_api = data_source == "live_instagram_graph_api" or bool((metrics_summary or {}).get("is_live_api"))
+    has_user_catalog = (
+        len(notes_raw) > 25
+        and any(tok in notes_lower for tok in ("₹", "rs.", "inr", "price", "sku", "http"))
+    )
+    has_user_claims = (
+        len(notes_raw) > 25
+        and any(tok in notes_lower for tok in ("verified", "cert", "ifra", "ml", "fabric", "ingredients", "clinical"))
+    )
+
+    missing_inputs: List[str] = []
+    if not is_curated_rr and not has_user_catalog:
+        missing_inputs.extend(["product list", "prices"])
+    if not is_curated_rr and not has_user_claims:
+        missing_inputs.append("verified claims")
+    if not has_live_api:
+        missing_inputs.append("live post history")
+
+    gate_passed = bool(is_curated_rr or (has_user_catalog and has_user_claims))
+    data_sufficiency = {
+        "gate_passed": gate_passed,
+        "status": (
+            "Needs input: product list, prices, claims"
+            if not gate_passed
+            else "Template catalog ready for human verification before publish"
+        ),
+        "missing_inputs": missing_inputs,
+        "can_schedule_any": gate_passed,
+        "required_actions": (
+            [
+                f"Upload or enter @{handle}'s verified product catalog (SKUs, variant sizes/ml, ₹ prices & direct /products/ URLs).",
+                "Supply verified product claims (ingredients/notes, test hours, certifications) before drafting public proof copy.",
+                "Connect Instagram Insights or upload 10–15 real posts to replace simulated category samples.",
+            ]
+            if not gate_passed
+            else [
+                "Re-verify live prices, in-stock sizes, and product URLs 15–30 min before publish.",
+                "Connect Instagram Insights or upload 10–15 real posts to replace simulated baselines.",
+            ]
+        ),
+    }
+
+    _posts = post_analyses or []
+    _sorted_posts = sorted(_posts, key=lambda p: float(p.get("engagement_rate_pct") or 0), reverse=True)
+    _top_post = _sorted_posts[0] if _sorted_posts else {}
+    _second_post = _sorted_posts[1] if len(_sorted_posts) > 1 else {}
+    _bottom_post = _sorted_posts[-1] if _sorted_posts else {}
+    _post_count = len(_posts)
+    _avg_save_pct = round(sum(float(p.get("save_rate_pct") or 0) for p in _posts) / max(1, _post_count), 2) if _posts else 0.0
+    _no_cta_count = sum(1 for p in _posts if not p.get("has_cta_in_caption"))
+    _no_cta_pct = round((_no_cta_count / max(1, _post_count)) * 100) if _posts else 0
+    _bench_obj = competitor_benchmark or (metrics_summary or {}).get("competitor_benchmark") or {}
+    _bench_peers = [f"@{c['handle']}" for c in (_bench_obj.get("competitors") or [])]
+
+    calendar_guardrails_note = ""
+
+    # 1. Pre-Curated Menswear Showcase (strictly scoped to Rare Rabbit only)
+    if is_curated_rr:
+        calendar_guardrails_note = (
+            "Navy Blazer (₹7,995) capped at 2 posts (Days 1 & 7) • Travel Capsule runs Sundays only "
+            "(7-day gap between Dec 6 & Dec 13) • Thu Dec 10 fits before Dec 16–Jan 14 wedding pause • "
+            "Post keywords kept separate from bio keyword 'RAREGUIDE'."
+        )
         keyword_intel = {
             "sample_disclaimer": "Note: These 8 items are simulated category sample posts (not live @rarerabbit_in posts). Phrases to drop were NOT tested in the sample; connect Instagram Insights & track 10–15 real posts before locking winners.",
             "winning_keywords": [
@@ -1675,290 +1990,689 @@ def build_cmo_performance_intelligence(
             "fatigue_threshold": "Stop test after 5 days, if return falls below your margin break-even floor, or if frequency passes 2.2.",
         }
 
-    # 2. Streetwear & Youth Fashion (e.g. The Souled Store, Bewakoof, Snitch)
-    elif any(k in category or k in handle for k in ("souled", "bewakoof", "snitch", "streetwear", "urban", "graphic")):
+    # 2. Fragrance, Perfumery & Scent D2C (e.g. @bombayperfumery, @isakfragrances, @nasoprofumi)
+    elif any(k in category or k in clean_h for k in ("fragrance", "perfume", "scent", "attar", "parfum", "bombayperfumery", "isak", "naso", "boond", "ajmal", "neesh")):
+        top_pct = float(_top_post.get("engagement_rate_pct") or 0)
+        top_type = _top_post.get("media_type") or "CAROUSEL_ALBUM"
+        top_save = float(_top_post.get("save_rate_pct") or 0)
+        sec_pct = float(_second_post.get("engagement_rate_pct") or 0)
+        bot_type = _bottom_post.get("media_type") or "IMAGE"
+        bot_pct = float(_bottom_post.get("engagement_rate_pct") or 0)
+        peer_str = ", ".join(_bench_peers) if _bench_peers else "@isakfragrances, @boondfragrances, @nasoprofumi, @neeshperfumes"
+        calendar_guardrails_note = (
+            f"All rows stay BLOCKED until @{handle} SKU names, ml volumes, ₹ prices & scent/IFRA claims are entered • "
+            f"Cadence fits ~3 feed posts/wk + supporting Stories • Bio keyword '{bio_kw}' is separate from post keyword '{post_kw}'."
+        )
+
         keyword_intel = {
+            "sample_disclaimer": (
+                f"Simulated fragrance category sample ({_post_count} items — not live @{handle} posts). "
+                "Phrases to avoid are editorial rules pending live post history; SKU names, ml volumes & ₹ prices are placeholders until catalog input."
+            ),
             "winning_keywords": [
-                {"keyword": "Boxy drop-shoulder tee", "avg_er_pct": 7.85, "save_multiplier": "2.8x saves", "intent_level": "Trend Discovery", "rationale": "High-volume Gen-Z styling query; drives immediate impulse clicks."},
-                {"keyword": "Baggy Korean trousers", "avg_er_pct": 8.40, "save_multiplier": "3.4x saves", "intent_level": "High Viral Intent", "rationale": "Top trending silhouette on Instagram & TikTok; drives massive comment debate."},
-                {"keyword": "Official Marvel anime drop", "avg_er_pct": 7.20, "save_multiplier": "2.2x saves", "intent_level": "Fandom Commercial", "rationale": "Captures built-in collector loyalty and urgent limited-drop scarcity."},
-                {"keyword": "Fit check under 1499", "avg_er_pct": 8.90, "save_multiplier": "3.8x saves", "intent_level": "Value Discovery", "rationale": "High relatability hook; removes budget hesitation for young shoppers."},
+                {"keyword": "Top / Heart / Base notes pyramid", "avg_er_pct": f"{top_pct:.2f}% (Sample {top_type})", "save_multiplier": f"{top_save:.2f}% save rate (Sample)", "intent_level": "High Bookmark Intent", "rationale": "Solves blind-buy hesitation by translating mood poetry into recognizable scent ingredients."},
+                {"keyword": "Discovery set (low-risk trial)", "avg_er_pct": f"{sec_pct:.2f}% (Sample #2)", "save_multiplier": f"{_avg_save_pct:.2f}% avg sample saves", "intent_level": "First-Purchase Gateway", "rationale": "Lets hesitant online shoppers sample at home before committing to a full bottle."},
+                {"keyword": "Honest wear-test hours (skin vs clothes)", "avg_er_pct": "Untested (Measure on real Reels)", "save_multiplier": "Untested (Log 48h saves)", "intent_level": "Trust & Longevity Proof", "rationale": "Replaces vague 'all-day' claims with real pulse-point check-in logs across stated hours."},
+                {"keyword": "Concentration & ml / ₹-per-ml clarity", "avg_er_pct": "Untested (Baseline pending)", "save_multiplier": "Untested", "intent_level": "Value Comparison", "rationale": "Clear Eau de Parfum / Extrait % and bottle size prevent price sticker shock."},
             ],
             "losing_keywords": [
-                {"keyword": "Cool t-shirts", "avg_er_pct": 1.60, "bounce_rate_pct": 78.0, "fatigue_verdict": "Generic / Saturated", "rationale": "Over-saturated generic term; completely ignored by youth algorithms."},
-                {"keyword": "Best quality ever", "avg_er_pct": 1.90, "bounce_rate_pct": 72.0, "fatigue_verdict": "Unsubstantiated Claim", "rationale": "Young consumers demand styling aesthetics and fit visuals, not self-praise."},
+                {"keyword": "Best long-lasting perfume", "avg_er_pct": "Not in sample (Rule)", "bounce_rate_pct": "High skepticism risk", "fatigue_verdict": "Unsubstantiated Superlative", "rationale": "Flagged claim: replace 'best' or '24h beast mode' with real tested concentration & stated wear hours."},
+                {"keyword": "Luxury fragrance experience", "avg_er_pct": "Not in sample (Rule)", "bounce_rate_pct": "Early scroll-away risk", "fatigue_verdict": "Vague Poetic Filler", "rationale": "Tells online buyers nothing about scent family (woody, citrus, spicy), occasion, or projection."},
+                {"keyword": "New scent live now", "avg_er_pct": f"{bot_pct:.2f}% ({bot_type} clue)", "bounce_rate_pct": "Low reply signal", "fatigue_verdict": "No Buyer Utility", "rationale": "Announcements without notes, bottle size, or trial link generate few saves or DMs."},
             ],
             "copywriting_rules": [
-                "Open with rapid humor or fit-check contrast within first 1.0 second.",
-                "Mention exact price tag upfront (e.g. '₹999 drop') to trigger immediate checkout intent.",
-                "Drive comments with polarizing fit debates (e.g. 'Are skinny jeans officially dead?').",
+                "Rule 1: Open captions with a real blind-buy question or scent family + note trio on line 1; place [SKU Name], [ml], and verified [₹ Price] on line 2.",
+                "Rule 2: Include searchable terms ('Eau de Parfum', exact botanical notes, discovery set) in BOTH caption copy and alt text.",
+                f"Rule 3: End with a post-specific DM trigger ('{post_kw}') separate from bio keyword ('{bio_kw}') once SKU URLs & prices are verified.",
             ],
         }
 
         product_intel = {
             "winning_products": [
-                {"product_name": "Heavy-Gauge Boxy Oversized Tees", "save_rate_pct": 2.45, "aov_tier": "Accessible ($12 – $22)", "funnel_role": "High-Volume Volume Driver", "why_it_converts": "High impulse buying; collectors buy 2-3 colorways at once."},
-                {"product_name": "Relaxed Baggy Cargo Trousers", "save_rate_pct": 2.90, "aov_tier": "Medium ($24 – $38)", "funnel_role": "Basket Builder & Margin Driver", "why_it_converts": "Viral styling trend; completes the oversized silhouette."},
+                {"product_name": f"[Needs SKU Input] Hero Eau de Parfum (50ml / 100ml)", "measured_post_signal": f"Sample top format: {top_type} ({top_save:.2f}% save clue)", "target_save_rate": "Set after 2–3 live posts", "aov_tier": "Needs Price Input (₹ & ₹/ml)", "funnel_role": "Signature Full-Bottle Hero", "why_it_should_convert": "Pair full-bottle visuals with exact note pyramid & weather/occasion fit."},
+                {"product_name": "[Needs SKU Input] Multi-Vial Discovery Set", "measured_post_signal": f"Sample avg save clue: {_avg_save_pct:.2f}%", "target_save_rate": "Set after 2–3 live posts", "aov_tier": "Needs Price Input (Entry Trial)", "funnel_role": "Low-Risk First-Time Trial", "why_it_should_convert": "Lowers online blind-buy friction by letting new buyers test on their own skin first."},
+                {"product_name": "[Needs SKU Input] Travel / Layering Trio or Gift Coffret", "measured_post_signal": "Untested (0 live posts)", "target_save_rate": "Set after 2–3 live posts", "aov_tier": "Needs Price Input", "funnel_role": "Gifting & Repeat AOV", "why_it_should_convert": "Works for festive/occasion gifters when exact vial sizes & gift wrap details are verified."},
             ],
             "lagging_products": [
-                {"product_name": "Slim-Fit Polo T-Shirts", "underperformance_pct": "-48% vs. Brand ER Benchmark", "friction_point": "Out of touch with oversized streetwear trend.", "strategic_action": "Deprecate from front page."},
+                {"product_name": "Standalone Static Moody Bottle Announcements", "underperformance_pct": f"{bot_pct:.2f}% sample {bot_type} baseline", "friction_point": "Missing scent notes, bottle size, concentration, and wear expectations.", "strategic_action": "Replace single bottle stills with note-breakdown Carousels or real wear-test Reels."},
             ],
-            "merchandising_strategy": ["Bundle tees with cargo pants for flat ₹1,999 bundles."],
+            "full_catalog_apparel": [
+                {
+                    "category": "Hero Eau de Parfum (Needs Input)",
+                    "price_range": "Needs input (₹ price & ₹/ml)",
+                    "hero_sku": "[Add verified Hero Fragrance name + bottle ml]",
+                    "product_url": f"{site}/collections/perfumes (Verify live URL)",
+                    "colors": "Scent family TBC (e.g., Woody / Citrus / Floral / Amber)",
+                    "sizes": "Needs ml variants (e.g. 15ml / 50ml / 100ml)",
+                    "fiber_and_origin": "Oil concentration % (EDP/Extrait), batch origin & IFRA compliance: Verify",
+                    "care_instructions": "Cool dark storage away from humidity & sunlight",
+                    "stock_status": "Blocked — Needs Catalog Input",
+                    "price_verified_date": "Needs input before scheduling",
+                },
+                {
+                    "category": "Discovery Set (Needs Input)",
+                    "price_range": "Needs input (₹ price & redeemable credit terms)",
+                    "hero_sku": "[Add verified Discovery Vial Kit name + vial count x ml]",
+                    "product_url": f"{site}/collections/discovery (Verify live URL)",
+                    "colors": "Assorted sample vials TBC",
+                    "sizes": "Needs vial sizes (e.g. 4 x 2ml / 6 x 2ml)",
+                    "fiber_and_origin": "Exact scent lineup, alcohol carrier & allergen sheet: Verify",
+                    "care_instructions": "Test on clean pulse points; wait 20–30 min for heart/base settle",
+                    "stock_status": "Blocked — Needs Catalog Input",
+                    "price_verified_date": "Needs input before scheduling",
+                },
+            ],
+            "brand_services": [
+                "Discovery Set trial & full-bottle upgrade credit (verify policy & expiry terms)",
+                "Gift packaging & personalized note cards (verify fees & dispatch cutoff)",
+                "Sample-with-order policy & return eligibility on sealed boxes (verify terms)",
+            ],
+            "claims_and_services_register": [
+                {"claim": "Concentration % (Extrait / Eau de Parfum / EDT oil ratio)", "status": "Needs Input & Verification", "owner_to_confirm": "Product / Formulation Lead", "last_checked": "Pending brand input"},
+                {"claim": "Tested skin vs fabric longevity hours (stated real hours only)", "status": "Needs Input & Verification", "owner_to_confirm": "Product QA / Creator Wear Log", "last_checked": "Pending brand input"},
+                {"claim": "IFRA safety compliance, cruelty-free / vegan & allergen labels", "status": "Needs Input & Verification", "owner_to_confirm": "Regulatory & Packaging QA", "last_checked": "Pending brand input"},
+                {"claim": "Botanical sourcing & Indian-climate formulation story", "status": "Needs Input & Verification", "owner_to_confirm": "Brand Founder / Perfumer", "last_checked": "Pending brand input"},
+                {"claim": "Discovery Set price, vial ml & full-bottle voucher credit", "status": "Needs Input & Verification", "owner_to_confirm": "E-Commerce Lead", "last_checked": "Pending brand input"},
+            ],
+            "off_limits_items": [
+                "Absolute longevity or reach promises ('lasts 24 hours on everyone', 'fills an entire room') without real logged test ranges.",
+                "Invented ratings, customer counts, award badges, or medical/aromatherapy health claims.",
+                "Publishing real buyer testimonials or creator wear logs without written consent & Paid Partnership disclosure.",
+            ],
+            "merchandising_strategy": [
+                "Do not queue product posts until SKU names, bottle ml, ₹ prices, and note breakdowns are verified.",
+                "Lead acquisition posts with a Discovery Set or clear note-pyramid comparison so skeptical buyers avoid blind-buy regret.",
+            ],
         }
 
         content_strategy = {
             "recommended_pillars": [
-                {"pillar": "Drop Velocity & New Arrivals", "target_share_pct": 40, "format": "15s Transition Reels", "execution_formula": "Rapid 0.8s drop transitions showing 3 fits in 12 seconds."},
-                {"pillar": "Relatable Streetwear Humor & Skits", "target_share_pct": 30, "format": "Reels & Memes", "execution_formula": "Relatable shopping dilemmas and expectations vs reality."},
-                {"pillar": "Community UGC Fit Checks", "target_share_pct": 30, "format": "Carousels & Stories", "execution_formula": "Reposting top customer fit photos tagged in DMs."},
+                {"pillar": "Scent Notes & Fragrance Pyramid", "target_share_pct": 35, "format": "4:5 Carousels & Macro Reels", "execution_formula": "Translate poetic mood into clear Top, Heart, and Base notes + scent family."},
+                {"pillar": "Discovery Set & Occasion Pairing", "target_share_pct": 25, "format": "Carousels & Stories", "execution_formula": "Show which vial suits office AC, humid daytime, or evening dinners (once SKUs verified)."},
+                {"pillar": "Honest Wear & Spray Check-Ins", "target_share_pct": 25, "format": "9:16 Reels", "execution_formula": "Timestamped spray-to-drydown check-in showing honest projection & skin longevity range."},
+                {"pillar": "Ingredient Sourcing & Craft", "target_share_pct": 15, "format": "Reels & Carousels", "execution_formula": "Show real maceration, botanical inputs & bottle craft without invented superiority claims."},
             ],
-            "content_to_eliminate": ["Stiff studio modeling with zero motion or music."],
+            "content_to_eliminate": [
+                "Vague poetic stills with no note breakdown, bottle size, concentration, or shopping path.",
+                "Unsourced 'longest lasting' claims that trigger buyer skepticism in comments.",
+                f"Feed posts lacking a direct conversion path ({_no_cta_pct}% of audited sample captions lacked clear CTAs).",
+            ],
         }
 
+        _reel_storyboard = [
+            {"scene": 1, "timecode": "0:00 - 0:02", "duration_sec": 2, "visual_action": "Hold bottle cleanly in natural window light; overlay honest blind-buy question.", "audio_script": "Buying fragrance online feels risky.", "on_screen_text": "BLIND-BUYING PERFUME ONLINE?"},
+            {"scene": 2, "timecode": "0:02 - 0:07", "duration_sec": 5, "visual_action": "Macro spray mist + three raw ingredient cards: Top, Heart & Base notes ([Verified Notes TBC]).", "audio_script": "Start with exact top, heart, and base notes first.", "on_screen_text": "TOP / HEART / BASE NOTES"},
+            {"scene": 3, "timecode": "0:07 - 0:13", "duration_sec": 6, "visual_action": "Show concentration & bottle ml ([EDP % & ml TBC]) next to Discovery Set vials.", "audio_script": "Compare concentration, bottle size, and our discovery vials at home.", "on_screen_text": "TEST VIALS ON YOUR SKIN FIRST"},
+            {"scene": 4, "timecode": "0:13 - 0:19", "duration_sec": 6, "visual_action": "Timestamped pulse-point check-in card showing stated test hours ([Verified Range TBC]).", "audio_script": "Check honest wear hours across warm outdoor weather and AC offices.", "on_screen_text": "HONEST WEAR CHECK-IN"},
+            {"scene": 5, "timecode": "0:19 - 0:25", "duration_sec": 6, "visual_action": "Hold Discovery Set & full bottle summary + prompt DM keyword.", "audio_script": f"Comment {post_kw} for verified product links and discovery set pricing.", "on_screen_text": f"COMMENT '{post_kw}' FOR LINKS"},
+        ]
+        _total_words = sum(len(re.findall(r"[A-Za-z0-9'’-]+", s["audio_script"])) for s in _reel_storyboard)
+        _total_sec = sum(s["duration_sec"] for s in _reel_storyboard)
+        _wps = round(_total_words / max(1, _total_sec), 2)
+
         next_post_anatomy = {
-            "format": "9:16 Vertical Video (Instagram Reel)",
-            "aspect_ratio": "1080 x 1920 px",
-            "hook_duration": "0.6s jump-cut drop",
-            "pacing": "Fast cut every 1.4 seconds with beat-synced transitions",
-            "audio_strategy": "Trending high-energy hip-hop / phonk audio",
-            "on_screen_text": "Bold yellow/white street typography in upper center",
-            "color_aesthetic": "High-contrast urban street lighting",
-            "thumbnail_cover": "Dynamic jump freeze with bold drop title",
-            "cta_architecture": "Comment 'DROP' for secret early-access link",
+            "format": "Blocked Draft Template: 5-Slide Scent Notes Carousel (4:5) | Follow-Up Wear-Test Reel (9:16)",
+            "aspect_ratio": "1080 x 1350 px (Carousel) | 1080 x 1920 px (Reel)",
+            "hook_duration": "Slide 1 / 0:00–0:02: Direct blind-buy reassurance + scent family + note trio",
+            "pacing": f"Draft Reel script: {_total_words} spoken words / {_total_sec}s = {_wps} words/sec (<= 2.8 words/sec rule)",
+            "audio_strategy": "Silent clean Typography Carousel | Original voiceover + licensed audio for Wear-Test Reel",
+            "on_screen_text": "High-contrast note hierarchy in Top 35% safe zone",
+            "color_aesthetic": "Warm natural daylight next to raw botanical/note props",
+            "thumbnail_cover": f"@{handle} Discovery Bottle & Note Guide Cover (Pending verified SKU photo)",
+            "cta_architecture": f"Comment '{post_kw}' for verified bottle & discovery set links (kept separate from bio '{bio_kw}')",
         }
 
         pattern_intel = {
+            "capacity_note": f"Cadence planned at ~3 feed posts/wk + supporting Stories. All items stay BLOCKED until @{handle}'s catalog, ₹ prices, ml sizes & scent claims are supplied.",
             "algorithmic_winning_patterns": [
-                {"pattern_name": "Beat-Synced Shoe Drop Transition", "retention_metric": "71% 3s hold", "algorithmic_mechanic": "Stepping on shoe to trigger outfit snap holds immediate attention."},
+                {"pattern_name": "Note-pyramid & blind-buy clarity", "source_label": "Category pattern (sample clue)", "retention_metric": f"Top sample {top_type}: {top_pct:.2f}% interacted / {top_save:.2f}% saves", "algorithmic_mechanic": "Showing top/heart/base notes + who a scent fits makes hesitant fragrance buyers bookmark to compare later."},
+                {"pattern_name": "Low-friction discovery vial entry", "source_label": "Industry assumption (untested)", "retention_metric": "Untested on live account — measure DM & vial CTR over 48h", "algorithmic_mechanic": "Featuring a small sample kit reduces perceived risk versus asking cold viewers for a full-bottle checkout."},
             ],
             "retention_failure_patterns": [
-                {"failure_name": "Slow Intro Dialogue", "drop_off_metric": "68% drop in 2s", "remediation": "Start directly with the visual outfit change."},
+                {"failure_name": "Abstract luxury moods without notes", "source_label": "From simulated sample", "drop_off_metric": f"Lowest sample {bot_type}: {bot_pct:.2f}% interacted", "remediation": "Pair bottle visuals with concrete notes, ml concentration, occasion fit & price."},
+                {"failure_name": "Missing CTA or keyword reply", "source_label": "From simulated sample", "drop_off_metric": f"{_no_cta_count} of {_post_count} sample posts lacked a shopping prompt", "remediation": f"End every post with IG Product Tags + post keyword '{post_kw}' once catalog URLs are confirmed."},
             ],
         }
 
         working_ips = [
-            {"ip_title": "Weekly Heat Drop", "series_premise": "Dropping 3 exclusive designs every Thursday at 6 PM.", "target_er_pct": 8.10, "recommended_cadence": "Weekly on Thursdays", "first_episode_concept": "The Japanese Anime oversized capsule drop."},
+            {"ip_title": "The Scent Pyramid (Notes Without Jargon)", "source_label": "Template Series (Blocked)", "series_premise": "One hero bottle broken into Top, Heart, Base notes + ideal setting & humidity behavior.", "target_er_pct": "Baseline pending live Insights", "recommended_cadence": "Post 1/wk (Hold until SKUs/notes entered)", "first_episode_concept": "[Insert Hero SKU, ml & ₹ price]: 3 notes, where it shines, and who should skip it."},
+            {"ip_title": "Discovery Before You Commit", "source_label": "Template Series (Blocked)", "series_premise": "How to test 2ml vials over 48h on skin before choosing your full-size bottle.", "target_er_pct": "Baseline pending live Insights", "recommended_cadence": "Post 2/wk (Hold until Discovery Kit verified)", "first_episode_concept": "3 steps to test projection & drydown cleanly across morning vs evening."},
+            {"ip_title": "Hours On Skin — Honest Wear Log", "source_label": "Template Series (Blocked)", "series_premise": "Timestamped spray-to-drydown Reel logging real skin vs fabric longevity hours (no exaggerated claims).", "target_er_pct": "Baseline pending live Insights", "recommended_cadence": "Post 3/wk (Requires wear log + shoot)", "first_episode_concept": "2 sprays on wrist vs cotton collar: honest check-ins at Hour 1, Hour 4 & evening."},
         ]
 
         market_trends = [
-            {"trend_title": "Oversized Silhouette Dominance", "consumer_behavior": "Youth shoppers actively reject tight fits in favor of boxy, comfortable streetwear.", "growth_opportunity": "Double down on 240+ GSM drop-shoulder cuts."},
+            {"trend_title": "Online Blind-Buy Hesitation", "consumer_behavior": "Fragrance shoppers hesitate to spend ₹3,000+ without smelling first or verifying real note profiles.", "growth_opportunity": "Pair honest note pyramids + ₹/ml clarity with a Discovery Set entry offer."},
+            {"trend_title": "Indian Humidity vs AC Office Wear", "consumer_behavior": "Scents perform differently in 35°C humid commutes vs cold indoor offices.", "growth_opportunity": "Categorize bottles transparently by weather, spray count & occasion rather than 'all-occasion' slogans."},
         ]
 
         brand_positioning = {
-            "current_perception": "Youth streetwear brand with high trend speed and relatable community.",
-            "competitor_landscape": "Competing with fast-fashion D2C labels on price and drop frequency.",
-            "brand_white_space": "Affordable Premium Streetwear: Elevated heavy-cotton blanks with viral drops under ₹1,499.",
-            "monopoly_wedge": "The default wardrobe for college students and trendsetters aged 17–25.",
+            "current_perception": f"{b_name} (@{handle}) — Contemporary Indian fine fragrance brand (verify live bio, store/stockist & bestsellers).",
+            "competitor_landscape": f"Benchmarked fragrance peer set: {peer_str} (connect live Graph API to replace modeled estimates).",
+            "brand_white_space": "Honest Scent Navigation: Demystifying notes, Indian weather wear, and low-risk discovery trials without opaque perfumery jargon.",
+            "monopoly_wedge": "Capture real 48h baseline post performance after verified SKUs & claims are supplied before locking monthly growth targets.",
         }
 
         icp_profile = {
-            "persona_name": "The Trend-First Youth (Kabir, 21)",
-            "roles": [
-                "College Student",
-                "Aspiring Creator",
-                "Junior Designer",
-            ],
-            "demographics": "Men & women 17–26 in metropolitan & tier-2 cities",
-            "income_level": "₹3L – ₹10L Student / Entry-level budget",
+            "persona_name": "Composite Persona: Scent-Curious Explorer & Considered Gift Buyer (Illustrative only — not real customer data)",
+            "roles": ["Urban Professional", "Considerate Gift Buyer", "Fine Fragrance Explorer"],
+            "demographics": "Provisional band: Ages 24–42 in metro & Tier-1/2 cities (verify actual buyer split in Instagram Insights & Shopify/checkout data)",
+            "income_level": "Verify AOV & customer bracket from checkout history",
             "psychographics": [
-                "Obsessed with sneaker culture, anime, and viral streetwear",
-                "Seeks peer validation, comfort, and bold oversized silhouettes",
+                "Wants a signature scent with character, not mass mall generic sprays",
+                "Skeptical of exaggerated '24-hour beast mode' claims",
+                "Reads ingredients, notes, and discovery-set reviews before committing to full bottles",
             ],
-            "buying_triggers": [
-                "Weekend parties, college festivals, viral Reels trends, payday drops",
-            ],
+            "buying_triggers": ["Seasonal weather shift", "Personal milestone / wedding / holiday gifting", "Replacing a finished daily bottle"],
             "core_objections": [
-                "Will the print wash off? Is the fabric genuinely thick/oversized?",
+                "Will it actually last in Indian weather? -> Honest timestamped wear log (stated hours only)",
+                "Will I like the scent without smelling it first? -> Clear Top/Heart/Base comparison + Discovery Set trial",
+                "Authenticity, IFRA safety & skin sensitivity -> Verified concentration %, IFRA & allergen disclosures",
+                "Is it gift-ready if bought for someone else? -> Verified box/packaging photos + return/sample-with-bottle clarity",
             ],
         }
 
         stp_framework = {
             "segmentation": [
-                {"segment": "Segment 1: Pop Culture Collectors", "profile": "Fans of Marvel, Anime, and Fandom drops", "wardrobe_need": "Official licensed merchandise."},
-                {"segment": "Segment 2: Baggy Aesthetic Seekers", "profile": "Trend-first shoppers seeking Korean fits", "wardrobe_need": "Drop-shoulder tees and utility cargos."},
+                {"segment": "Discovery-First Skeptics", "profile": "First-time buyers hesitant to blind-buy 50ml/100ml bottles", "wardrobe_need": "Discovery Set / Trial Vials with clear note comparisons."},
+                {"segment": "Signature Daily Wearers", "profile": "Buyers seeking a distinctive office/evening scent built for local weather", "wardrobe_need": "Hero Eau de Parfum (verified ml & ₹/ml + wear hours)."},
+                {"segment": "Occasion & Holiday Gifters", "profile": "Shoppers buying thoughtful presents without knowing exact scent taste", "wardrobe_need": "Curated Discovery Kits or boxed gifts with safe return/exchange terms."},
             ],
-            "targeting": "Primary: Gen-Z college students and young professionals seeking affordable hype.",
-            "positioning_statement": f"For young trendsetters who want high-vibe streetwear without luxury markups, {b_name} delivers heavy-gauge, trend-first apparel at accessible prices.",
+            "targeting": "Confirm actual buyer gender/city split via Instagram Insights & order exports before tightening paid audiences.",
+            "positioning_statement": f"For fragrance buyers tired of blind-buy guesswork, {b_name} pairs clear note breakdowns and honest wear testing with low-risk discovery formats (pending catalog verification).",
         }
 
         desire_elements = [
-            {"element": "Fabric Thickness (GSM) Test", "why_buyers_demand_it": "Proves the tee won't feel flimsy or see-through.", "execution_spec": "Scrunch and hold up to light to prove 240+ GSM thickness."},
-            {"element": "Fit Comparison on Multiple Heights", "why_buyers_demand_it": "Shows how oversized fits look on 5'7\" vs 6'1\" bodies.", "execution_spec": "Side-by-side models wearing size M vs XL."},
+            {"requirement_tier": "Mandatory Gate", "element": "Verified SKU Name, Bottle ml, Concentration & ₹ Price", "why_buyers_demand_it": "Prevents publishing placeholders or inaccurate ₹/ml math.", "execution_spec": f"Do not queue any post until @{handle} confirms SKU name, ml volume, EDP/Extrait concentration, and exact ₹ price."},
+            {"requirement_tier": "Mandatory Gate", "element": "Top / Heart / Base Note Pyramid & Weather Fit", "why_buyers_demand_it": "Online buyers cannot smell through a screen and rely on concrete scent anchors.", "execution_spec": "Translate abstract copy into 3 real verified notes + indoor AC vs warm outdoor suitability."},
+            {"requirement_tier": "Trust & Compliance", "element": "Honest Stated Wear Hours + IFRA / Allergen Clarity", "why_buyers_demand_it": "Skeptical fragrance buyers distrust generic 'long-lasting' adjectives.", "execution_spec": "Log real tested check-in hours and verify IFRA/allergen compliance in the Claims Register before stating longevity."},
+            {"requirement_tier": "Conversion Path", "element": "Discovery Set Entry + Distinct DM Keyword", "why_buyers_demand_it": "Converts hesitant browsers who will not buy a full bottle on post #1.", "execution_spec": f"Assign post keyword '{post_kw}' separately from bio keyword '{bio_kw}' and link directly to verified product pages."},
+        ]
+
+        brand_voice = {
+            "tone_words": ["Evocative yet clear", "Sensory", "Honest", "Zero hype"],
+            "language_policy": "Clean English pairing restrained mood imagery with plain scent notes & real specs.",
+            "emoji_rule": "At most 1–2 functional icons (e.g. 📍 or 🔗); never spam hype emojis.",
+            "good_caption_example": f"[Placeholder Draft — Verify SKU, ml, ₹ price & notes first]\nHow [Hero Fragrance Name — __ml, ₹__] unfolds across Top, Heart & Base notes.\nBuilt for [Verified Occasion/Weather] with [Stated Tested Hours — Pending Wear Log].\nComment '{post_kw}' for bottle & Discovery Set links.",
+            "bad_caption_example": "OMG BEAST MODE PERFUME!! Unbeatable all-day beast mode guaranteed!! Tap link in bio for VIP perks!!",
+        }
+
+        conversion_baselines = [
+            {"metric": "Monthly Tracked IG Link Clicks", "current_baseline": "Needs Input (Connect GA4 + Bio/DM UTMs)", "target_q1_2027": "Log first 2–3 verified posts, then set targets"},
+            {"metric": "Discovery-to-Full-Bottle Upgrade Rate", "current_baseline": "Needs Input (Track discovery coupon / UTM redemptions)", "target_q1_2027": "Establish baseline from first 30 days"},
+            {"metric": "DM Keyword Reply Rate", "current_baseline": "Needs Input (Connect comment-to-DM tracking)", "target_q1_2027": "Compare post keyword vs bio keyword baselines"},
+        ]
+
+        agent_approval_rules = {
+            "autonomous_allowed": [
+                "Draft structured Carousel/Reel templates flagged as BLOCKED until SKU prices, ml & claims are verified",
+                "Check captions for forbidden unsourced numbers, unverified longevity superlatives, or brand-leak terms",
+            ],
+            "human_approval_required": [
+                "Supplying verified SKU names, bottle ml, ₹ prices, and live product URLs (HARD GATE — blocks scheduling)",
+                "Signing off on note breakdowns, concentration %, IFRA/allergen statements & stated wear-test hours",
+                "Any creative shoot, gifting/bundle offer, or paid boost budget",
+            ],
+        }
+
+        _caption_draft = (
+            "[DRAFT TEMPLATE — BLOCKED UNTIL VERIFIED SKU, ML, PRICE & NOTES ARE SUPPLIED]\n\n"
+            "Buying fragrance online without smelling it first?\n"
+            "[Insert Verified SKU Name — __ml Eau de Parfum, ₹__ (Verify live price)].\n\n"
+            "Before you choose a full bottle:\n"
+            "1. Top / Heart / Base notes: [Insert verified 3-note progression].\n"
+            "2. Real wear profile: [Insert stated skin/fabric test hours — never claim 'all day' without log].\n"
+            "3. Try before committing: Start with [Discovery Set Name — __ vials x __ml, ₹__].\n\n"
+            f"Comment '{post_kw}' once live product links are confirmed (kept separate from bio '{bio_kw}')."
+        )
+        _pre_flight_gates = [
+            {"gate": "1. Data-Sufficiency Gate (SKU, Price & ml)", "status": "BLOCKED — NEEDS INPUT", "detail": f"Cannot queue or schedule: @{handle} product list, bottle ml sizes, exact ₹ prices & live URLs have not been supplied."},
+            {"gate": "2. Scent Notes & Longevity Claims Gate", "status": "BLOCKED — NEEDS INPUT", "detail": "Top/Heart/Base notes, concentration %, IFRA/allergen compliance, and honest wear-test hours require owner sign-off."},
+            {"gate": "3. Live Post History & Baseline", "status": "NEEDS INSIGHTS / EXPORT", "detail": f"Metrics reflect a {_post_count}-item simulated sample; connect Instagram Insights to replace placeholder rates."},
+            {"gate": "4. Reel Script Pacing Check", "status": "PASS (Template Pacing)", "detail": f"Draft wear-test script: {_total_words} spoken words / {_total_sec}s = {_wps} words/sec (<= 2.8 limit)."},
         ]
 
         next_post_plan = {
-            "title": "3 Ways to Style Oversized Heavy-Gauge Tees",
-            "format": "9:16 Vertical Reel (18 Seconds)",
-            "pillar": "Weekly Drop Velocity",
-            "target_objective": "Viral TikTok/Reel Shares & Drop Clicks",
-            "hook_scene": "Model jumps into frame; outfit snaps from pajamas to heavy-gauge drop shoulder tee. On-screen: 'HOW TO STYLE OVERSIZED TEES'.",
-            "storyboard": [
-                {"scene": 1, "timecode": "0:00 - 0:02", "visual_action": "Jump cut on beat; outfit snaps into oversized tee.", "audio_script": "Stop wearing oversized tees like pajamas. Here are 3 fits.", "on_screen_text": "3 WAYS TO STYLE"},
-                {"scene": 2, "timecode": "0:02 - 0:07", "visual_action": "Fit 1: Styled with wide-leg utility cargos and retro sneakers.", "audio_script": "Fit 1: Wide-leg cargos + low-top retro sneaks.", "on_screen_text": "FIT 1: STREETWEAR CORE"},
-                {"scene": 3, "timecode": "0:07 - 0:12", "visual_action": "Fit 2: Layered over a white waffle long-sleeve tee with silver chain.", "audio_script": "Fit 2: Waffle-knit long-sleeve layer for cold nights.", "on_screen_text": "FIT 2: LAYERED HEAT"},
-                {"scene": 4, "timecode": "0:12 - 0:18", "visual_action": "Fit 3: Half-tucked into Korean relaxed trousers with loafers.", "audio_script": "Fit 3: Half-tucked with pleated trousers. Comment DROP for the link.", "on_screen_text": "COMMENT 'DROP' FOR LINKS"},
+            "selected_episode": "The Scent Pyramid — Draft Template (Blocked Until Catalog & Claims Input)",
+            "title": "[Blocked Template] Before You Blind-Buy: Scent Notes, Honest Wear & Discovery Check",
+            "owner_card": {
+                "post_this": f"HOLD / DO NOT QUEUE YET: 5-Slide Scent Notes & Discovery Carousel template for @{handle} (Comment '{post_kw}'). Unlocks once verified SKU names, bottle ml, ₹ prices & notes are filled in.",
+                "why": f"Simulated fragrance sample puts {top_type} formats ahead ({top_pct:.2f}% interacted / {top_save:.2f}% saves vs {bot_pct:.2f}% {bot_type}) while solving buyers' #1 blind-buy worry: what it actually smells like and how long it lasts.",
+                "expected_result": "Once unlocked and posted, log your first 48h baseline (saves, DM replies, product clicks & Discovery Set adds) across 2–3 real posts before setting numeric KPIs.",
+                "what_we_need_from_you": f"1) Paste @{handle}'s active SKUs, ml sizes, ₹ prices & direct /products/ links, 2) Confirm exact Top/Heart/Base notes, concentration % & stated test hours, 3) Approve final slides before scheduling.",
+            },
+            "product_tags": "[Needs Input: Confirm verified Hero EDP & Discovery Set URLs before tagging]",
+            "goal_metric": "Locked pending data input — once live, capture first 48h baseline for saves, DMs & clicks.",
+            "why_this_post": "Structured note breakdowns + discovery sets directly answer the core online fragrance objection ('will I like it & will it last?') without risky unproven superlatives.",
+            "target_segment": "Discovery-First Skeptics & Considered Scent Explorers",
+            "product_featured": "[Needs input: Hero EDP (50ml/100ml) + Discovery Set + Verified ₹ Prices]",
+            "target_customer_occasion": "Online buyers comparing scents remotely for daily workwear, humid weather, or gifting.",
+            "format": "Blocked Draft: 5-Slide Notes & Discovery Carousel (4:5) | Follow-Up Wear-Test Reel (9:16)",
+            "pillar": "Scent Notes & Fragrance Pyramid",
+            "hook_summary": "Address blind-buy hesitation upfront: exact note pyramid, stated wear profile, and low-risk discovery vial option.",
+            "proof_element": "Note breakdown card + concentration/₹-per-ml table + real pulse-point wear check-in once verified.",
+            "body_summary": "5 clear slides: (1) Blind-buy hook, (2) Verified Top/Heart/Base notes, (3) Weather & occasion fit, (4) Honest concentration & wear range, (5) Discovery Set CTA.",
+            "visual_direction": "Natural daylight bottle stills alongside raw botanical textures; pulse-point spray clip for Reel.",
+            "post_time_slot": "Blocked — test morning/evening slots once SKUs & Insights confirm",
+            "avoid_list": "Unverified longevity numbers ('24h'), invented customer ratings, vague luxury filler with zero notes, unverified stock or prices.",
+            "success_target": "Blocked on input: capture 48h baseline once catalog & claims are supplied; calibrate numeric targets after 2–3 real posts.",
+            "boost_trigger": "ONLY after catalog verifies, Insights & site tracking are active, and 2–3 real posts set an organic baseline.",
+            "pinned_comment": f"[Template] Comment '{post_kw}' once active product links & Discovery Set pricing are loaded.",
+            "carousel_auto_publish_tier": {
+                "tier_label": "Blocked Carousel Draft — Requires Verified SKU, ml, ₹ Price & Notes Before Queueing",
+                "scheduled_slot": "BLOCKED (Needs Input: Product List, Prices & Claims)",
+                "slides": [
+                    {"slide": 1, "headline": "Before You Blind-Buy [Hero Fragrance Name]: 3 Things to Check", "visual": "Clean daylight bottle still + verified price/ml badge placeholder."},
+                    {"slide": 2, "headline": "Note Pyramid: Top, Heart & Base Breakdown", "visual": "Visual note cards showing exact verified Top, Heart & Base ingredients (no poetic guesswork)."},
+                    {"slide": 3, "headline": "Where It Works Best (AC Office vs Humid Evening)", "visual": "Clear occasion & weather suitability card based on real scent weight."},
+                    {"slide": 4, "headline": "Concentration, Bottle ml & Honest Wear Profile", "visual": "Verified Eau de Parfum / Extrait %, ml volume, ₹ price & real stated wear hours."},
+                    {"slide": 5, "headline": f"Try the Discovery Set First — Comment '{post_kw}'", "visual": f"Discovery vial kit still + CTA prompt '{post_kw}' (distinct from bio keyword '{bio_kw}')."},
+                ],
+            },
+            "creator_shoot_tier_label": "Follow-Up Wear-Test Reel Template (Requires Verified Claims + Studio/Wear Shoot)",
+            "target_objective": "Unlock baseline tracking once product catalog, prices & claims are verified",
+            "pacing_spec": f"Template pacing: {_total_words} words / {_total_sec}s ({_wps} wps <= 2.8 max)",
+            "hook_scene": "0:00–0:02: Bottle held in window light — 'Buying fragrance online feels risky.'",
+            "storyboard": _reel_storyboard,
+            "caption_copy": _caption_draft,
+            "alt_text_seo": f"@{handle} fragrance notes and discovery guide carousel draft — pending verified SKU, notes and bottle volume.",
+            "cta_keyword": post_kw,
+            "owner_approval_checks": [
+                {"check": "SKU List, Bottle ml & Verified ₹ Prices", "status": "BLOCKED — NEEDS INPUT", "detail": f"Required before publishing: supply @{handle}'s real product names, ml sizes, ₹ prices & live URLs."},
+                {"check": "Notes, Concentration & Stated Wear Hours", "status": "BLOCKED — NEEDS INPUT", "detail": "Confirm exact Top/Heart/Base notes, IFRA/allergen disclosure, and real wear-test hours (no guessed claims)."},
+                {"check": "Instagram Insights / Real Post Export", "status": "NEEDS REAL DATA", "detail": f"Current audit uses a {_post_count}-item simulated category sample until real posts connect."},
+                {"check": "Scheduling Lock", "status": "BLOCKED FROM AUTO-QUEUE", "detail": "All calendar items remain locked with Ready disabled until product catalog & claims are verified."},
             ],
-            "caption_copy": "Oversized styling masterclass. 3 clean formulas for our new 260 GSM drop shoulder tee. Comment 'DROP' for secret VIP link.\n\n#streetwear #oversized #baggyfits #fitcheck",
-            "cta_keyword": "DROP",
+            "pre_flight_gates": _pre_flight_gates,
+            "pre_flight_checks": [f"[{g['status']}] {g['gate']}: {g['detail']}" for g in _pre_flight_gates],
+            "dm_automation_spec": {
+                "trigger_word": post_kw,
+                "instant_response": (
+                    f"[HOLD UNTIL CATALOG INPUT CONFIRMED FOR @{handle}]\n\n"
+                    "Once verified URLs & prices are loaded, this DM delivers:\n"
+                    f"1) Verified Hero Bottle link ({site}/collections/perfumes) + exact ml & ₹ price\n"
+                    f"2) Discovery Set link ({site}/collections/discovery) for low-risk skin testing\n"
+                    "3) Note pyramid summary & care/storage guide."
+                ),
+            },
+            "story_support_plan": {
+                "frame_1": "Poll Sticker (Blocked until SKU verified): 'Fresh daytime citrus or deeper evening woods? [Daytime / Evening]'",
+                "frame_2": f"Direct Link Sticker to Discovery Set (add only after verified URL & ₹ price confirmed; separate from bio '{bio_kw}')",
+            },
+            "success_metrics_48h": {
+                "baseline_rule": "Blocked until verified catalog is supplied; once live, log all metrics over 48h across 2–3 real posts first.",
+                "save_rate_log": "Log 48h saves / views once live",
+                "dm_keyword_replies_log": f"Log '{post_kw}' DMs separately from bio '{bio_kw}'",
+                "link_clicks_log": "Log UTM clicks to bottle & discovery pages",
+                "cart_and_orders_log": "Log discovery set & full bottle orders",
+            },
         }
 
+        _blocked_status = "Blocked (Needs SKU, Price & Claims)" if not gate_passed else "Needs 1-Click Approval"
+        _can_sched = bool(gate_passed)
         content_calendar = [
-            {"day": f"Day {i+1}", "scheduled_time": "07:30 PM IST", "format": "Reels" if i % 2 == 0 else "Carousels", "ip_title": "Weekly Street Drop", "pillar": "Streetwear Styling", "hook": f"Streetwear fit breakdown {i+1}: What to wear with baggy cargos.", "caption": "Grab this drop before it sells out. Tap link in bio.", "cta": "Comment 'DROP' for links", "status": "Draft (Ready to Queue)"}
-            for i in range(14)
+            {"day": "Day 1 (Tue)", "scheduled_time": "TBD (Test Slot)", "format": "Carousels", "series": "The Scent Pyramid", "pillar": "Scent Notes & Education", "tier": "Needs Catalog Input", "hero_sku": "[Hero EDP — Needs SKU, ml & ₹]", "hook": "Before you blind-buy: verified Top, Heart & Base notes breakdown.", "caption": "Locked until SKU name, ml, ₹ price & notes are supplied.", "cta": f"Comment '{post_kw}' (post keyword)", "goal_target": "Log 48h saves, DMs & discovery clicks once live", "result_vs_target": "Supply SKU & Claims -> Approve -> Log 48h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 2 (Wed)", "scheduled_time": "TBD (Evening)", "format": "Stories", "series": "Discovery Poll", "pillar": "Occasion Pairing", "tier": "Stories (Needs URL)", "hero_sku": "[Discovery Set — Needs SKU & ₹]", "hook": "Two-scent preference poll leading to Discovery Set frame.", "caption": "Locked until Discovery Kit SKU, vial ml & ₹ price verify.", "cta": "Poll + Verified Link Sticker", "goal_target": "Log 24h poll replies & link CTR once live", "result_vs_target": "Verify Link -> Post Story -> Log 24h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 4 (Fri)", "scheduled_time": "TBD (Test Slot)", "format": "Reels", "series": "Hours On Skin", "pillar": "Honest Wear Test", "tier": "Needs Shoot + Claims", "hero_sku": "[Hero EDP — Needs Wear Log]", "hook": "Timestamped spray-to-drydown check across real stated hours.", "caption": "Locked until wear-test hours & bottle details are verified.", "cta": f"Comment '{post_kw}' + IG Tags", "goal_target": "Log 48h 3s hold, saves & bottle clicks", "result_vs_target": "Verify Claims + Shoot -> Log 48h", "status": _blocked_status, "can_schedule": False, "requires_approval": True},
+            {"day": "Day 6 (Sun)", "scheduled_time": "TBD (Evening)", "format": "Carousels", "series": "Discovery Before You Commit", "pillar": "Low-Risk Trial", "tier": "Needs Catalog Input", "hero_sku": "[Discovery Set — Needs SKU & ₹]", "hook": "How to test 2ml vials over 48h on pulse points before choosing.", "caption": "Locked until kit contents, ₹ price & upgrade terms verify.", "cta": "Link Tag + DM Discovery Keyword", "goal_target": "Log 48h saves & Discovery Set cart adds", "result_vs_target": "Supply Kit Info -> Approve -> Log 48h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 8 (Tue)", "scheduled_time": "TBD (Test Slot)", "format": "Carousels", "series": "The Scent Pyramid", "pillar": "Ingredient Craft", "tier": "Needs QA Sign-off", "hero_sku": "[Seasonal Scent #2 — Needs SKU]", "hook": "Natural botanical vs aroma molecule notes: what creates skin depth.", "caption": "Locked until IFRA/sourcing claims are signed off.", "cta": "Save Post + Verified Link", "goal_target": "Log 48h saves & compare vs Day 1", "result_vs_target": "Verify Sourcing -> Approve -> Log 48h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 9 (Wed)", "scheduled_time": "TBD (Evening)", "format": "Stories", "series": "Weather & Occasion", "pillar": "Wear Advice", "tier": "Stories (Needs URL)", "hero_sku": "[Office vs Evening Pair — TBC]", "hook": "AC office spray placement vs outdoor evening wear tips.", "caption": "Locked until SKUs & prices are confirmed.", "cta": "Poll + Verified Link Sticker", "goal_target": "Log 24h replies & Story CTR", "result_vs_target": "Verify URLs -> Post Story -> Log 24h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 11 (Fri)", "scheduled_time": "TBD (Test Slot)", "format": "Reels", "series": "Discovery Before You Commit", "pillar": "Layering & Pairing", "tier": "Needs Shoot + SKUs", "hero_sku": "[2-Bottle Layering Pair — TBC]", "hook": "How two complementary note profiles layer cleanly without clashing.", "caption": "Locked until SKU pair, ml & ₹ bundle price verify.", "cta": "Comment Keyword + IG Product Tags", "goal_target": "Log 48h saves & multi-SKU clicks", "result_vs_target": "Verify Pair + Shoot -> Log 48h", "status": _blocked_status, "can_schedule": False, "requires_approval": True},
+            {"day": "Day 13 (Sun)", "scheduled_time": "TBD (Evening)", "format": "Carousels", "series": "Gifting & Care", "pillar": "Gifting Proof", "tier": "Needs Packaging Verify", "hero_sku": "[Gift Box / Coffret — TBC]", "hook": "Unboxing, glass weight, cap finish & safe gifting rules.", "caption": "Locked until gift box SKU, price & policy verify.", "cta": "IG Tags + Gifting Keyword", "goal_target": "Log 48h saves & gifting inquiries", "result_vs_target": "Verify Gift Terms -> Approve -> Log 48h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
         ]
 
         paid_performance = {
-            "whitelisting_criteria": "Boost Reels scoring >7.0% ER and cost per click <₹12 as paid ads.",
-            "daily_test_budget": "₹2,500 – ₹5,000 / day",
-            "targeting_audiences": ["Gen-Z Fashion Enthusiasts", "Sneakerheads", "Anime & Pop Culture Fans"],
-            "target_roas": "3.8x – 4.5x",
-            "fatigue_threshold": "Retire creative after 10 days or when CPA spikes.",
+            "whitelisting_criteria": "HOLD: Do not run paid boosts until SKU catalog verifies, site purchase tracking is active, and 2–3 real posts establish an organic baseline.",
+            "daily_test_budget": "Set modest test cap (e.g. ₹500–₹1,000/day) only after organic baseline confirms",
+            "targeting_audiences": ["Broad + past verified Discovery Set & site buyers", "90-day Instagram engagers", "Gifting window buyers (seasonal)"],
+            "target_roas": "Calculate your break-even return floor from gross margin, shipping & AOV before launching any ad",
+            "fatigue_threshold": "Pause any test below your margin break-even floor or if frequency passes 2.2",
         }
 
-    # 3. Default General D2C / Brand Intelligence Fallback
+    # 3. Dynamic Category Engine (Streetwear, Skincare/Beauty, Fashion, Fitness & General D2C)
+    # Enforces zero unsourced claims, zero Rare Rabbit leaks, and strict Data-Sufficiency Gating.
     else:
+        is_streetwear = any(k in category or k in clean_h for k in ("souled", "bewakoof", "snitch", "streetwear", "urban", "graphic"))
+        is_skincare = any(k in category or k in clean_h for k in ("skincare", "beauty", "cosmetic", "hair", "body", "glow", "skin"))
+        is_fashion_other = any(k in category or k in clean_h for k in ("fashion", "apparel", "menswear", "womenswear", "clothing", "shoe", "watch", "jewel"))
+
+        top_pct = float(_top_post.get("engagement_rate_pct") or 0)
+        top_type = _top_post.get("media_type") or "CAROUSEL_ALBUM"
+        top_save = float(_top_post.get("save_rate_pct") or 0)
+        sec_pct = float(_second_post.get("engagement_rate_pct") or 0)
+        bot_type = _bottom_post.get("media_type") or "IMAGE"
+        bot_pct = float(_bottom_post.get("engagement_rate_pct") or 0)
+
+        if is_skincare:
+            cat_label = "Skincare & Beauty"
+            hero_sku_ph = "[Needs Input: Hero Treatment / Cleanser (ml & ₹ Price)]"
+            entry_sku_ph = "[Needs Input: Travel / Starter Mini Size (ml & ₹ Price)]"
+            worry_list = [
+                "Will this suit sensitive / acne-prone skin? -> Patch-test guidance & full INCI list",
+                "Are active percentages real & tested? -> Verified % concentration & usage frequency (no medical cure claims)",
+                "Texture & white-cast in humid light -> Honest unretouched daylight texture clip",
+            ]
+            claims_list = [
+                {"claim": "Active % concentration & pH range", "status": "Needs Input & Verification", "owner_to_confirm": "Formulation / Regulatory QA", "last_checked": "Pending brand input"},
+                {"claim": "Dermatologically tested / patch-test report", "status": "Needs Input & Verification", "owner_to_confirm": "Clinical / Compliance Lead", "last_checked": "Pending brand input"},
+                {"claim": "Hero SKU sizes (ml), ₹ price & live URL", "status": "Needs Input & Verification", "owner_to_confirm": "E-Commerce Lead", "last_checked": "Pending brand input"},
+            ]
+            default_peers_str = ", ".join(_bench_peers) if _bench_peers else "@minimalist__in, @dotandkey.skincare, @plumgoodness"
+        elif is_streetwear or is_fashion_other:
+            cat_label = "Streetwear & Youth Apparel" if is_streetwear else "Apparel & Lifestyle"
+            hero_sku_ph = "[Needs Input: Hero Garment SKU (Sizes & ₹ Price)]"
+            entry_sku_ph = "[Needs Input: Entry Essential / Bundle SKU (₹ Price)]"
+            worry_list = [
+                "Fit & sizing across different body builds -> Real chest/shoulder size chart on product page",
+                "Fabric thickness (GSM) & shrink after wash -> Verified fabric % & cold-wash care notes",
+                "Color accuracy & stitching finish -> Honest daylight close-up stills (zero heavy filter)",
+            ]
+            claims_list = [
+                {"claim": "Fabric GSM / fiber composition %", "status": "Needs Input & Verification", "owner_to_confirm": "Merchandising & Sourcing QA", "last_checked": "Pending brand input"},
+                {"claim": "Verified ₹ prices, size range & live /products/ URLs", "status": "Needs Input & Verification", "owner_to_confirm": "E-Commerce Lead", "last_checked": "Pending brand input"},
+                {"claim": "Exchange / return window SLA", "status": "Needs Input & Verification", "owner_to_confirm": "Support / Ops Lead", "last_checked": "Pending brand input"},
+            ]
+            default_peers_str = ", ".join(_bench_peers) if _bench_peers else "@snitch.co.in, @thesouledstore, @bewakoofofficial"
+        else:
+            cat_label = brand_profile.get("category") or "Direct-to-Consumer Brand"
+            hero_sku_ph = f"[Needs Input: {b_name} Hero Product SKU & Verified ₹ Price]"
+            entry_sku_ph = f"[Needs Input: {b_name} Entry / Starter SKU & ₹ Price]"
+            worry_list = [
+                "Specs, ingredients & real sizing -> Publish verified product specs before promotional claims",
+                "Does it work as shown? -> Unretouched daylight demo showing exact use case",
+                "Price, delivery & return policy -> Clear verified ₹ price + return terms in caption/DM",
+            ]
+            claims_list = [
+                {"claim": "Verified SKU names, variants & exact ₹ prices", "status": "Needs Input & Verification", "owner_to_confirm": "Catalog / E-Commerce Lead", "last_checked": "Pending brand input"},
+                {"claim": "Material, ingredient, or performance test proof", "status": "Needs Input & Verification", "owner_to_confirm": "Product / QA Lead", "last_checked": "Pending brand input"},
+                {"claim": "Shipping, warranty & return policy details", "status": "Needs Input & Verification", "owner_to_confirm": "Operations Lead", "last_checked": "Pending brand input"},
+            ]
+            default_peers_str = ", ".join(_bench_peers) if _bench_peers else f"Category peers for @{handle} (connect Graph API or enter handles)"
+
+        calendar_guardrails_note = (
+            f"All rows stay BLOCKED until @{handle} supplies verified product list, ₹ prices & claims • "
+            f"Cadence fits ~3 feed posts/wk + Stories • Bio keyword '{bio_kw}' is separate from post keyword '{post_kw}'."
+        )
+
         keyword_intel = {
+            "sample_disclaimer": (
+                f"Simulated {cat_label} sample ({_post_count} items — not live @{handle} post history). "
+                "SKU names, prices & specific proof claims remain gated until verified inputs are supplied."
+            ),
             "winning_keywords": [
-                {"keyword": "Problem-solution breakdown", "avg_er_pct": 7.40, "save_multiplier": "3.1x saves", "intent_level": "High Commercial Intent", "rationale": "Directly addresses buyer pain points; generates high bookmark utility."},
-                {"keyword": "Verified proof & benchmark", "avg_er_pct": 8.10, "save_multiplier": "2.8x saves", "intent_level": "Trust Building", "rationale": "Quantifiable claims build credibility over marketing fluff."},
-                {"keyword": "Step-by-step teardown", "avg_er_pct": 7.85, "save_multiplier": "3.4x saves", "intent_level": "Educational", "rationale": "Actionable frameworks get saved and shared with colleagues."},
+                {"keyword": f"{b_name} how-to / buyer guide", "avg_er_pct": f"{top_pct:.2f}% (Sample {top_type})", "save_multiplier": f"{top_save:.2f}% save rate (Sample)", "intent_level": "High Bookmark Intent", "rationale": "Practical buyer checklists outperform generic announcements in simulated category samples."},
+                {"keyword": "Spec, variant & care transparency", "avg_er_pct": f"{sec_pct:.2f}% (Sample #2)", "save_multiplier": f"{_avg_save_pct:.2f}% avg sample saves", "intent_level": "Trust & Conversion", "rationale": "Exact ingredients/specs & size details remove pre-purchase hesitation."},
+                {"keyword": "Honest real-use comparison", "avg_er_pct": "Untested (Measure on live Reels)", "save_multiplier": "Untested", "intent_level": "Consideration", "rationale": "Direct visual demonstration beats abstract adjectives."},
             ],
             "losing_keywords": [
-                {"keyword": "Best in class", "avg_er_pct": 1.70, "bounce_rate_pct": 76.0, "fatigue_verdict": "Unsubstantiated Cliché", "rationale": "Generic superlative that triggers consumer skepticism."},
-                {"keyword": "Check out our latest update", "avg_er_pct": 1.85, "bounce_rate_pct": 79.0, "fatigue_verdict": "Self-Serving Jargon", "rationale": "Fails to explain what the customer gains in the first 2 seconds."},
+                {"keyword": "Unverified superlatives ('Best in class')", "avg_er_pct": "Blocked Rule", "bounce_rate_pct": "High compliance risk", "fatigue_verdict": "Unsourced Claim Blocked", "rationale": "Never publish superlatives, star ratings, or percentages without a verifiable external source."},
+                {"keyword": "New drop live / Check bio", "avg_er_pct": f"{bot_pct:.2f}% ({bot_type} clue)", "bounce_rate_pct": "Low reply intent", "fatigue_verdict": "Zero Utility", "rationale": "Passive copy with no buyer benefit or post-specific DM trigger gets scrolled past."},
             ],
             "copywriting_rules": [
-                "Front-load specific numbers or customer results in the first 120 characters.",
-                "Replace adjectives with verifiable facts and operational benefits.",
-                "Always end with a single clear keyword call to action.",
+                "Rule 1: Open with a concrete buyer question or benefit on line 1; put verified [Product Name] & [₹ Price] on line 2.",
+                "Rule 2: Replace hype adjectives with verified materials, specs, or tested usage details.",
+                f"Rule 3: End every feed post with post-specific DM trigger '{post_kw}' (distinct from bio keyword '{bio_kw}').",
             ],
         }
 
         product_intel = {
             "winning_products": [
-                {"product_name": "Flagship Core Solution / Hero SKU", "save_rate_pct": 3.10, "aov_tier": "High", "funnel_role": "Customer Acquisition Driver", "why_it_converts": "Clear differentiated value proposition with strong social proof."},
-                {"product_name": "Starter Trial / Entry-Level Offer", "save_rate_pct": 2.80, "aov_tier": "Low-Friction", "funnel_role": "Frictionless First-Time Buyer Gateway", "why_it_converts": "Low risk, high perceived utility."},
+                {"product_name": hero_sku_ph, "measured_post_signal": f"Top sample {top_type}: {top_save:.2f}% saves", "target_save_rate": "Set after 2–3 real posts", "aov_tier": "Needs Price Input", "funnel_role": "Core Flagship SKU", "why_it_should_convert": "Clear spec breakdown + verified URL removes checkout friction."},
+                {"product_name": entry_sku_ph, "measured_post_signal": f"Avg sample saves: {_avg_save_pct:.2f}%", "target_save_rate": "Set after 2–3 real posts", "aov_tier": "Needs Price Input", "funnel_role": "First-Time Buyer Gateway", "why_it_should_convert": "Lower entry cost lowers hesitation for new Instagram visitors."},
             ],
             "lagging_products": [
-                {"product_name": "Secondary Legacy Offerings", "underperformance_pct": "-38% vs. Benchmark", "friction_point": "Confuses the primary buying narrative.", "strategic_action": "Reposition or bundle."},
+                {"product_name": f"Single Static Stills ({bot_type} posts without specs)", "underperformance_pct": f"{bot_pct:.2f}% sample {bot_type}", "friction_point": "Lacks buyer detail, pricing, and clear shopping CTA.", "strategic_action": "Upgrade stills into 4–5 slide educational Carousels or real-use Reels."},
             ],
-            "merchandising_strategy": ["Lead 70% of content with the single highest-margin hero offering."],
+            "full_catalog_apparel": [
+                {
+                    "category": f"Hero Line — {cat_label}",
+                    "price_range": "Needs input (Verified ₹)",
+                    "hero_sku": hero_sku_ph,
+                    "product_url": f"{site} (Verify direct /products/ URL)",
+                    "colors": "Variants TBC",
+                    "sizes": "Sizes / Volume TBC",
+                    "fiber_and_origin": "Verified material / ingredients / QA cert required",
+                    "care_instructions": "Verified care / usage guidance required",
+                    "stock_status": "Blocked — Needs Catalog Input",
+                    "price_verified_date": "Needs input before publish",
+                },
+            ],
+            "brand_services": ["Confirm active exchange/return policy, shipping SLA, and support channels before citing them in copy."],
+            "claims_and_services_register": claims_list,
+            "off_limits_items": [
+                "Any unsourced percentage, rating, customer count, or '90% of people' statistic.",
+                "Unverified superlatives ('best', 'guaranteed', 'miracle') or unapproved urgency ('only 2 left').",
+                "Customer/creator testimonials without written release & Paid Partnership disclosure.",
+            ],
+            "merchandising_strategy": [
+                f"Block automated scheduling until @{handle} supplies verified SKUs, variants, and exact ₹ prices.",
+                "Cross-link hero product posts with entry-level starter or bundle options inside Slide 4–5 once verified.",
+            ],
         }
 
         content_strategy = {
             "recommended_pillars": [
-                {"pillar": "Educational Teardowns", "target_share_pct": 40, "format": "Carousels & Reels", "execution_formula": "Step-by-step teardown of how to solve the target audience's core problem."},
-                {"pillar": "Customer Results & Social Proof", "target_share_pct": 30, "format": "Reels & Case Studies", "execution_formula": "Real before-and-after metrics from verified users."},
-                {"pillar": "Behind The Scenes & Craft", "target_share_pct": 30, "format": "Reels & Stills", "execution_formula": "Transparency into product development, sourcing, and testing."},
+                {"pillar": "Buyer Checklists & How-To Guides", "target_share_pct": 35, "format": "4:5 Carousels", "execution_formula": "3 visual checks or selection rules buyers can save before ordering."},
+                {"pillar": "Real-Use Demo & Wear/Fit Proof", "target_share_pct": 30, "format": "9:16 Reels", "execution_formula": "Open-shade real usage showing texture, scale & honest performance."},
+                {"pillar": "Craft, Specs & Ingredient Transparency", "target_share_pct": 20, "format": "Carousels & Reels", "execution_formula": "Close-up detail of materials, batch QA & proper care."},
+                {"pillar": "Customer Proof (Consent-Gated)", "target_share_pct": 15, "format": "Stories & Carousels", "execution_formula": "Real customer stories posted only with written consent."},
             ],
-            "content_to_eliminate": ["Corporate press announcements and unengaging flyers."],
+            "content_to_eliminate": [
+                "Generic filler templates with no specific SKU, variant, or verified benefit.",
+                f"Feed captions missing an explicit DM/link CTA ({_no_cta_pct}% of sample posts missed a prompt).",
+            ],
         }
 
+        _reel_storyboard = [
+            {"scene": 1, "timecode": "0:00 - 0:02", "duration_sec": 2, "visual_action": f"Hold {b_name} product in natural window light; open on buyer question.", "audio_script": "Three things to check first.", "on_screen_text": "3 CHECKS BEFORE YOU BUY"},
+            {"scene": 2, "timecode": "0:02 - 0:08", "duration_sec": 6, "visual_action": "Macro detail of verified texture, label, or construction.", "audio_script": "Check one: inspect real materials and verified label details up close.", "on_screen_text": "1. VERIFIED SPECS & TEXTURE"},
+            {"scene": 3, "timecode": "0:08 - 0:15", "duration_sec": 7, "visual_action": "Daylight real-life scale or usage test without studio distortion.", "audio_script": "Check two: watch how it performs in real daylight use.", "on_screen_text": "2. DAYLIGHT USE TEST"},
+            {"scene": 4, "timecode": "0:15 - 0:22", "duration_sec": 7, "visual_action": "Variant, sizing, or care summary graphic next to the product.", "audio_script": "Check three: match your variant and verified ₹ price before checkout.", "on_screen_text": "3. VARIANT & PRICE GUIDE"},
+            {"scene": 5, "timecode": "0:22 - 0:27", "duration_sec": 5, "visual_action": "Hold summary card + post-specific DM trigger.", "audio_script": f"Comment {post_kw} once links are confirmed.", "on_screen_text": f"COMMENT '{post_kw}'"},
+        ]
+        _total_words = sum(len(re.findall(r"[A-Za-z0-9'’-]+", s["audio_script"])) for s in _reel_storyboard)
+        _total_sec = sum(s["duration_sec"] for s in _reel_storyboard)
+        _wps = round(_total_words / max(1, _total_sec), 2)
+
         next_post_anatomy = {
-            "format": "9:16 Vertical Video (Instagram Reel)",
-            "aspect_ratio": "1080 x 1920 px",
-            "hook_duration": "1.0s concrete mistake or outcome",
-            "pacing": "Cut every 2.2 seconds",
-            "audio_strategy": "Clean voiceover with subtle ambient backing",
-            "on_screen_text": "Centered safe zone, bold high-contrast subtitles",
-            "color_aesthetic": "High-clarity natural lighting",
-            "thumbnail_cover": "High-contrast problem statement",
-            "cta_architecture": "Comment keyword for direct resource delivery",
+            "format": "Blocked Draft Template: 5-Slide Buyer Check Carousel (4:5) | Follow-Up Demo Reel (9:16)",
+            "aspect_ratio": "1080 x 1350 px (Carousel) | 1080 x 1920 px (Reel)",
+            "hook_duration": "Slide 1 / 0:00–0:02: Specific buyer question — skip animated logo intro",
+            "pacing": f"Draft Reel script: {_total_words} words / {_total_sec}s = {_wps} words/sec (<= 2.8 rule)",
+            "audio_strategy": "Silent crisp Typography Carousel | Voiceover + licensed audio for Reel",
+            "on_screen_text": "Top 35% safe zone with verified SKU detail",
+            "color_aesthetic": "Natural daylight, unretouched finish",
+            "thumbnail_cover": f"@{handle} Product Buyer Check Cover (Pending verified SKU photo)",
+            "cta_architecture": f"Comment '{post_kw}' (distinct from bio keyword '{bio_kw}')",
         }
 
         pattern_intel = {
+            "capacity_note": f"Cadence planned at ~3 feed posts/wk + Stories. All items remain BLOCKED until @{handle} confirms SKUs, ₹ prices & claims.",
             "algorithmic_winning_patterns": [
-                {"pattern_name": "The Counter-Intuitive Mistake Hook", "retention_metric": "62% 3s hold", "algorithmic_mechanic": "Debunking a widely held assumption hooks curious buyers."},
+                {"pattern_name": "Visual 3-check buyer guide", "source_label": "Simulated sample clue", "retention_metric": f"Top sample {top_type}: {top_pct:.2f}% interacted / {top_save:.2f}% saves", "algorithmic_mechanic": "Concrete numbered checks drive higher bookmarking than brand slogans."},
             ],
             "retention_failure_patterns": [
-                {"failure_name": "Slow Intro Delay", "drop_off_metric": "65% drop in 2s", "remediation": "Deliver core value immediately without intro cards."},
+                {"failure_name": "Static image without specs or CTA", "source_label": "Simulated sample clue", "drop_off_metric": f"Bottom sample {bot_type}: {bot_pct:.2f}% interacted", "remediation": f"Add concrete specs & end with '{post_kw}' keyword CTA."},
             ],
         }
 
         working_ips = [
-            {"ip_title": "The 60-Second Teardown", "series_premise": "Rapid breakdowns of industry misconceptions.", "target_er_pct": 7.60, "recommended_cadence": "Weekly on Tuesdays", "first_episode_concept": "The 3 biggest mistakes costing buyers time and money."},
+            {"ip_title": f"3 Visual Checks Before You Buy ({b_name})", "source_label": "Template Series (Blocked)", "series_premise": "Turn a single hero SKU into 3 visual inspection points buyers can check before ordering.", "target_er_pct": "Baseline pending live Insights", "recommended_cadence": "Post 1/wk (Hold until SKUs entered)", "first_episode_concept": f"[Insert Hero SKU & ₹ price]: 3 real visual checks + DM '{post_kw}'."},
+            {"ip_title": "Daylight Real-Use Check", "source_label": "Template Series (Blocked)", "series_premise": "Show real product performance in ordinary light and everyday settings.", "target_er_pct": "Baseline pending live Insights", "recommended_cadence": "Post 2/wk (Requires verified claims + shoot)", "first_episode_concept": "Unedited daylight texture, scale, and honest care test."},
         ]
 
         market_trends = [
-            {"trend_title": "Demand for Transparent Craftsmanship", "consumer_behavior": "Buyers reward brands that show behind-the-scenes verification and proof over marketing promises.", "growth_opportunity": "Publish full transparency reports and product teardowns."},
+            {"trend_title": "Spec & Proof Skepticism", "consumer_behavior": "Online buyers ignore vague marketing claims unless backed by visible specs, pricing, and clear return info.", "growth_opportunity": "Lead with exact product parameters and transparent photography."},
         ]
 
         brand_positioning = {
-            "current_perception": "Quality-led provider with dedicated customer community.",
-            "competitor_landscape": "Competing against incumbents with legacy distribution and generic messaging.",
-            "brand_white_space": "Uncompromising Quality & Transparency: Delivering superior performance with modern direct-to-consumer utility.",
-            "monopoly_wedge": "The trusted choice for discerning buyers who demand authentic results.",
+            "current_perception": f"{b_name} (@{handle}) — {cat_label} brand (connect live bio & catalog inputs to personalize further).",
+            "competitor_landscape": f"Benchmarked peers: {default_peers_str} (connect live Graph API to verify counts & rates).",
+            "brand_white_space": f"Proof-First Clarity in {cat_label}: showing real product details, transparent pricing & buyer checks upfront.",
+            "monopoly_wedge": "Establish verified 48h baseline metrics across 2–3 real posts after catalog input before setting growth targets.",
         }
 
         icp_profile = {
-            "persona_name": "The High-Intent Value Seeker",
-            "roles": [
-                "Corporate Professional",
-                "Discerning Consumer",
-                "Quality Enthusiast",
-            ],
-            "demographics": "Ages 25–48; Urban and metropolitan digital-native buyers",
-            "income_level": "Middle to Upper-Middle Income",
+            "persona_name": f"Composite Persona: Value-Focused {cat_label} Buyer (Illustrative only)",
+            "roles": ["Quality-First Online Shopper", "Informed Repeat Buyer", "Considered Gifter"],
+            "demographics": "Verify exact age, gender & top city split via Instagram Insights & order exports",
+            "income_level": "Verify customer AOV & repeat rate via store analytics",
             "psychographics": [
-                "Demands genuine quality and long-term durability",
-                "Values transparency and researches materials before purchasing",
+                "Compares specs, materials/ingredients, and reviews before ordering",
+                "Distrusts unverified hype and exaggerated percentage claims",
             ],
-            "buying_triggers": [
-                "Frustration with low-durability alternatives",
-                "Recommendations from trusted peer networks",
-                "Seasonal wardrobe/lifestyle needs",
-            ],
-            "core_objections": [
-                "Is the premium price justified?",
-                "How does this compare to standard alternatives?",
-            ],
+            "buying_triggers": ["Clear need or replacement trigger", "Gift / occasion calendar", "Seeing honest proof on Reels/Carousels"],
+            "core_objections": worry_list,
         }
 
         stp_framework = {
             "segmentation": [
-                {"segment": "Segment 1: Value-Conscious Quality Seekers", "profile": "Informed shoppers seeking durable solutions", "wardrobe_need": "High longevity and reliability."},
-                {"segment": "Segment 2: Convenience Maximizers", "profile": "Busy professionals seeking turnkey essentials", "wardrobe_need": "Effortless, pre-tested solutions."},
+                {"segment": "First-Time Skeptical Shoppers", "profile": "Comparing online specs & pricing before ordering", "wardrobe_need": "Hero SKU clarity + entry starter option."},
+                {"segment": "Repeat / High-Intent Buyers", "profile": "Familiar buyers ready for complementary pairings", "wardrobe_need": "Verified bundles & restock alerts."},
             ],
-            "targeting": "Primary: Informed buyers seeking premium utility and proven outcomes.",
-            "positioning_statement": f"For discerning customers seeking uncompromising standards, {b_name} delivers rigorously engineered solutions backed by authentic transparency.",
+            "targeting": "Confirm real customer demographics in Insights before tightening paid segments.",
+            "positioning_statement": f"For careful buyers in {cat_label}, {b_name} delivers verified product clarity and honest daylight proof (pending catalog confirmation).",
         }
 
         desire_elements = [
-            {"element": "Verifiable Proof & Testimonials", "why_buyers_demand_it": "Validates real-world efficacy.", "execution_spec": "Display verified customer reviews and quantitative metrics on screen."},
-            {"element": "Clear Functional Demo", "why_buyers_demand_it": "Shows exactly how the solution works in real life.", "execution_spec": "Step-by-step walkthrough showing immediate utility."},
+            {"requirement_tier": "Mandatory Gate", "element": "Verified Product List, Variants & ₹ Prices", "why_buyers_demand_it": "Prevents broken promises or inaccurate links.", "execution_spec": f"Do not queue until @{handle}'s SKUs, prices & live /products/ links are supplied."},
+            {"requirement_tier": "Mandatory Gate", "element": "Verified Claims & Care/Usage Notes", "why_buyers_demand_it": "Eliminates compliance risk and comment skepticism.", "execution_spec": "Confirm material/ingredient %, testing proof & return policy before publishing."},
+        ]
+
+        brand_voice = {
+            "tone_words": ["Clear", "Grounded", "Specific", "Zero hype"],
+            "language_policy": "Plain English prioritizing verifiable product facts over superlatives.",
+            "emoji_rule": "Max 1–2 functional icons (e.g. 🔗 📍); never exclamation spam.",
+            "good_caption_example": f"[DRAFT — Verify SKU & ₹ Price]\n3 checks before choosing [Verified Hero SKU — ₹__].\n1. [Verified spec/material].\n2. [Real usage detail].\n3. [Clear care/return rule].\nComment '{post_kw}' for verified link.",
+            "bad_caption_example": "OMG BEST EVER!! Unbeatable results, everyone loves it!! Link in bio!!",
+        }
+
+        conversion_baselines = [
+            {"metric": "Monthly Tracked IG Link Clicks", "current_baseline": "Needs Input (Connect GA4 + Bio/DM UTMs)", "target_q1_2027": "Capture 2–3 verified post baseline first"},
+            {"metric": "DM-to-Order Conversion Rate", "current_baseline": "Needs Input (Connect DM link UTMs)", "target_q1_2027": "Capture 2–3 verified post baseline first"},
+        ]
+
+        agent_approval_rules = {
+            "autonomous_allowed": ["Prepare blocked post templates flagged with missing SKU, price & claim fields"],
+            "human_approval_required": [
+                "Supplying verified SKU names, variants, exact ₹ prices & live URLs (blocks queue until provided)",
+                "Verifying claims, customer consent, pricing promos & paid ad budgets",
+            ],
+        }
+
+        _caption_draft = (
+            "[DRAFT TEMPLATE — BLOCKED UNTIL VERIFIED SKU, PRICE & CLAIMS ARE SUPPLIED]\n\n"
+            f"3 visual checks before buying {hero_sku_ph}.\n"
+            "1. [Verified spec / material / ingredient check].\n"
+            "2. [Real daylight scale / usage test].\n"
+            "3. [Clear variant, size or care requirement].\n\n"
+            f"Comment '{post_kw}' once live product links are confirmed (separate from bio '{bio_kw}')."
+        )
+        _pre_flight_gates = [
+            {"gate": "1. Data-Sufficiency Gate (Product List & Prices)", "status": "BLOCKED — NEEDS INPUT", "detail": f"Cannot schedule: @{handle} SKU catalog, verified ₹ prices & product URLs are missing."},
+            {"gate": "2. Verified Claims & Specs Gate", "status": "BLOCKED — NEEDS INPUT", "detail": "Material/ingredient/performance claims must be supplied and confirmed before drafting live copy."},
+            {"gate": "3. Live Post History & Baseline", "status": "NEEDS INSIGHTS / EXPORT", "detail": f"Metrics reflect a {_post_count}-item simulated sample until live Insights connects."},
+            {"gate": "4. Reel Script Pacing Check", "status": "PASS (Template Pacing)", "detail": f"Draft script: {_total_words} words / {_total_sec}s = {_wps} wps (<= 2.8 max)."},
         ]
 
         next_post_plan = {
-            "title": f"3 Bottlenecks Slowing Down Results (And The 5-Minute Fix)",
-            "format": "9:16 Vertical Video (Instagram Reel)",
-            "pillar": "Educational Teardowns",
-            "target_objective": "Audience Reach & Lead Capture",
-            "hook_scene": "Close-up problem demonstration. On-screen text: '3 COSTLY MISTAKES'.",
-            "storyboard": [
-                {"scene": 1, "timecode": "0:00 - 0:02", "visual_action": "Show common frustration", "audio_script": "If you're struggling to get results, here is why.", "on_screen_text": "3 COSTLY MISTAKES"},
-                {"scene": 2, "timecode": "0:02 - 0:10", "visual_action": "Point 1 explanation", "audio_script": "Mistake 1: Relying on generic alternatives.", "on_screen_text": "MISTAKE 1: GENERIC SHORTCUTS"},
-                {"scene": 3, "timecode": "0:10 - 0:18", "visual_action": "Point 2 demonstration", "audio_script": "Mistake 2: Skipping foundational setup.", "on_screen_text": "MISTAKE 2: SKIPPING BASICS"},
-                {"scene": 4, "timecode": "0:18 - 0:25", "visual_action": "The fix demonstrated", "audio_script": "Here is the exact framework to fix it today.", "on_screen_text": "THE 5-MINUTE FIX"},
-                {"scene": 5, "timecode": "0:25 - 0:30", "visual_action": "CTA callout", "audio_script": "Comment GUIDE below and we will send you the checklist.", "on_screen_text": "COMMENT 'GUIDE' FOR CHECKLIST"},
+            "selected_episode": f"3 Visual Checks ({b_name}) — Blocked Until Catalog & Claims Input",
+            "title": f"[Blocked Template] 3 Checks Before Buying {b_name}",
+            "owner_card": {
+                "post_this": f"HOLD / DO NOT QUEUE YET: 5-Slide Buyer Check Carousel template for @{handle} (Comment '{post_kw}'). Unlocks once verified SKU list, ₹ prices & specs are supplied.",
+                "why": f"Simulated {cat_label} sample puts {top_type} ahead ({top_pct:.2f}% interacted / {top_save:.2f}% saves vs {bot_pct:.2f}% {bot_type}) while solving upfront buyer uncertainty.",
+                "expected_result": "Once unlocked and published, log first 48h baseline (saves, DMs, clicks & orders) over 2–3 real posts before locking numeric targets.",
+                "what_we_need_from_you": f"1) Enter @{handle}'s verified SKUs, variants, ₹ prices & live links, 2) Confirm real material/ingredient claims & policies, 3) Review & approve final slides.",
+            },
+            "product_tags": "[Needs Input: Supply verified hero SKU URLs before tagging]",
+            "goal_metric": "Locked pending data input — capture 48h baseline once real SKUs launch.",
+            "why_this_post": "Structured buyer check carousels turn passive scrollers into saves and high-intent DMs without risky invented claims.",
+            "target_segment": f"Quality-First {cat_label} Shoppers",
+            "product_featured": hero_sku_ph,
+            "target_customer_occasion": "Online shoppers evaluating product specs, fit/texture & value before ordering.",
+            "format": "Blocked Draft: 5-Slide Buyer Check Carousel (4:5) | Follow-Up Demo Reel (9:16)",
+            "pillar": "Buyer Checklists & How-To Guides",
+            "hook_summary": "3 concrete visual checks shoppers should inspect before checkout.",
+            "proof_element": "Close-up verified product details + daylight comparison + clear price/variant table.",
+            "body_summary": "5-slide buyer guide + variant matching + verified link DM.",
+            "visual_direction": "Natural daylight stills or unedited window-light video.",
+            "post_time_slot": "Blocked — confirm optimal times after Insights connects",
+            "avoid_list": "Unsourced claims, invented ratings/customer counts, generic filler, unverified stock or prices.",
+            "success_target": "Blocked on input: log 48h baseline after catalog verifies; lock targets after 2–3 live posts.",
+            "boost_trigger": "ONLY after catalog verifies, Insights/site tracking confirm, and 2–3 real posts set an organic baseline.",
+            "pinned_comment": f"[Template] Comment '{post_kw}' once verified links & prices are loaded.",
+            "carousel_auto_publish_tier": {
+                "tier_label": "Blocked Carousel Draft — Requires Verified SKU List, ₹ Prices & Claims",
+                "scheduled_slot": "BLOCKED (Needs Input: Product List, Prices & Claims)",
+                "slides": [
+                    {"slide": 1, "headline": f"Before You Order {b_name}: 3 Visual Checks", "visual": "Clean daylight product still + placeholder SKU & verified price badge."},
+                    {"slide": 2, "headline": "Check 1: Real Materials / Ingredients & Specs", "visual": "Close-up detail highlighting verified spec & origin."},
+                    {"slide": 3, "headline": "Check 2: How It Looks & Works in Natural Light", "visual": "Unretouched scale/usage still showing honest everyday appearance."},
+                    {"slide": 4, "headline": "Check 3: Variant / Size & Care Fit", "visual": "Clear variant guide and verified return/care summary."},
+                    {"slide": 5, "headline": f"Save These Checks + Comment '{post_kw}'", "visual": f"Checklist recap + post keyword '{post_kw}' (distinct from bio keyword '{bio_kw}')."},
+                ],
+            },
+            "creator_shoot_tier_label": "Follow-Up Demo Reel Template (Requires Verified Claims + Shoot)",
+            "target_objective": "Unlock baseline capture once catalog & claims verify",
+            "pacing_spec": f"Template pacing: {_total_words} words / {_total_sec}s ({_wps} wps <= 2.8 max)",
+            "hook_scene": f"0:00–0:02: Hold {b_name} SKU in daylight — 'Three things to check first.'",
+            "storyboard": _reel_storyboard,
+            "caption_copy": _caption_draft,
+            "alt_text_seo": f"@{handle} buyer check carousel draft — pending verified SKU, price & spec details.",
+            "cta_keyword": post_kw,
+            "owner_approval_checks": [
+                {"check": "Product List, Variants & Verified ₹ Prices", "status": "BLOCKED — NEEDS INPUT", "detail": f"Required before publishing: supply @{handle}'s real product list, ₹ prices & live URLs."},
+                {"check": "Verified Product Claims & Policies", "status": "BLOCKED — NEEDS INPUT", "detail": "Confirm material/ingredient specs, testing evidence & return policy."},
+                {"check": "Instagram Insights / Real Posts", "status": "NEEDS REAL DATA", "detail": f"Audit currently uses a {_post_count}-item simulated category sample."},
+                {"check": "Scheduling Lock", "status": "BLOCKED FROM AUTO-QUEUE", "detail": "All calendar rows remain blocked until catalog & claims inputs are supplied."},
             ],
-            "caption_copy": "The 3 costly mistakes to avoid. Drop 'GUIDE' in the comments to receive our free step-by-step implementation blueprint.\n\n#qualityfirst #growth #d2c",
-            "cta_keyword": "GUIDE",
+            "pre_flight_gates": _pre_flight_gates,
+            "pre_flight_checks": [f"[{g['status']}] {g['gate']}: {g['detail']}" for g in _pre_flight_gates],
+            "dm_automation_spec": {
+                "trigger_word": post_kw,
+                "instant_response": (
+                    f"[HOLD UNTIL CATALOG INPUT CONFIRMED FOR @{handle}]\n\n"
+                    f"Deliver verified product link ({site}), exact variant/price table & return/care guidance once approved."
+                ),
+            },
+            "story_support_plan": {
+                "frame_1": "Poll Sticker (Blocked until SKU verified): 'Which variant or use-case should we break down next?'",
+                "frame_2": f"Direct Link Sticker to verified product page (distinct from bio '{bio_kw}')",
+            },
+            "success_metrics_48h": {
+                "baseline_rule": "Blocked on catalog input; log saves, DMs, clicks & orders once live.",
+                "save_rate_log": "Log 48h saves / views once live",
+                "dm_keyword_replies_log": f"Log '{post_kw}' DMs vs bio '{bio_kw}'",
+                "link_clicks_log": "Log UTM clicks to verified URLs",
+                "cart_and_orders_log": "Log attributed carts & orders",
+            },
         }
 
+        _blocked_status = "Blocked (Needs SKU, Price & Claims)" if not gate_passed else "Needs 1-Click Approval"
+        _can_sched = bool(gate_passed)
         content_calendar = [
-            {"day": f"Day {i+1}", "scheduled_time": "07:30 PM IST", "format": "Reels" if i % 2 == 0 else "Carousels", "ip_title": "The 60-Second Teardown", "pillar": "Educational Teardowns", "hook": f"Blueprint {i+1}: How top performers get consistent results.", "caption": "Save this post for your next review.", "cta": "Comment 'GUIDE' for checklist", "status": "Draft (Ready to Queue)"}
-            for i in range(14)
+            {"day": "Day 1 (Tue)", "scheduled_time": "TBD (Test Slot)", "format": "Carousels", "series": "3 Visual Checks", "pillar": "Buyer Checklists", "tier": "Needs Catalog Input", "hero_sku": hero_sku_ph, "hook": "3 visual checks to inspect before ordering online.", "caption": "Locked until SKU, ₹ price & specs verify.", "cta": f"Comment '{post_kw}'", "goal_target": "Log 48h baseline once live", "result_vs_target": "Supply Catalog -> Approve -> Log 48h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 2 (Wed)", "scheduled_time": "TBD (Evening)", "format": "Stories", "series": "Stories Pulse", "pillar": "Buyer Q&A", "tier": "Stories (Needs URL)", "hero_sku": entry_sku_ph, "hook": "Quick buyer preference poll + verified entry link.", "caption": "Locked until product link & ₹ price verify.", "cta": "Poll + Link Sticker", "goal_target": "Log 24h replies & link CTR once live", "result_vs_target": "Verify Link -> Post Story -> Log 24h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 4 (Fri)", "scheduled_time": "TBD (Test Slot)", "format": "Reels", "series": "Daylight Real-Use Check", "pillar": "Product Proof", "tier": "Needs Shoot + Claims", "hero_sku": hero_sku_ph, "hook": "Unretouched daylight texture, scale & everyday test.", "caption": "Locked until verified specs & test claims sign off.", "cta": f"Comment '{post_kw}' + IG Tags", "goal_target": "Log 48h 3s hold, saves & clicks", "result_vs_target": "Verify Claims + Shoot -> Log 48h", "status": _blocked_status, "can_schedule": False, "requires_approval": True},
+            {"day": "Day 6 (Sun)", "scheduled_time": "TBD (Evening)", "format": "Carousels", "series": "3 Visual Checks", "pillar": "Variant Guide", "tier": "Needs Catalog Input", "hero_sku": entry_sku_ph, "hook": "How to pick the right entry variant without guesswork.", "caption": "Locked until variant list & ₹ price verify.", "cta": "IG Tags + Post Keyword", "goal_target": "Log 48h saves & entry-SKU clicks", "result_vs_target": "Supply Variants -> Approve -> Log 48h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 8 (Tue)", "scheduled_time": "TBD (Test Slot)", "format": "Carousels", "series": "Care & Longevity", "pillar": "Craft & Care", "tier": "Needs QA Sign-off", "hero_sku": hero_sku_ph, "hook": "Care, storage & maintenance guide to make products last.", "caption": "Locked until verified care instructions are supplied.", "cta": "Save Guide + Verified Link", "goal_target": "Log 48h saves & compare vs Day 1", "result_vs_target": "Verify Care -> Approve -> Log 48h", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
+            {"day": "Day 9 (Wed)", "scheduled_time": "TBD (Evening)", "format": "Stories", "series": "Consent-Gated Proof", "pillar": "Customer Proof", "tier": "Stories (Consent Gate)", "hero_sku": "[Verified Customer Look — TBC]", "hook": "Customer story held until signed written consent.", "caption": "Requires written customer release + product SKU confirmation.", "cta": "Link Sticker", "goal_target": "Log 24h completion & link CTR", "result_vs_target": "Consent Gate -> Unlock", "status": "Blocked (Consent + Catalog Needed)", "can_schedule": False, "requires_approval": True},
+            {"day": "Day 11 (Fri)", "scheduled_time": "TBD (Test Slot)", "format": "Reels", "series": "Daylight Real-Use Check", "pillar": "Pairing & Routine", "tier": "Needs Shoot + SKUs", "hero_sku": "[2-Item Pairing — TBC]", "hook": "Two core pieces styled/used together across two settings.", "caption": "Locked until both SKUs, ₹ prices & links verify.", "cta": "IG Tags + Post Keyword", "goal_target": "Log 48h saves & multi-SKU clicks", "result_vs_target": "Verify SKUs + Shoot -> Log 48h", "status": _blocked_status, "can_schedule": False, "requires_approval": True},
+            {"day": "Day 13 (Sun)", "scheduled_time": "TBD (Evening)", "format": "Stories", "series": "Stories Pulse", "pillar": "FAQ & Returns", "tier": "Stories (Needs Policy)", "hero_sku": "[Support / Exchange Clarity — TBC]", "hook": "Delivery, exchange & support answers in 2 quick frames.", "caption": "Locked until ops SLAs & policies verify.", "cta": "Link Sticker", "goal_target": "Log 24h link CTR & DM replies", "result_vs_target": "Verify Policy -> Post Story", "status": _blocked_status, "can_schedule": _can_sched, "requires_approval": True},
         ]
 
         paid_performance = {
-            "whitelisting_criteria": "Boost top 20% organic winners with ER >5.5% as paid Meta ads.",
-            "daily_test_budget": "₹2,500 – ₹4,500 / day",
-            "targeting_audiences": ["Core target customer audience", "Similar high-intent website shoppers"],
-            "target_roas": "3.2x – 4.2x",
-            "fatigue_threshold": "Pause when ad frequency exceeds 2.5.",
+            "whitelisting_criteria": "HOLD: Boost only after verified catalog, active conversion tracking, and 2–3 real posts establish an organic baseline.",
+            "daily_test_budget": "Modest ₹500–₹1,000/day test once organic baseline confirms",
+            "targeting_audiences": ["Broad + past verified site buyers", "90-day Instagram engagers"],
+            "target_roas": "Compute your margin break-even return floor before launching any ad",
+            "fatigue_threshold": "Stop if return sits below break-even floor or frequency exceeds 2.2",
         }
 
     return {
+        "data_sufficiency": data_sufficiency,
+        "bio_keyword": bio_kw,
+        "post_keyword": post_kw,
+        "calendar_guardrails_note": calendar_guardrails_note,
         "keyword_intelligence": keyword_intel,
         "product_intelligence": product_intel,
         "content_strategy": content_strategy,
